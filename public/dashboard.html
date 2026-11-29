@@ -1164,22 +1164,33 @@ function renderStatsView() {
   const { kpis, manualTime, bookingsPerDay, audit } = _data;
   const a = audit.aiWelcomeAnalysis || {};
   const industry = (audit.industry || '').toLowerCase();
-  const noShowRate   = kpis?.noShowRate || 8;
-  const manualHours  = manualTime?.total || 18;
-  const totalBookings = (bookingsPerDay||[]).reduce((s,b)=>s+b.count,0) || 260;
-  const noShows      = Math.round(totalBookings * noShowRate / 100);
-  const avgTicket    = kpis?.avgTicket || 450;
-  const unanswered   = kpis?.unansweredEmails || 7;
 
-  // Beräkna förlorade intäkter
-  const noShowWeek   = noShows * avgTicket;
-  const noShowMonth  = noShowWeek * 4;
-  const noShowYear   = noShowWeek * 52;
-  const manualCost   = manualHours * 350; // kr/h
-  const manualYear   = manualCost * 52;
-  const emailLoss    = Math.round(unanswered * avgTicket * 0.7); // 70% konv-rate
-  const emailYear    = emailLoss * 52;
-  const totalYear    = noShowYear + manualYear + emailYear;
+  // Verklig research-data från AI (om tillgänglig)
+  const research = audit.companyResearch || {};
+  const lrData   = audit.lostRevenueData || {};
+  const hasRealData = research.found && lrData.avgTicket;
+
+  // Använd verklig data om tillgänglig, annars fallback
+  const avgTicket    = hasRealData ? lrData.avgTicket    : (kpis?.avgTicket || 450);
+  const noShowRate   = hasRealData ? (research.estimatedNoShowRate || 8) : (kpis?.noShowRate || 8);
+  const manualHours  = hasRealData ? (industry.includes('e-handel') ? 20 : 15) : (manualTime?.total || 18);
+  const unanswered   = hasRealData ? (research.avgResponseHours > 4 ? 10 : 5) : (kpis?.unansweredEmails || 7);
+  const totalBookings = hasRealData ? (lrData.weeklyBookings * 4) : ((bookingsPerDay||[]).reduce((s,b)=>s+b.count,0) || 260);
+  const noShows      = hasRealData ? Math.round(lrData.weeklyBookings * noShowRate / 100) : Math.round(totalBookings/4 * noShowRate / 100);
+
+  // Beräkna förlorade intäkter – verkliga eller uppskattade
+  const noShowWeek   = hasRealData ? (lrData.noShows?.week  || noShows * avgTicket) : noShows * avgTicket;
+  const noShowMonth  = hasRealData ? (lrData.noShows?.month || noShowWeek * 4)      : noShowWeek * 4;
+  const noShowYear   = hasRealData ? (lrData.noShows?.year  || noShowWeek * 52)     : noShowWeek * 52;
+  const manualCost   = hasRealData ? (lrData.adminTime?.week || manualHours * 350)  : manualHours * 350;
+  const manualYear   = hasRealData ? (lrData.adminTime?.year || manualCost * 52)    : manualCost * 52;
+  const emailLoss    = hasRealData ? (lrData.missedInquiries?.week || Math.round(unanswered * avgTicket * 0.7)) : Math.round(unanswered * avgTicket * 0.7);
+  const emailYear    = hasRealData ? (lrData.missedInquiries?.year || emailLoss * 52) : emailLoss * 52;
+  const totalYear    = hasRealData ? (lrData.totalYear || noShowYear + manualYear + emailYear) : noShowYear + manualYear + emailYear;
+
+  // Data-källa för badges
+  const dataLabel    = hasRealData ? (research.dataQuality === 'high' ? '✓ Baserat på verklig data' : '~ Delvis baserat på verklig data') : '~ Uppskattning';
+  const dataColor    = hasRealData ? (research.dataQuality === 'high' ? '#10b981' : '#f59e0b') : '#8a8f9e';
 
   // Bransch-specifika problem
   const isEcom    = industry.includes('e-handel') || industry.includes('ecommerce') || industry.includes('butik');
@@ -1194,7 +1205,7 @@ function renderStatsView() {
     icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636',
     iconBg: 'rgba(239,68,68,.1)', iconColor: '#ef4444',
     label: 'Uteblivna bokningar (no-shows)',
-    count: `Uppskattningsvis ${noShows} kunder per vecka som inte dyker upp`,
+    count: hasRealData ? `${noShows} kunder per vecka som inte dyker upp (baserat på ${lrData.weeklyBookings || '?'} bokningar/vecka)` : `Uppskattningsvis ${noShows} kunder per vecka som inte dyker upp`,
     weekLoss: noShowWeek,
     monthLoss: noShowMonth,
     yearLoss: noShowYear,
@@ -1206,7 +1217,7 @@ function renderStatsView() {
     icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
     iconBg: 'rgba(245,158,11,.1)', iconColor: '#f59e0b',
     label: 'Tid som kan frigöras',
-    count: `Uppskattningsvis ${manualHours}h per vecka på återkommande administration`,
+    count: hasRealData ? `~${manualHours}h per vecka på återkommande administration (branschsnitt för ${audit.industry || 'er bransch'})` : `Uppskattningsvis ${manualHours}h per vecka på återkommande administration`,
     weekLoss: manualCost,
     monthLoss: manualCost * 4,
     yearLoss: manualYear,
@@ -1218,7 +1229,7 @@ function renderStatsView() {
     icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
     iconBg: 'rgba(59,130,246,.1)', iconColor: '#3b82f6',
     label: 'Förfrågningar utan snabbt svar',
-    count: `Uppskattningsvis ${unanswered} förfrågningar per vecka som väntar på svar`,
+    count: hasRealData && research.avgResponseHours ? `Svarstid ~${research.avgResponseHours}h → uppskattningsvis ${unanswered} förfrågningar/vecka som gick till konkurrent` : `Uppskattningsvis ${unanswered} förfrågningar per vecka som väntar på svar`,
     weekLoss: emailLoss,
     monthLoss: emailLoss * 4,
     yearLoss: emailYear,
@@ -1264,9 +1275,13 @@ function renderStatsView() {
     <!-- STOR TOTAL-BANNER -->
     <div style="grid-column:1/-1;background:linear-gradient(135deg,#111318,#1e2130);border-radius:16px;padding:28px 32px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
       <div>
-        <div style="font-size:11px;font-weight:500;color:rgba(255,255,255,.4);margin-bottom:6px;letter-spacing:.3px">UPPSKATTAD OUTNYTTJAD POTENTIAL PER ÅR</div>
-        <div style="font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;color:#fff">~${totalYear.toLocaleString('sv-SE')} <span style="font-size:22px;font-weight:400;color:rgba(255,255,255,.5)">kr</span></div>
-        <div style="font-size:12px;color:rgba(255,255,255,.35);margin-top:8px;max-width:380px;line-height:1.5">Uppskattning baserad på era uppgifter och branschsnitt. Det här är pengar som <em>finns att hämta</em> – inte en kritik av hur ni jobbar idag.</div>
+        <div style="font-size:11px;font-weight:500;color:rgba(255,255,255,.4);margin-bottom:6px;letter-spacing:.3px">${hasRealData ? 'BERÄKNAD OUTNYTTJAD POTENTIAL PER ÅR' : 'UPPSKATTAD OUTNYTTJAD POTENTIAL PER ÅR'}</div>
+        <div style="font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;color:#fff">${hasRealData && research.dataQuality === 'high' ? '' : '~'}${totalYear.toLocaleString('sv-SE')} <span style="font-size:22px;font-weight:400;color:rgba(255,255,255,.5)">kr</span></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+          <span style="font-size:11px;font-weight:500;color:${dataColor};background:rgba(255,255,255,.08);padding:3px 8px;border-radius:20px">${dataLabel}</span>
+          ${hasRealData && research.googleRating ? `<span style="font-size:11px;color:rgba(255,255,255,.4)">⭐ ${research.googleRating} (${research.reviewCount} rec.)</span>` : ''}
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,.35);margin-top:6px;max-width:380px;line-height:1.5">${hasRealData ? 'Beräknat från faktisk data om ert företag. Det här är pengar som <em>finns att hämta</em>.' : 'Baserat på era uppgifter och branschsnitt. Det här är pengar som <em>finns att hämta</em> – inte en kritik av hur ni jobbar idag.'}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;min-width:180px">
         <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">

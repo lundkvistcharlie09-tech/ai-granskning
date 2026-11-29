@@ -15,7 +15,7 @@ async function auditAuth(req, res, next) {
 
   const { data, error } = await supabase
     .from('audits')
-    .select('id, company_name, industry, status, start_date, end_date, report_url, ai_modules, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis, welcome_website')
+    .select('id, company_name, industry, status, start_date, end_date, report_url, ai_modules, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis, welcome_website, company_research, lost_revenue_data')
     .eq('access_token', token)
     .single();
 
@@ -169,15 +169,46 @@ async function runWelcomeAnalysis(audit, goals, challenges, expectations, websit
   try {
     const OpenAI = require('openai');
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    const { researchCompany, calculateLostRevenue } = require('../lib/openai');
 
-    // Söker efter företagsinformation online via GPT med web browsing
+    // Steg 1: Sök upp företaget online för att få verklig data
+    console.log(`[AI Research] Söker upp ${audit.company_name} online...`);
+    const companyCity = audit.company_city || '';
+    const researchData = await researchCompany(audit.company_name, companyCity, audit.industry);
+    console.log(`[AI Research] Klar – dataQuality: ${researchData.dataQuality}`);
+
+    // Steg 2: Beräkna förlorade intäkter baserat på verklig data
+    const lostRevenue = calculateLostRevenue(researchData, audit.industry);
+
+    // Spara research + lost revenue direkt (så dashboard kan visa det snabbt)
+    await supabase
+      .from('audits')
+      .update({
+        company_research: researchData,
+        lost_revenue_data: lostRevenue
+      })
+      .eq('id', audit.id);
+
+    // Steg 3: Djupanalys med GPT baserat på verklig research-data
+    const researchSummary = researchData.found ? `
+VERKLIG DATA FRÅN WEBBEN (automatiskt insamlad):
+- Google-betyg: ${researchData.googleRating || 'Hittades ej'} (${researchData.reviewCount || 0} recensioner)
+- Svarar på recensioner: ${researchData.respondsToReviews ? 'Ja' : 'Nej/Okänd'}
+- Genomsnittligt ordervärde: ${researchData.avgTicket ? researchData.avgTicket + ' kr' : 'Okänd'} (${researchData.avgTicketBasis || ''})
+- Online-bokning: ${researchData.hasOnlineBooking ? researchData.onlineBookingPlatform : 'Saknas'}
+- Sociala medier aktiva: ${researchData.socialMediaActive ? 'Ja' : 'Nej'} (${researchData.lastSocialPost || ''})
+- Genomsnittlig svarstid: ${researchData.avgResponseHours ? researchData.avgResponseHours + 'h' : 'Okänd'}
+- Identifierade problem: ${(researchData.keyProblems || []).join('; ')}
+- Konkurrenters styrkor: ${(researchData.competitorStrengths || []).join('; ')}
+` : 'Kunde inte hitta företaget online – analys baseras på kundens egna svar.';
+
     const prompt = `Du är en senior AI-konsult som analyserar ett företag inför en 7-dagars AI-granskning.
 
 FÖRETAGETS INFORMATION:
 Företag: ${audit.company_name}
 Bransch: ${audit.industry || 'Okänd'}
-Hemsida: ${website || audit.website_url || 'Okänd'}
-
+Hemsida: ${website || audit.website_url || researchData.companyUrl || 'Okänd'}
+${researchSummary}
 KUNDENS EGNA SVAR:
 Mål: "${goals}"
 Utmaningar: "${challenges}"
@@ -259,16 +290,18 @@ REGLER FÖR kpi_cards:
 
     const analysis = JSON.parse(response.choices[0].message.content);
 
-    // Spara analysen på audit-raden
+    // Spara full analys inkl. research-data
     await supabase
       .from('audits')
       .update({
         ai_summary: analysis.real_problem,
-        ai_welcome_analysis: analysis
+        ai_welcome_analysis: analysis,
+        company_research: researchData,
+        lost_revenue_data: lostRevenue
       })
       .eq('id', audit.id);
 
-    console.log(`Welcome analysis done for ${audit.company_name}`);
+    console.log(`Welcome analysis done for ${audit.company_name} (research quality: ${researchData.dataQuality})`);
   } catch(e) {
     console.error('runWelcomeAnalysis error:', e);
   }

@@ -48,7 +48,9 @@ router.get('/', auditAuth, async (req, res) => {
         setupComplete: req.audit.setup_complete || false,
         welcomeComplete: req.audit.welcome_complete || false,
         aiWelcomeAnalysis: req.audit.ai_welcome_analysis || null,
-        welcomeWebsite: req.audit.welcome_website || ''
+        welcomeWebsite: req.audit.welcome_website || '',
+        companyResearch: req.audit.company_research || null,
+        lostRevenueData: req.audit.lost_revenue_data || null
       },
       kpis: {
         visitors: pageviews.uniqueVisitors,
