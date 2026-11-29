@@ -392,6 +392,194 @@
       .grid { grid-template-columns:1fr 1fr; }
       .balance-card, .credit-card { grid-column:span 2; }
     }
+
+    /* ── TOOLTIP ── */
+    .sb-icon { position:relative; }
+    .sb-tooltip {
+      position:absolute; left:52px; top:50%; transform:translateY(-50%);
+      background:#111; color:#fff; font-size:11px; font-weight:500;
+      padding:4px 10px; border-radius:6px; white-space:nowrap;
+      pointer-events:none; opacity:0; transition:opacity .15s;
+      z-index:200;
+    }
+    .sb-tooltip::before {
+      content:''; position:absolute; right:100%; top:50%; transform:translateY(-50%);
+      border:5px solid transparent; border-right-color:#111;
+    }
+    .sb-icon:hover .sb-tooltip { opacity:1; }
+
+    /* ── NOTIS DROPDOWN ── */
+    .notif-wrap { position:relative; }
+    .notif-dot {
+      position:absolute; top:6px; right:6px; width:7px; height:7px;
+      border-radius:50%; background:var(--red); border:1.5px solid var(--card);
+    }
+    .notif-dropdown {
+      position:absolute; top:calc(100% + 8px); right:0;
+      width:280px; background:var(--card);
+      border:1px solid var(--border); border-radius:12px;
+      box-shadow:var(--shadow2); z-index:200;
+      display:none; flex-direction:column; overflow:hidden;
+    }
+    .notif-dropdown.open { display:flex; }
+    .notif-head {
+      padding:12px 16px; border-bottom:1px solid var(--border);
+      font-size:12px; font-weight:600;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .notif-clear { font-size:11px; color:var(--blue); cursor:pointer; font-weight:500; }
+    .notif-item {
+      display:flex; gap:10px; padding:12px 16px;
+      border-bottom:1px solid var(--border); align-items:flex-start;
+    }
+    .notif-item:last-child { border-bottom:none; }
+    .notif-av {
+      width:28px; height:28px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px;
+    }
+    .notif-av.red  { background:var(--red2);   color:var(--red); }
+    .notif-av.blue { background:rgba(59,130,246,.1); color:var(--blue); }
+    .notif-av.green{ background:var(--green2); color:var(--green); }
+    .notif-text { font-size:11.5px; color:var(--text); line-height:1.5; }
+    .notif-time { font-size:10px; color:var(--sub); margin-top:2px; }
+
+    /* ── RAPPORT MODAL ── */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.35);
+      z-index:300; display:none; align-items:center; justify-content:center;
+      padding:20px;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal {
+      background:var(--card); border-radius:18px;
+      box-shadow:var(--shadow2); width:100%; max-width:560px;
+      max-height:90vh; overflow-y:auto;
+    }
+    .modal-head {
+      padding:20px 24px 16px;
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom:1px solid var(--border); position:sticky; top:0;
+      background:var(--card); border-radius:18px 18px 0 0; z-index:1;
+    }
+    .modal-title { font-size:16px; font-weight:700; }
+    .modal-close {
+      width:32px; height:32px; border-radius:8px;
+      background:var(--bg); border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--sub); font-size:16px; font-family:inherit;
+      transition:background .15s;
+    }
+    .modal-close:hover { background:var(--border); }
+    .modal-body { padding:20px 24px 24px; }
+    .modal-section { margin-bottom:20px; }
+    .modal-section-title {
+      font-size:11px; font-weight:600; color:var(--sub);
+      text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px;
+    }
+    .modal-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:9px 0; border-bottom:1px solid var(--border);
+      font-size:13px;
+    }
+    .modal-row:last-child { border-bottom:none; }
+    .modal-row-label { color:var(--sub); }
+    .modal-row-val { font-weight:600; }
+    .modal-row-val.red { color:var(--red); }
+    .modal-row-val.green { color:var(--green); }
+    .modal-progress-bar {
+      height:6px; background:var(--bg); border-radius:3px; margin:8px 0;
+      overflow:hidden;
+    }
+    .modal-progress-fill {
+      height:100%; border-radius:3px;
+      background:linear-gradient(90deg,#3b82f6,#8b5cf6);
+      transition:width .6s ease;
+    }
+    .modal-cta {
+      display:flex; gap:10px; margin-top:20px;
+    }
+    .modal-btn {
+      flex:1; padding:11px; border-radius:10px;
+      font-size:13px; font-weight:600; cursor:pointer;
+      font-family:inherit; transition:opacity .15s; border:none;
+      display:flex; align-items:center; justify-content:center; gap:6px;
+    }
+    .modal-btn.primary { background:var(--text); color:#fff; }
+    .modal-btn.secondary { background:var(--bg); color:var(--text); border:1px solid var(--border); }
+    .modal-btn:hover { opacity:.85; }
+
+    /* ── AI-VERKTYG PANEL ── */
+    .tools-panel {
+      position:fixed; top:0; right:0; height:100vh; width:340px;
+      background:var(--card); border-left:1px solid var(--border);
+      box-shadow:var(--shadow2); z-index:250;
+      display:none; flex-direction:column;
+      transform:translateX(100%); transition:transform .3s cubic-bezier(.22,1,.36,1);
+    }
+    .tools-panel.open { display:flex; transform:translateX(0); }
+    .tools-panel-head {
+      padding:20px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      flex-shrink:0;
+    }
+    .tools-panel-title { font-size:15px; font-weight:700; }
+    .tools-panel-body { padding:16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; }
+    .tool-card {
+      background:var(--bg); border:1px solid var(--border);
+      border-radius:12px; padding:14px;
+    }
+    .tool-card-head {
+      display:flex; align-items:center; gap:10px; margin-bottom:8px;
+    }
+    .tool-icon {
+      width:34px; height:34px; border-radius:9px;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .tool-name { font-size:13px; font-weight:600; }
+    .tool-desc { font-size:11.5px; color:var(--sub); line-height:1.5; margin-bottom:10px; }
+    .tool-pill {
+      display:inline-flex; align-items:center; gap:4px;
+      font-size:10px; font-weight:600; padding:3px 8px; border-radius:5px;
+    }
+    .tool-pill.soon { background:rgba(59,130,246,.1); color:var(--blue); }
+    .tool-pill.active { background:var(--green2); color:var(--green); }
+    .tool-pill.hot { background:var(--red2); color:var(--red); }
+
+    /* ── VIEW SYSTEM ── */
+    .view { display:none; }
+    .view.active { display:block; }
+    .stats-view-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:4px;
+    }
+    .doc-list { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+    .doc-row {
+      display:flex; align-items:center; gap:12px; padding:12px 16px;
+      background:var(--card); border:1px solid var(--border);
+      border-radius:10px; cursor:pointer; transition:box-shadow .15s;
+    }
+    .doc-row:hover { box-shadow:var(--shadow); }
+    .doc-icon {
+      width:36px; height:36px; border-radius:9px; background:rgba(59,130,246,.1);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+      color:var(--blue);
+    }
+    .doc-name { font-size:13px; font-weight:500; margin-bottom:2px; }
+    .doc-meta { font-size:11px; color:var(--sub); }
+    .doc-badge {
+      margin-left:auto; font-size:10px; font-weight:600;
+      padding:3px 8px; border-radius:5px;
+      background:var(--green2); color:var(--green);
+    }
+
+    /* view placeholders */
+    .view-placeholder {
+      text-align:center; padding:60px 20px;
+    }
+    .view-placeholder svg { width:48px; height:48px; color:var(--muted); margin-bottom:12px; }
+    .view-placeholder h3 { font-size:16px; font-weight:600; margin-bottom:6px; }
+    .view-placeholder p { font-size:13px; color:var(--sub); }
   </style>
 </head>
 <body>
@@ -403,26 +591,32 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
     </div>
     <div class="sb-nav">
-      <div class="sb-icon active">
+      <div class="sb-icon active" data-view="dashboard" onclick="switchView('dashboard',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="sb-tooltip">Dashboard</span>
       </div>
-      <div class="sb-icon">
+      <div class="sb-icon" data-view="rapport" onclick="switchView('rapport',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span class="sb-tooltip">Rapport</span>
       </div>
-      <div class="sb-icon">
+      <div class="sb-icon" data-view="statistik" onclick="switchView('statistik',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span class="sb-tooltip">Statistik</span>
       </div>
-      <div class="sb-icon">
+      <div class="sb-icon" data-view="dokument" onclick="switchView('dokument',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="sb-tooltip">Dokument</span>
       </div>
-      <div class="sb-icon">
+      <div class="sb-icon" data-view="team" onclick="switchView('team',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        <span class="sb-tooltip">Team</span>
       </div>
-      <div class="sb-icon">
+      <div class="sb-icon" data-view="installningar" onclick="switchView('installningar',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        <span class="sb-tooltip">Inställningar</span>
       </div>
     </div>
-    <div class="sb-avatar" id="sbAvatar">?</div>
+    <div class="sb-avatar" id="sbAvatar" title="Profil">?</div>
   </nav>
 
   <!-- MAIN -->
@@ -434,25 +628,113 @@
         <p>Se information och aktivitet om er verksamhet</p>
       </div>
       <div class="topbar-right">
-        <div class="search-bar">
+        <div class="search-bar" onclick="openChat()" title="Öppna Sage-assistenten">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
           Sök eller fråga Sage...
         </div>
-        <div class="topbar-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="notif-wrap">
+          <div class="topbar-btn" id="notifBtn" onclick="toggleNotif()" title="Notiser">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <span class="notif-dot" id="notifDot"></span>
+          </div>
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-head">
+              Notiser
+              <span class="notif-clear" onclick="clearNotifs()">Markera alla som lästa</span>
+            </div>
+            <div class="notif-item">
+              <div class="notif-av red">!</div>
+              <div>
+                <div class="notif-text">Ny no-show registrerad idag</div>
+                <div class="notif-time">2 min sedan</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-av blue">i</div>
+              <div>
+                <div class="notif-text">Dag 2 av granskningen påbörjad</div>
+                <div class="notif-time">1 timme sedan</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-av green">✓</div>
+              <div>
+                <div class="notif-text">AI-analys klar – 3 problem identifierade</div>
+                <div class="notif-time">Igår</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="topbar-btn">
+        <div class="topbar-btn" onclick="openChat()" title="Chatta med Sage">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
         </div>
       </div>
     </div>
 
-    <!-- GRID -->
-    <div class="grid" id="root">
-      <!-- fylls av JS -->
+    <!-- GRID (Dashboard-vy) -->
+    <div class="view active" id="view-dashboard">
+      <div class="grid" id="root"><!-- fylls av JS --></div>
     </div>
-  </div>
 
+    <!-- RAPPORT-VY -->
+    <div class="view" id="view-rapport">
+      <div class="view-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <h3>Slutrapport</h3>
+        <p>Din rapport genereras automatiskt dag 7 av granskningen.<br>Förhandsgranska vad som ingår via Dashboard.</p>
+      </div>
+    </div>
+
+    <!-- STATISTIK-VY -->
+    <div class="view" id="view-statistik">
+      <div class="stats-view-grid" id="statsGrid"><!-- fylls av JS --></div>
+    </div>
+
+    <!-- DOKUMENT-VY -->
+    <div class="view" id="view-dokument">
+      <h2 style="font-size:16px;font-weight:700;margin-bottom:16px">Dokument</h2>
+      <div class="doc-list" id="docList"><!-- fylls av JS --></div>
+    </div>
+
+    <!-- TEAM-VY -->
+    <div class="view" id="view-team">
+      <div class="view-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        <h3>Team</h3>
+        <p>Bjud in teammedlemmar för att dela granskningstillgången.<br>Kontakta din konsult för att aktivera denna funktion.</p>
+      </div>
+    </div>
+
+    <!-- INSTÄLLNINGAR-VY -->
+    <div class="view" id="view-installningar">
+      <div class="view-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        <h3>Inställningar</h3>
+        <p>Notiser, språk och kontoinställningar.<br>Kontakta din konsult för ändringar.</p>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ── RAPPORT MODAL ── -->
+<div class="modal-overlay" id="rapportModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Förhandsgranska rapport</div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"><!-- fylls av JS --></div>
+  </div>
+</div>
+
+<!-- ── AI-VERKTYG PANEL ── -->
+<div class="tools-panel" id="toolsPanel">
+  <div class="tools-panel-head">
+    <div class="tools-panel-title">AI-verktyg</div>
+    <button class="modal-close" onclick="closeTools()">✕</button>
+  </div>
+  <div class="tools-panel-body" id="toolsPanelBody"><!-- fylls av JS --></div>
 </div>
 
 <!-- AI CHAT BUBBLE -->
@@ -483,6 +765,32 @@
 <script>
 const token = location.pathname.split('/')[2];
 let _data = null;
+
+// ── VIEW SYSTEM ──
+function switchView(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.sb-icon').forEach(i => i.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  el.classList.add('active');
+
+  // Uppdatera rubrik
+  const titles = {
+    dashboard: ['Dashboard', 'Se information och aktivitet om er verksamhet'],
+    rapport: ['Rapport', 'Din fullständiga AI-granskning'],
+    statistik: ['Statistik', 'Detaljerad data från granskningen'],
+    dokument: ['Dokument', 'Filer och rapporter från er granskning'],
+    team: ['Team', 'Dela åtkomst med kollegor'],
+    installningar: ['Inställningar', 'Konto och notiser']
+  };
+  const t = titles[name] || ['Dashboard',''];
+  document.getElementById('greeting').textContent = t[0] === 'Dashboard'
+    ? `Hej, ${_data?.audit?.companyName || 'Företag'}!`
+    : t[0];
+  document.querySelector('.topbar-left p').textContent = t[1];
+
+  if (name === 'statistik') renderStatsView();
+  if (name === 'dokument')  renderDocsView();
+}
 
 // ── LOAD ──
 async function load() {
@@ -711,7 +1019,7 @@ function render(data) {
         <div class="cc-name">${name.toUpperCase()}</div>
         <div class="cc-chip"></div>
       </div>
-      <button class="cc-cta" onclick="window.location='/dashboard/${token}/report'">
+      <button class="cc-cta" onclick="openRapportModal()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         ${daysLeft > 0 ? 'Förhandsgranska rapport' : 'Öppna slutrapport'}
       </button>
@@ -738,7 +1046,7 @@ function render(data) {
     <div class="card security-card">
       <div class="sec-title">AI-rekommendation</div>
       <div class="sec-sub">${a.ai_recommendation || 'Automatisera bokningspåminnelser för att minska no-show-kostnader direkt.'}</div>
-      <button class="sec-btn">
+      <button class="sec-btn" onclick="openTools()">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         Se AI-verktyg
       </button>
@@ -746,6 +1054,162 @@ function render(data) {
   `;
 
   document.getElementById('root').innerHTML = html;
+}
+
+// ── NOTISER ──
+function toggleNotif() {
+  const dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('open');
+  if (dd.classList.contains('open')) {
+    document.getElementById('notifDot').style.display = 'none';
+  }
+}
+function clearNotifs() {
+  document.querySelectorAll('.notif-item').forEach(el => el.style.opacity = '.4');
+  document.getElementById('notifDot').style.display = 'none';
+  setTimeout(() => document.getElementById('notifDropdown').classList.remove('open'), 300);
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.notif-wrap')) {
+    document.getElementById('notifDropdown').classList.remove('open');
+  }
+});
+
+// ── RAPPORT MODAL ──
+function openRapportModal() {
+  if (!_data) return;
+  const { audit, kpis, manualTime } = _data;
+  const a = audit.aiWelcomeAnalysis || {};
+  const noShowRate = kpis?.noShowRate || 8;
+  const manualHours = manualTime?.total || 18;
+  const dayPct = Math.round((audit.dayNumber/7)*100);
+  const daysLeft = audit.daysLeft || 0;
+  const totalBookings = (_data.bookingsPerDay||[]).reduce((s,b)=>s+b.count,0) || 260;
+  const noShows = Math.round(totalBookings * noShowRate/100);
+  const noShowCost = noShows * 450;
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-section">
+      <div class="modal-section-title">Granskningens framsteg</div>
+      <div class="modal-progress-bar"><div class="modal-progress-fill" style="width:${dayPct}%"></div></div>
+      <div style="font-size:11px;color:var(--sub);margin-top:4px">Dag ${audit.dayNumber} av 7 · ${daysLeft} dagar kvar</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Identifierade kostnader</div>
+      <div class="modal-row"><span class="modal-row-label">No-show-kostnad (vecka)</span><span class="modal-row-val red">${noShowCost.toLocaleString('sv-SE')} kr</span></div>
+      <div class="modal-row"><span class="modal-row-label">No-show-rate</span><span class="modal-row-val">${noShowRate}%</span></div>
+      <div class="modal-row"><span class="modal-row-label">Manuell tid per vecka</span><span class="modal-row-val">${manualHours}h</span></div>
+      <div class="modal-row"><span class="modal-row-label">Totala bokningar</span><span class="modal-row-val">${totalBookings}</span></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">AI-rekommendationer (förhandsvisning)</div>
+      <div class="modal-row"><span class="modal-row-label">1. Automatisera bokningspåminnelser</span><span class="modal-row-val green">Hög prioritet</span></div>
+      <div class="modal-row"><span class="modal-row-label">2. AI-receptionist för svar dygnet runt</span><span class="modal-row-val green">Rekommenderas</span></div>
+      <div class="modal-row"><span class="modal-row-label">3. Veckovis AI-rapport</span><span class="modal-row-label">Dag 7</span></div>
+    </div>
+    ${daysLeft > 0 ? `<div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:4px">
+      Slutrapporten med fullständig analys och konkreta åtgärdsförslag är klar om <strong style="color:var(--blue)">${daysLeft} dagar</strong>.
+    </div>` : ''}
+    <div class="modal-cta">
+      <button class="modal-btn secondary" onclick="closeModalDirect()">Stäng</button>
+      <button class="modal-btn primary" onclick="openChat();closeModalDirect()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Fråga Sage om rapporten
+      </button>
+    </div>
+  `;
+  document.getElementById('rapportModal').classList.add('open');
+}
+function closeModal(e) {
+  if (e.target === e.currentTarget) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('rapportModal').classList.remove('open');
+}
+
+// ── AI-VERKTYG PANEL ──
+function openTools() {
+  const panel = document.getElementById('toolsPanel');
+  panel.classList.add('open');
+
+  const tools = [
+    { name:'AI-receptionist', desc:'Svarar automatiskt på vanliga frågor dygnet runt via webb och telefon. Minskar manuell tid direkt.', color:'rgba(59,130,246,.12)', iconColor:'#3b82f6', pill:'hot', pillText:'Rekommenderas', icon:'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z' },
+    { name:'Bokningspåminnelse-AI', desc:'Skickar automatiska SMS/mejl 24h och 2h innan bokning. Minskar no-show 60–80%.', color:'rgba(16,185,129,.12)', iconColor:'#10b981', pill:'hot', pillText:'Kritisk åtgärd', icon:'M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z' },
+    { name:'Rapport-AI', desc:'Veckovis AI-rapport med konkreta åtgärdsförslag baserade på era siffror.', color:'rgba(139,92,246,.12)', iconColor:'#8b5cf6', pill:'soon', pillText:'Dag 7', icon:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z' },
+    { name:'Konkurrentanalys', desc:'Bevakar konkurrenters recensioner och priser automatiskt varje vecka.', color:'rgba(245,158,11,.12)', iconColor:'#f59e0b', pill:'soon', pillText:'Kommer snart', icon:'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' },
+  ];
+
+  document.getElementById('toolsPanelBody').innerHTML = tools.map(t => `
+    <div class="tool-card">
+      <div class="tool-card-head">
+        <div class="tool-icon" style="background:${t.color}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${t.iconColor}" stroke-width="2"><path d="${t.icon}"/></svg>
+        </div>
+        <div>
+          <div class="tool-name">${t.name}</div>
+          <span class="tool-pill ${t.pill}">${t.pillText}</span>
+        </div>
+      </div>
+      <div class="tool-desc">${t.desc}</div>
+    </div>
+  `).join('');
+}
+function closeTools() {
+  document.getElementById('toolsPanel').classList.remove('open');
+}
+
+// ── STATISTIK-VY ──
+function renderStatsView() {
+  if (!_data) return;
+  const { kpis, manualTime, bookingsPerDay } = _data;
+  const noShowRate = kpis?.noShowRate || 8;
+  const manualHours = manualTime?.total || 18;
+  const totalBookings = (bookingsPerDay||[]).reduce((s,b)=>s+b.count,0) || 260;
+  const noShows = Math.round(totalBookings * noShowRate/100);
+  const noShowCost = noShows * 450;
+  const unanswered = kpis?.unansweredEmails || 7;
+
+  const stats = [
+    { label:'No-show per vecka', val:noShows, unit:'st', color:'var(--red)', sub:`${noShowRate}% rate` },
+    { label:'No-show-kostnad', val:noShowCost.toLocaleString('sv-SE'), unit:'kr', color:'var(--red)', sub:'Per vecka' },
+    { label:'Manuell tid', val:manualHours, unit:'h/vecka', color:'var(--amber)', sub:'Kan automatiseras' },
+    { label:'Totala bokningar', val:totalBookings, unit:'st', color:'var(--blue)', sub:'Under granskningen' },
+    { label:'Obesvarade mejl', val:unanswered, unit:'st', color: unanswered>5 ? 'var(--red)' : 'var(--green)', sub:'Senaste 24h' },
+    { label:'AI-hälsopoäng', val:'72', unit:'/100', color:'var(--green)', sub:'Aktuell vecka' },
+  ];
+
+  document.getElementById('statsGrid').innerHTML = stats.map(s => `
+    <div class="card">
+      <div style="font-size:11px;font-weight:500;color:var(--sub);margin-bottom:8px">${s.label}</div>
+      <div style="font-size:28px;font-weight:700;letter-spacing:-1px;color:${s.color};line-height:1">${s.val}<span style="font-size:14px;font-weight:400;color:var(--sub);margin-left:2px">${s.unit}</span></div>
+      <div style="font-size:11px;color:var(--sub);margin-top:6px">${s.sub}</div>
+    </div>
+  `).join('');
+}
+
+// ── DOKUMENT-VY ──
+function renderDocsView() {
+  const name = _data?.audit?.companyName || 'Företag';
+  const day  = _data?.audit?.dayNumber || 1;
+  const docs = [
+    { name:`Välkomstanalys – ${name}`, meta:`Skapad dag 1 · AI-genererad`, badge:'Klar' },
+    { name:`Daglig rapport – Dag ${day}`, meta:`Uppdateras varje dag`, badge:'Aktiv' },
+    { name:'Slutrapport', meta:`Genereras dag 7`, badge: day >= 7 ? 'Klar' : 'Väntar' },
+    { name:'Åtgärdsplan', meta:'Rekommendationer från AI-granskning', badge:'Utkast' },
+  ];
+
+  document.getElementById('docList').innerHTML = docs.map(d => `
+    <div class="doc-row" onclick="openChat()">
+      <div class="doc-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div>
+        <div class="doc-name">${d.name}</div>
+        <div class="doc-meta">${d.meta}</div>
+      </div>
+      <span class="doc-badge">${d.badge}</span>
+    </div>
+  `).join('');
 }
 
 // ── PENDING / WELCOME ──
@@ -771,6 +1235,19 @@ const aiInput  = document.getElementById('aiInput');
 const aiSend   = document.getElementById('aiSend');
 
 aiToggle.addEventListener('click', () => aiWindow.classList.toggle('open'));
+
+function openChat() {
+  aiWindow.classList.add('open');
+  setTimeout(() => aiInput.focus(), 100);
+}
+
+// Stäng tools-panel om man klickar utanför
+document.addEventListener('click', e => {
+  const panel = document.getElementById('toolsPanel');
+  if (panel.classList.contains('open') && !e.target.closest('#toolsPanel') && !e.target.closest('.sec-btn')) {
+    panel.classList.remove('open');
+  }
+});
 
 function addMsg(text, type) {
   const div = document.createElement('div');
