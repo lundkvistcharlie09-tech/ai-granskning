@@ -777,7 +777,7 @@ function switchView(name, el) {
   const titles = {
     dashboard: ['Dashboard', 'Se information och aktivitet om er verksamhet'],
     rapport: ['Rapport', 'Din fullständiga AI-granskning'],
-    statistik: ['Statistik', 'Detaljerad data från granskningen'],
+    statistik: ['Vad du missar', 'Förlorad intäkt – om ingenting förändras'],
     dokument: ['Dokument', 'Filer och rapporter från er granskning'],
     team: ['Team', 'Dela åtkomst med kollegor'],
     installningar: ['Inställningar', 'Konto och notiser']
@@ -1158,33 +1158,179 @@ function closeTools() {
   document.getElementById('toolsPanel').classList.remove('open');
 }
 
-// ── STATISTIK-VY ──
+// ── STATISTIK-VY (Förlorad intäkt) ──
 function renderStatsView() {
   if (!_data) return;
-  const { kpis, manualTime, bookingsPerDay } = _data;
-  const noShowRate = kpis?.noShowRate || 8;
-  const manualHours = manualTime?.total || 18;
+  const { kpis, manualTime, bookingsPerDay, audit } = _data;
+  const a = audit.aiWelcomeAnalysis || {};
+  const industry = (audit.industry || '').toLowerCase();
+  const noShowRate   = kpis?.noShowRate || 8;
+  const manualHours  = manualTime?.total || 18;
   const totalBookings = (bookingsPerDay||[]).reduce((s,b)=>s+b.count,0) || 260;
-  const noShows = Math.round(totalBookings * noShowRate/100);
-  const noShowCost = noShows * 450;
-  const unanswered = kpis?.unansweredEmails || 7;
+  const noShows      = Math.round(totalBookings * noShowRate / 100);
+  const avgTicket    = kpis?.avgTicket || 450;
+  const unanswered   = kpis?.unansweredEmails || 7;
 
-  const stats = [
-    { label:'No-show per vecka', val:noShows, unit:'st', color:'var(--red)', sub:`${noShowRate}% rate` },
-    { label:'No-show-kostnad', val:noShowCost.toLocaleString('sv-SE'), unit:'kr', color:'var(--red)', sub:'Per vecka' },
-    { label:'Manuell tid', val:manualHours, unit:'h/vecka', color:'var(--amber)', sub:'Kan automatiseras' },
-    { label:'Totala bokningar', val:totalBookings, unit:'st', color:'var(--blue)', sub:'Under granskningen' },
-    { label:'Obesvarade mejl', val:unanswered, unit:'st', color: unanswered>5 ? 'var(--red)' : 'var(--green)', sub:'Senaste 24h' },
-    { label:'AI-hälsopoäng', val:'72', unit:'/100', color:'var(--green)', sub:'Aktuell vecka' },
-  ];
+  // Beräkna förlorade intäkter
+  const noShowWeek   = noShows * avgTicket;
+  const noShowMonth  = noShowWeek * 4;
+  const noShowYear   = noShowWeek * 52;
+  const manualCost   = manualHours * 350; // kr/h
+  const manualYear   = manualCost * 52;
+  const emailLoss    = Math.round(unanswered * avgTicket * 0.7); // 70% konv-rate
+  const emailYear    = emailLoss * 52;
+  const totalYear    = noShowYear + manualYear + emailYear;
 
-  document.getElementById('statsGrid').innerHTML = stats.map(s => `
-    <div class="card">
-      <div style="font-size:11px;font-weight:500;color:var(--sub);margin-bottom:8px">${s.label}</div>
-      <div style="font-size:28px;font-weight:700;letter-spacing:-1px;color:${s.color};line-height:1">${s.val}<span style="font-size:14px;font-weight:400;color:var(--sub);margin-left:2px">${s.unit}</span></div>
-      <div style="font-size:11px;color:var(--sub);margin-top:6px">${s.sub}</div>
+  // Bransch-specifika problem
+  const isEcom    = industry.includes('e-handel') || industry.includes('ecommerce') || industry.includes('butik');
+  const isRestau  = industry.includes('restaurang') || industry.includes('café') || industry.includes('mat');
+  const isHealth  = industry.includes('salong') || industry.includes('klinik') || industry.includes('frisör') || industry.includes('gym');
+
+  // Bygg problem-lista baserad på bransch + AI-analys
+  const problems = [];
+
+  // Alltid med
+  problems.push({
+    icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636',
+    iconBg: 'rgba(239,68,68,.1)', iconColor: '#ef4444',
+    label: 'Uteblivna kunder (no-shows)',
+    count: `${noShows} kunder per vecka dök inte upp`,
+    weekLoss: noShowWeek,
+    monthLoss: noShowMonth,
+    yearLoss: noShowYear,
+    insight: `Om alla hade kommit hade du haft ${noShowWeek.toLocaleString('sv-SE')} kr extra i kassan den här veckan. På ett år är det ${noShowYear.toLocaleString('sv-SE')} kr – pengar som redan är dina men aldrig landar.`,
+    fix: 'Automatisk SMS-påminnelse 24h och 2h innan bokning minskar detta 60–80%.'
+  });
+
+  problems.push({
+    icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    iconBg: 'rgba(245,158,11,.1)', iconColor: '#f59e0b',
+    label: 'Manuell administration',
+    count: `${manualHours}h per vecka på saker AI kan göra`,
+    weekLoss: manualCost,
+    monthLoss: manualCost * 4,
+    yearLoss: manualYear,
+    insight: `${manualHours} timmar i veckan är ${(manualHours * 52).toLocaleString('sv-SE')} timmar om året – nästan ${Math.round(manualHours * 52 / 8)} arbetsdagar. Betalar du någon för det kostar det ${manualYear.toLocaleString('sv-SE')} kr/år. Gör du det själv kostar det dig tid du kunde lagt på att växa.`,
+    fix: 'AI-receptionist och automatiska flöden tar över rutinuppgifterna dygnet runt.'
+  });
+
+  problems.push({
+    icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+    iconBg: 'rgba(59,130,246,.1)', iconColor: '#3b82f6',
+    label: 'Obesvarade mejl & förfrågningar',
+    count: `${unanswered} potentiella kunder fick inget svar i tid`,
+    weekLoss: emailLoss,
+    monthLoss: emailLoss * 4,
+    yearLoss: emailYear,
+    insight: `Branschsnittet visar att 70% av kunder som inte får svar inom en timme går till en konkurrent. ${unanswered} mejl i veckan × 70% × ${avgTicket} kr = ${emailLoss.toLocaleString('sv-SE')} kr borta den här veckan. Någon annan tog de pengarna.`,
+    fix: 'Automatisk svarsfunktion svarar direkt och bokar in möten utan att du lyfter ett finger.'
+  });
+
+  // Bransch-specifika
+  if (isEcom) {
+    const cartLoss = Math.round(totalBookings * 0.3 * avgTicket * 0.4);
+    problems.push({
+      icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
+      iconBg: 'rgba(139,92,246,.1)', iconColor: '#8b5cf6',
+      label: 'Övergivna kundvagnar',
+      count: `Uppskattningsvis ${Math.round(totalBookings*0.3)} vagnar övergavs`,
+      weekLoss: cartLoss,
+      monthLoss: cartLoss * 4,
+      yearLoss: cartLoss * 52,
+      insight: `I genomsnitt överger 70% av besökare sin kundvagn. Med automatiska påminnelsemejl återvinner e-handlare 15–20% av dem – det är pengar som annars bara försvinner.`,
+      fix: 'Automatiskt påminnelseflöde: mejl efter 1h, 24h och 72h med en rabattkod om det behövs.'
+    });
+  }
+
+  if (isRestau) {
+    const tableLoss = Math.round(noShows * avgTicket * 1.5);
+    problems.push({
+      icon: 'M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
+      iconBg: 'rgba(16,185,129,.1)', iconColor: '#10b981',
+      label: 'Tomma bord / outnyttjad kapacitet',
+      count: `${noShows} inbokade bord som aldrig fylldes`,
+      weekLoss: tableLoss,
+      monthLoss: tableLoss * 4,
+      yearLoss: tableLoss * 52,
+      insight: `Ett tomt bord kostar inte bara den kvällens intäkt – det är personal som ändå är på plats, råvaror som redan köpts och en gäst som kanske skapar dåliga recensioner istället.`,
+      fix: 'SMS-bekräftelse med länk för att avboka enkelt – minskar no-shows och frigör bord för andra.'
+    });
+  }
+
+  // Bygg HTML
+  const totalEl = document.getElementById('statsGrid');
+
+  totalEl.innerHTML = `
+    <!-- STOR TOTAL-BANNER -->
+    <div style="grid-column:1/-1;background:linear-gradient(135deg,#111318,#1e2130);border-radius:16px;padding:28px 32px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,.5);margin-bottom:6px;letter-spacing:.3px">TOTALT FÖRLORAD INTÄKT PER ÅR</div>
+        <div style="font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;color:#fff">${totalYear.toLocaleString('sv-SE')} <span style="font-size:22px;font-weight:400;color:rgba(255,255,255,.5)">kr</span></div>
+        <div style="font-size:13px;color:rgba(255,255,255,.4);margin-top:8px">Om ingenting förändras de nästa 12 månaderna</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:180px">
+        <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
+          <span style="color:rgba(255,255,255,.4)">Per vecka</span>
+          <span style="font-weight:600;color:#fff">${(noShowWeek+manualCost+emailLoss).toLocaleString('sv-SE')} kr</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
+          <span style="color:rgba(255,255,255,.4)">Per månad</span>
+          <span style="font-weight:600;color:#fff">${((noShowWeek+manualCost+emailLoss)*4).toLocaleString('sv-SE')} kr</span>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,.1);margin:2px 0"></div>
+        <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
+          <span style="color:rgba(255,255,255,.4)">Per år</span>
+          <span style="font-weight:700;color:#c8f135">${totalYear.toLocaleString('sv-SE')} kr</span>
+        </div>
+      </div>
     </div>
-  `).join('');
+
+    <!-- PROBLEM-KORT -->
+    ${problems.map((p, i) => `
+    <div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)">
+      <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px">
+        <div style="width:40px;height:40px;border-radius:11px;background:${p.iconBg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${p.iconColor}" stroke-width="2"><path d="${p.icon}"/></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:700;margin-bottom:3px">${p.label}</div>
+          <div style="font-size:12px;color:var(--sub)">${p.count}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:11px;color:var(--sub);margin-bottom:2px">Förlorat i år</div>
+          <div style="font-size:22px;font-weight:800;letter-spacing:-.8px;color:var(--red)">${p.yearLoss.toLocaleString('sv-SE')} kr</div>
+        </div>
+      </div>
+
+      <!-- Mini-rad vecka/månad/år -->
+      <div style="display:flex;gap:0;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:14px">
+        <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Per vecka</div>
+          <div style="font-size:15px;font-weight:700;color:var(--red)">${p.weekLoss.toLocaleString('sv-SE')} kr</div>
+        </div>
+        <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">
+          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Per månad</div>
+          <div style="font-size:15px;font-weight:700;color:var(--red)">${p.monthLoss.toLocaleString('sv-SE')} kr</div>
+        </div>
+        <div style="flex:1;padding:10px 14px">
+          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Per år</div>
+          <div style="font-size:15px;font-weight:700;color:var(--red)">${p.yearLoss.toLocaleString('sv-SE')} kr</div>
+        </div>
+      </div>
+
+      <!-- Insikt -->
+      <div style="font-size:12.5px;color:var(--text);line-height:1.65;margin-bottom:12px;padding:12px 14px;background:rgba(239,68,68,.04);border-left:3px solid var(--red);border-radius:0 8px 8px 0">
+        ${p.insight}
+      </div>
+
+      <!-- Fix -->
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span style="color:var(--sub)"><strong style="color:var(--green)">Lösning:</strong> ${p.fix}</span>
+      </div>
+    </div>
+    `).join('')}
+  `;
 }
 
 // ── DOKUMENT-VY ──
