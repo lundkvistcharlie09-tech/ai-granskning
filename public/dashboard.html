@@ -777,7 +777,7 @@ function switchView(name, el) {
   const titles = {
     dashboard: ['Dashboard', 'Se information och aktivitet om er verksamhet'],
     rapport: ['Rapport', 'Din fullständiga AI-granskning'],
-    statistik: ['Vad du missar', 'Förlorad intäkt – om ingenting förändras'],
+    statistik: ['Er outnyttjade potential', 'Uppskattade möjligheter baserade på era uppgifter'],
     dokument: ['Dokument', 'Filer och rapporter från er granskning'],
     team: ['Team', 'Dela åtkomst med kollegor'],
     installningar: ['Inställningar', 'Konto och notiser']
@@ -1193,37 +1193,37 @@ function renderStatsView() {
   problems.push({
     icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636',
     iconBg: 'rgba(239,68,68,.1)', iconColor: '#ef4444',
-    label: 'Uteblivna kunder (no-shows)',
-    count: `${noShows} kunder per vecka dök inte upp`,
+    label: 'Uteblivna bokningar (no-shows)',
+    count: `Uppskattningsvis ${noShows} kunder per vecka som inte dyker upp`,
     weekLoss: noShowWeek,
     monthLoss: noShowMonth,
     yearLoss: noShowYear,
-    insight: `Om alla hade kommit hade du haft ${noShowWeek.toLocaleString('sv-SE')} kr extra i kassan den här veckan. På ett år är det ${noShowYear.toLocaleString('sv-SE')} kr – pengar som redan är dina men aldrig landar.`,
-    fix: 'Automatisk SMS-påminnelse 24h och 2h innan bokning minskar detta 60–80%.'
+    insight: `Det här är inte ert fel – no-shows är ett branschproblem som drabbar nästan alla. Men med rätt system på plats uppskattar vi att ni skulle kunna återta ungefär ${noShowWeek.toLocaleString('sv-SE')} kr per vecka. På ett år är det runt ${noShowYear.toLocaleString('sv-SE')} kr i intäkter som finns att hämta.`,
+    fix: 'Automatisk påminnelse via SMS 24h och 2h innan brukar minska no-shows med 60–80% för liknande verksamheter.'
   });
 
   problems.push({
     icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
     iconBg: 'rgba(245,158,11,.1)', iconColor: '#f59e0b',
-    label: 'Manuell administration',
-    count: `${manualHours}h per vecka på saker AI kan göra`,
+    label: 'Tid som kan frigöras',
+    count: `Uppskattningsvis ${manualHours}h per vecka på återkommande administration`,
     weekLoss: manualCost,
     monthLoss: manualCost * 4,
     yearLoss: manualYear,
-    insight: `${manualHours} timmar i veckan är ${(manualHours * 52).toLocaleString('sv-SE')} timmar om året – nästan ${Math.round(manualHours * 52 / 8)} arbetsdagar. Betalar du någon för det kostar det ${manualYear.toLocaleString('sv-SE')} kr/år. Gör du det själv kostar det dig tid du kunde lagt på att växa.`,
-    fix: 'AI-receptionist och automatiska flöden tar över rutinuppgifterna dygnet runt.'
+    insight: `${manualHours} timmar i veckan på rutinuppgifter är helt normalt för en verksamhet i er storlek – men det är också ${Math.round(manualHours * 52 / 8)} arbetsdagar om året som ni skulle kunna lägga på att växa istället. Vi uppskattar att den tiden är värd runt ${manualYear.toLocaleString('sv-SE')} kr i frigjord kapacitet per år.`,
+    fix: 'AI-receptionist och automatiserade flöden hanterar rutinerna dygnet runt så ni kan fokusera på det som faktiskt kräver er uppmärksamhet.'
   });
 
   problems.push({
     icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
     iconBg: 'rgba(59,130,246,.1)', iconColor: '#3b82f6',
-    label: 'Obesvarade mejl & förfrågningar',
-    count: `${unanswered} potentiella kunder fick inget svar i tid`,
+    label: 'Förfrågningar utan snabbt svar',
+    count: `Uppskattningsvis ${unanswered} förfrågningar per vecka som väntar på svar`,
     weekLoss: emailLoss,
     monthLoss: emailLoss * 4,
     yearLoss: emailYear,
-    insight: `Branschsnittet visar att 70% av kunder som inte får svar inom en timme går till en konkurrent. ${unanswered} mejl i veckan × 70% × ${avgTicket} kr = ${emailLoss.toLocaleString('sv-SE')} kr borta den här veckan. Någon annan tog de pengarna.`,
-    fix: 'Automatisk svarsfunktion svarar direkt och bokar in möten utan att du lyfter ett finger.'
+    insight: `Enligt branschstudier väljer ungefär 70% av potentiella kunder det alternativ som svarar snabbast – inte nödvändigtvis det bästa. Det handlar inte om att ni gör något fel, utan om att konkurrensen om uppmärksamhet är hård. Vi uppskattar att snabbare svar kan vara värt runt ${emailLoss.toLocaleString('sv-SE')} kr extra per vecka för er.`,
+    fix: 'En automatisk svarsfunktion kan bekräfta förfrågan direkt och boka in ett möte – utan att ni behöver vara tillgängliga dygnet runt.'
   });
 
   // Bransch-specifika
@@ -1237,7 +1237,7 @@ function renderStatsView() {
       weekLoss: cartLoss,
       monthLoss: cartLoss * 4,
       yearLoss: cartLoss * 52,
-      insight: `I genomsnitt överger 70% av besökare sin kundvagn. Med automatiska påminnelsemejl återvinner e-handlare 15–20% av dem – det är pengar som annars bara försvinner.`,
+      insight: `Övergivna kundvagnar är branschgemensamt – i genomsnitt lämnar 70% av besökare utan att köpa. Det är inte er sajt det är fel på, utan att livet är stressigt och folk glömmer. Med automatiska påminnelser uppskattar vi att ni kan återta 15–20% av dem.`,
       fix: 'Automatiskt påminnelseflöde: mejl efter 1h, 24h och 72h med en rabattkod om det behövs.'
     });
   }
@@ -1252,7 +1252,7 @@ function renderStatsView() {
       weekLoss: tableLoss,
       monthLoss: tableLoss * 4,
       yearLoss: tableLoss * 52,
-      insight: `Ett tomt bord kostar inte bara den kvällens intäkt – det är personal som ändå är på plats, råvaror som redan köpts och en gäst som kanske skapar dåliga recensioner istället.`,
+      insight: `Tomma bord är svåra att undvika helt – men med rätt system kan ni minska dem betydligt. Personal är ändå på plats, råvaror är köpta. Vi uppskattar att bättre bekräftelseflöden kan frigöra den här kapaciteten och ge er chansen att fylla borden med andra gäster.`,
       fix: 'SMS-bekräftelse med länk för att avboka enkelt – minskar no-shows och frigör bord för andra.'
     });
   }
@@ -1264,24 +1264,25 @@ function renderStatsView() {
     <!-- STOR TOTAL-BANNER -->
     <div style="grid-column:1/-1;background:linear-gradient(135deg,#111318,#1e2130);border-radius:16px;padding:28px 32px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
       <div>
-        <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,.5);margin-bottom:6px;letter-spacing:.3px">TOTALT FÖRLORAD INTÄKT PER ÅR</div>
-        <div style="font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;color:#fff">${totalYear.toLocaleString('sv-SE')} <span style="font-size:22px;font-weight:400;color:rgba(255,255,255,.5)">kr</span></div>
-        <div style="font-size:13px;color:rgba(255,255,255,.4);margin-top:8px">Om ingenting förändras de nästa 12 månaderna</div>
+        <div style="font-size:11px;font-weight:500;color:rgba(255,255,255,.4);margin-bottom:6px;letter-spacing:.3px">UPPSKATTAD OUTNYTTJAD POTENTIAL PER ÅR</div>
+        <div style="font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;color:#fff">~${totalYear.toLocaleString('sv-SE')} <span style="font-size:22px;font-weight:400;color:rgba(255,255,255,.5)">kr</span></div>
+        <div style="font-size:12px;color:rgba(255,255,255,.35);margin-top:8px;max-width:380px;line-height:1.5">Uppskattning baserad på era uppgifter och branschsnitt. Det här är pengar som <em>finns att hämta</em> – inte en kritik av hur ni jobbar idag.</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;min-width:180px">
         <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
           <span style="color:rgba(255,255,255,.4)">Per vecka</span>
-          <span style="font-weight:600;color:#fff">${(noShowWeek+manualCost+emailLoss).toLocaleString('sv-SE')} kr</span>
+          <span style="font-weight:600;color:#fff">~${(noShowWeek+manualCost+emailLoss).toLocaleString('sv-SE')} kr</span>
         </div>
         <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
           <span style="color:rgba(255,255,255,.4)">Per månad</span>
-          <span style="font-weight:600;color:#fff">${((noShowWeek+manualCost+emailLoss)*4).toLocaleString('sv-SE')} kr</span>
+          <span style="font-weight:600;color:#fff">~${((noShowWeek+manualCost+emailLoss)*4).toLocaleString('sv-SE')} kr</span>
         </div>
         <div style="height:1px;background:rgba(255,255,255,.1);margin:2px 0"></div>
         <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
           <span style="color:rgba(255,255,255,.4)">Per år</span>
-          <span style="font-weight:700;color:#c8f135">${totalYear.toLocaleString('sv-SE')} kr</span>
+          <span style="font-weight:700;color:#c8f135">~${totalYear.toLocaleString('sv-SE')} kr</span>
         </div>
+        <div style="font-size:10px;color:rgba(255,255,255,.25);margin-top:4px">* Alla siffror är uppskattningar</div>
       </div>
     </div>
 
@@ -1297,29 +1298,29 @@ function renderStatsView() {
           <div style="font-size:12px;color:var(--sub)">${p.count}</div>
         </div>
         <div style="text-align:right;flex-shrink:0">
-          <div style="font-size:11px;color:var(--sub);margin-bottom:2px">Förlorat i år</div>
-          <div style="font-size:22px;font-weight:800;letter-spacing:-.8px;color:var(--red)">${p.yearLoss.toLocaleString('sv-SE')} kr</div>
+          <div style="font-size:11px;color:var(--sub);margin-bottom:2px">Uppskattad möjlighet/år</div>
+          <div style="font-size:22px;font-weight:800;letter-spacing:-.8px;color:var(--blue)">~${p.yearLoss.toLocaleString('sv-SE')} kr</div>
         </div>
       </div>
 
       <!-- Mini-rad vecka/månad/år -->
       <div style="display:flex;gap:0;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:14px">
         <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">
-          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Per vecka</div>
-          <div style="font-size:15px;font-weight:700;color:var(--red)">${p.weekLoss.toLocaleString('sv-SE')} kr</div>
+          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Uppsk. per vecka</div>
+          <div style="font-size:15px;font-weight:700;color:var(--text)">~${p.weekLoss.toLocaleString('sv-SE')} kr</div>
         </div>
         <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">
-          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Per månad</div>
-          <div style="font-size:15px;font-weight:700;color:var(--red)">${p.monthLoss.toLocaleString('sv-SE')} kr</div>
+          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Uppsk. per månad</div>
+          <div style="font-size:15px;font-weight:700;color:var(--text)">~${p.monthLoss.toLocaleString('sv-SE')} kr</div>
         </div>
         <div style="flex:1;padding:10px 14px">
-          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Per år</div>
-          <div style="font-size:15px;font-weight:700;color:var(--red)">${p.yearLoss.toLocaleString('sv-SE')} kr</div>
+          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Uppsk. per år</div>
+          <div style="font-size:15px;font-weight:700;color:var(--blue)">~${p.yearLoss.toLocaleString('sv-SE')} kr</div>
         </div>
       </div>
 
       <!-- Insikt -->
-      <div style="font-size:12.5px;color:var(--text);line-height:1.65;margin-bottom:12px;padding:12px 14px;background:rgba(239,68,68,.04);border-left:3px solid var(--red);border-radius:0 8px 8px 0">
+      <div style="font-size:12.5px;color:var(--text);line-height:1.65;margin-bottom:12px;padding:12px 14px;background:rgba(59,130,246,.04);border-left:3px solid var(--blue);border-radius:0 8px 8px 0">
         ${p.insight}
       </div>
 
