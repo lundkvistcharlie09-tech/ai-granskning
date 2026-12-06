@@ -29,7 +29,7 @@ const trackingLimiter = rateLimit({
 app.use('/track/', trackingLimiter);
 
 // Public signup endpoint – creates a new audit and triggers AI research
-app.post('/api/signup', require('./routes/signup'));
+app.use('/api/signup', require('./routes/signup'));
 
 // Routes
 app.use('/api/audits', require('./routes/audits'));
