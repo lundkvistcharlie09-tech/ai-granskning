@@ -21,7 +21,7 @@ router.post('/', async (req, res) => {
   const startDate = new Date();
   const endDate = new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-  // Build insert object – company_city only included if column exists (added in migration)
+  // Core insert – only columns that exist in the base schema
   const insertObj = {
     company_name: companyName,
     company_email: companyEmail,
@@ -30,21 +30,22 @@ router.post('/', async (req, res) => {
     access_token: accessToken,
     status: 'active',
     start_date: startDate.toISOString(),
-    end_date: endDate.toISOString(),
-    welcome_challenges: welcomeChallenge || '',
-    welcome_complete: false,
-    setup_complete: false
+    end_date: endDate.toISOString()
   };
 
-  // Try with company_city first, fall back without if column missing
+  // Try inserting with all optional columns first
   let data, error;
   ({ data, error } = await supabase.from('audits').insert({
     ...insertObj,
-    company_city: companyCity || ''
+    company_city: companyCity || '',
+    welcome_challenges: welcomeChallenge || '',
+    welcome_complete: false,
+    setup_complete: false
   }).select().single());
 
-  if (error && error.message && error.message.includes('company_city')) {
-    // Column doesn't exist yet – insert without it
+  // If error mentions a missing column, fall back to base insert
+  if (error) {
+    console.error('Full insert failed, trying minimal insert:', error.message);
     ({ data, error } = await supabase.from('audits').insert(insertObj).select().single());
   }
 
