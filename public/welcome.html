@@ -489,7 +489,7 @@ form.addEventListener('submit', async (e) => {
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Något gick fel. Försök igen.');
+      throw new Error((err.error || 'Något gick fel') + (err.detail ? ': ' + err.detail : '') + '. Försök igen.');
     }
 
     activateStep(2);

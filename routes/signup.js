@@ -21,13 +21,12 @@ router.post('/', async (req, res) => {
   const startDate = new Date();
   const endDate = new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-  // Create audit in Supabase
-  const { data, error } = await supabase.from('audits').insert({
+  // Build insert object – company_city only included if column exists (added in migration)
+  const insertObj = {
     company_name: companyName,
     company_email: companyEmail,
     industry: industry,
     website_url: websiteUrl || null,
-    company_city: companyCity || '',
     access_token: accessToken,
     status: 'active',
     start_date: startDate.toISOString(),
@@ -35,11 +34,23 @@ router.post('/', async (req, res) => {
     welcome_challenges: welcomeChallenge || '',
     welcome_complete: false,
     setup_complete: false
-  }).select().single();
+  };
+
+  // Try with company_city first, fall back without if column missing
+  let data, error;
+  ({ data, error } = await supabase.from('audits').insert({
+    ...insertObj,
+    company_city: companyCity || ''
+  }).select().single());
+
+  if (error && error.message && error.message.includes('company_city')) {
+    // Column doesn't exist yet – insert without it
+    ({ data, error } = await supabase.from('audits').insert(insertObj).select().single());
+  }
 
   if (error) {
     console.error('Signup error creating audit:', error);
-    return res.status(500).json({ error: 'Kunde inte skapa granskning. Försök igen.' });
+    return res.status(500).json({ error: 'Kunde inte skapa granskning. Försök igen.', detail: error.message });
   }
 
   const dashboardUrl = `${process.env.FRONTEND_URL || 'https://ai-granskning.vercel.app'}/dashboard/${accessToken}`;
