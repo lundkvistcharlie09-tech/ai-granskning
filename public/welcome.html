@@ -3,409 +3,516 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Välkommen – AI-Granskning</title>
+  <title>Starta din gratis AI-granskning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #F8F8F6; --card: #fff; --border: #EBEBEB;
-      --text: #111; --muted: #888; --green: #22c55e;
-      --accent: #6366f1; --radius: 16px;
+      --bg: #0d0f14;
+      --card: rgba(255,255,255,.05);
+      --border: rgba(255,255,255,.08);
+      --border2: rgba(255,255,255,.16);
+      --text: #f0f2f8;
+      --sub: #6b7280;
+      --accent: #f97316;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --r: 16px;
+      --glass: blur(16px) saturate(180%);
     }
-    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 15% 10%, rgba(249,115,22,.1) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85% 85%, rgba(59,130,246,.08) 0%, transparent 60%);
+    }
 
-    .header {
-      background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 20px 32px; display: flex; align-items: center; gap: 12px;
+    /* ── PAGE LAYOUT ── */
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
     }
-    .logo-mark {
-      width: 36px; height: 36px; background: #111; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 800; color: #fff;
+    @media(max-width: 820px) {
+      .page { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
     }
-    .logo-text { font-size: 15px; font-weight: 700; }
 
-    .hero {
-      max-width: 680px; margin: 56px auto 0; padding: 0 24px; text-align: center;
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      padding: 60px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
     }
-    .company-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 100px; padding: 6px 16px;
-      font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 24px;
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(180deg, transparent, var(--border), transparent);
     }
-    .company-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-    .hero h1 { font-size: 38px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 16px; }
-    .hero h1 span { color: var(--muted); }
-    .hero p { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 500px; margin: 0 auto; }
-
-    .wrap { max-width: 680px; margin: 0 auto; padding: 40px 24px 80px; }
-
-    /* STEP INDICATOR */
-    .steps {
-      display: flex; align-items: center; gap: 0; margin-bottom: 40px;
-    }
-    .step { display: flex; align-items: center; gap: 8px; }
-    .step-num {
-      width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; color: var(--muted); flex-shrink: 0;
-      transition: all 0.2s;
-    }
-    .step-num.active { background: #111; border-color: #111; color: #fff; }
-    .step-num.done { background: var(--green); border-color: var(--green); color: #fff; }
-    .step-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .step-label.active { color: var(--text); }
-    .step-line { flex: 1; height: 1px; background: var(--border); margin: 0 12px; }
-
-    /* FORM */
-    .form-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 32px; margin-bottom: 16px;
-    }
-    .form-card-num {
-      font-size: 11px; font-weight: 700; color: var(--accent);
-      letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px;
-    }
-    .form-card h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 6px; }
-    .form-card .hint { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 18px; }
-    textarea {
-      width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
-      padding: 14px 16px; font-family: inherit; font-size: 14px; line-height: 1.6;
-      color: var(--text); background: #FAFAFA; resize: vertical; min-height: 110px;
-      transition: border-color 0.15s; outline: none;
-    }
-    textarea:focus { border-color: var(--accent); background: #fff; }
-    textarea::placeholder { color: #BBB; }
-    .char-count { font-size: 11px; color: var(--muted); text-align: right; margin-top: 6px; }
-
-    /* SUBMIT */
-    .submit-wrap { margin-top: 24px; }
-    .btn-primary {
-      width: 100%; padding: 16px; background: #111; color: #fff;
-      border: none; border-radius: 12px; font-family: inherit;
-      font-size: 15px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      transition: background 0.15s; letter-spacing: -0.2px;
-    }
-    .btn-primary:hover { background: #333; }
-    .btn-primary:disabled { background: #CCC; cursor: not-allowed; }
-    .submit-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
-
-    /* ANALYZING STATE */
-    .analyzing {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 48px 32px; text-align: center;
-    }
-    .analyzing-spin {
-      width: 48px; height: 48px; border: 3px solid #EEE; border-top-color: var(--accent);
-      border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 24px;
-    }
-    .analyzing h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 10px; }
-    .analyzing p { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 380px; margin: 0 auto 24px; }
-    .analyzing-steps { display: flex; flex-direction: column; gap: 8px; max-width: 320px; margin: 0 auto; }
-    .analyzing-step {
+    .logo {
       display: flex; align-items: center; gap: 10px;
-      font-size: 13px; color: var(--muted); text-align: left;
+      margin-bottom: 64px;
     }
-    .analyzing-step .a-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #EEE; flex-shrink: 0;
-      transition: background 0.4s;
+    .logo-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #f43f5e);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 20px rgba(249,115,22,.4);
     }
-    .analyzing-step .a-dot.active { background: var(--accent); }
-    .analyzing-step .a-dot.done { background: var(--green); }
+    .logo-icon svg { width: 18px; height: 18px; color: #fff; }
+    .logo-name { font-size: 15px; font-weight: 700; }
 
-    /* DONE STATE */
-    .done-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 48px 32px; text-align: center;
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 16px;
     }
-    .done-icon { font-size: 48px; margin-bottom: 20px; }
-    .done-card h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px; }
-    .done-card p { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 420px; margin: 0 auto 28px; }
-    .dashboard-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: #111; color: #fff; padding: 14px 28px;
-      border-radius: 10px; font-size: 14px; font-weight: 700;
-      text-decoration: none; transition: background 0.15s;
+    .hero-title {
+      font-size: 38px; font-weight: 800;
+      line-height: 1.15; letter-spacing: -1px;
+      margin-bottom: 20px;
     }
-    .dashboard-btn:hover { background: #333; }
-
-    /* ERROR */
-    .error-box {
-      background: #fff5f5; border: 1px solid #fecaca; border-radius: 10px;
-      padding: 14px 16px; font-size: 13px; color: #991b1b; margin-top: 16px;
+    .hero-title span { color: var(--accent); }
+    .hero-sub {
+      font-size: 15px; color: var(--sub);
+      line-height: 1.65; margin-bottom: 40px;
+      max-width: 400px;
     }
 
-    /* LOADING / NOT FOUND */
-    .state { max-width: 680px; margin: 120px auto; text-align: center; padding: 0 24px; }
-    .state h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
-    .state p { font-size: 14px; color: var(--muted); }
-    .spin {
-      display: inline-block; width: 28px; height: 28px; border: 3px solid #EEE;
-      border-top-color: #111; border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 16px;
+    .proof-cards { display: flex; flex-direction: column; gap: 12px; }
+    .proof-card {
+      background: var(--card);
+      backdrop-filter: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex; align-items: flex-start; gap: 12px;
+      transition: border-color .2s;
+    }
+    .proof-card:hover { border-color: var(--border2); }
+    .proof-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 16px;
+    }
+    .proof-card-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .proof-card-sub { font-size: 12px; color: var(--sub); line-height: 1.5; }
+    .proof-card-amt {
+      margin-left: auto; font-size: 15px; font-weight: 700;
+      color: var(--green); flex-shrink: 0;
+    }
+
+    .trust-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 36px;
+    }
+    .trust-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .trust-text { font-size: 12px; color: var(--sub); }
+
+    /* ── RIGHT PANEL (FORM) ── */
+    .right-panel {
+      padding: 60px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 520px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    @media(max-width: 820px) {
+      .right-panel { padding: 40px 24px; max-width: 100%; }
+    }
+
+    .form-logo {
+      display: none;
+    }
+    @media(max-width: 820px) {
+      .form-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+    }
+
+    .form-header { margin-bottom: 32px; }
+    .form-title { font-size: 26px; font-weight: 800; letter-spacing: -.5px; margin-bottom: 8px; }
+    .form-sub { font-size: 14px; color: var(--sub); line-height: 1.5; }
+
+    .form { display: flex; flex-direction: column; gap: 16px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    label {
+      font-size: 12px; font-weight: 600; color: rgba(255,255,255,.6);
+      letter-spacing: .3px;
+    }
+    input, select {
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px; font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s, background .2s;
+      width: 100%;
+    }
+    input::placeholder { color: rgba(255,255,255,.2); }
+    input:focus, select:focus {
+      border-color: rgba(249,115,22,.5);
+      background: rgba(255,255,255,.07);
+    }
+    select option { background: #1a1d26; color: var(--text); }
+
+    .challenge-field textarea {
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px; font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s, background .2s;
+      width: 100%;
+      resize: none; height: 90px;
+      line-height: 1.5;
+    }
+    .challenge-field textarea::placeholder { color: rgba(255,255,255,.2); }
+    .challenge-field textarea:focus {
+      border-color: rgba(249,115,22,.5);
+      background: rgba(255,255,255,.07);
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, var(--accent), #ef4444);
+      color: #fff;
+      border: none; border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 15px; font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all .2s;
+      box-shadow: 0 4px 24px rgba(249,115,22,.35);
+      margin-top: 4px;
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(249,115,22,.5); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .submit-btn svg { width: 18px; height: 18px; }
+
+    .form-footer {
+      display: flex; align-items: center; gap: 6px;
+      margin-top: 14px; justify-content: center;
+    }
+    .form-footer svg { width: 13px; height: 13px; color: var(--sub); }
+    .form-footer span { font-size: 12px; color: var(--sub); }
+
+    /* ── LOADING STATE ── */
+    .loading-state {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .loading-state.active { display: block; }
+    .form.hidden { display: none; }
+
+    .spinner {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 3px solid rgba(249,115,22,.2);
+      border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 24px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    @media (max-width: 600px) {
-      .hero h1 { font-size: 28px; }
-      .form-card { padding: 24px; }
-      .header { padding: 16px 20px; }
+    .loading-steps { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; text-align: left; }
+    .loading-step {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--sub);
+      padding: 10px 14px;
+      background: rgba(255,255,255,.03);
+      border-radius: 8px; border: 1px solid transparent;
+      transition: all .4s;
     }
+    .loading-step.active {
+      color: var(--text); border-color: rgba(249,115,22,.2);
+      background: rgba(249,115,22,.05);
+    }
+    .loading-step.done { color: var(--green); border-color: rgba(16,185,129,.2); background: rgba(16,185,129,.05); }
+    .step-icon { width: 18px; height: 18px; flex-shrink: 0; }
+    .step-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: currentColor; flex-shrink: 0; opacity: .4;
+    }
+    .loading-step.active .step-dot { opacity: 1; animation: pulse-dot .8s ease-in-out infinite; }
+    .loading-step.done .step-dot { opacity: 1; }
+    @keyframes pulse-dot { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+
+    .loading-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .loading-sub { font-size: 14px; color: var(--sub); }
+
+    /* ── ERROR ── */
+    .error-msg {
+      background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2);
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 13px; color: #f87171;
+      display: none; margin-top: -4px;
+    }
+    .error-msg.show { display: block; }
   </style>
 </head>
 <body>
+<div class="page">
 
-<div class="header">
-  <div class="logo-mark">AI</div>
-  <div class="logo-text">AI-Granskning</div>
-</div>
-
-<div id="loading" class="state">
-  <div class="spin"></div>
-  <h2>Laddar din sida…</h2>
-</div>
-
-<div id="not-found" class="state" style="display:none">
-  <h2>Sidan hittades inte</h2>
-  <p>Kontakta din kontaktperson på AI-Granskning.</p>
-</div>
-
-<!-- ALREADY SUBMITTED -->
-<div id="already-done" style="display:none">
-  <div class="hero" style="margin-bottom:40px">
-    <div class="company-pill"><span class="dot"></span><span id="done-company-name"></span></div>
-    <h1>Tack! <span>Vi är igång.</span></h1>
-    <p>Din granskning är påbörjad. Inom kort har AI:n analyserat din situation och du kan följa resultaten på din dashboard.</p>
-  </div>
-  <div class="wrap" style="padding-top:0">
-    <div class="done-card">
-      <div class="done-icon">✅</div>
-      <h2>Formuläret är redan inskickat</h2>
-      <p>Du har redan skickat in dina svar. Granskningen är igång och AI:n arbetar med din analys.</p>
-      <a id="done-dashboard-link" href="#" class="dashboard-btn">Gå till din dashboard →</a>
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span class="logo-name">AI-granskning</span>
     </div>
-  </div>
-</div>
 
-<!-- FORM -->
-<div id="form-view" style="display:none">
-  <div class="hero">
-    <div class="company-pill"><span class="dot"></span><span id="company-name"></span></div>
-    <h1>Berätta om <span>er verksamhet.</span></h1>
-    <p>Dina svar hjälper AI:n att förstå var era verkliga utmaningar ligger – inte bara vad ni tror är problemet.</p>
-  </div>
+    <div class="hero-eyebrow">Gratis · 7 dagar · Inga bindningar</div>
+    <h1 class="hero-title">Vi hittar pengarna<br>du <span>inte vet</span> om</h1>
+    <p class="hero-sub">
+      Vår AI analyserar din verksamhet under 7 dagar och räknar ut exakt
+      vad no-shows, manuell administration och missade kunder kostar dig – i kronor.
+    </p>
 
-  <div class="wrap">
-    <div class="steps">
-      <div class="step">
-        <div class="step-num active" id="sn1">1</div>
-        <div class="step-label active">Dina svar</div>
+    <div class="proof-cards">
+      <div class="proof-card">
+        <div class="proof-icon" style="background:rgba(245,158,11,.12)">🗓️</div>
+        <div>
+          <div class="proof-card-title">No-shows &amp; avbokningar</div>
+          <div class="proof-card-sub">Kunder som aldrig dyker upp men tar upp din tid</div>
+        </div>
+        <div class="proof-card-amt">~42 000 kr/år</div>
       </div>
-      <div class="step-line"></div>
-      <div class="step">
-        <div class="step-num" id="sn2">2</div>
-        <div class="step-label">AI-analys</div>
+      <div class="proof-card">
+        <div class="proof-icon" style="background:rgba(59,130,246,.12)">⏰</div>
+        <div>
+          <div class="proof-card-title">Manuell administration</div>
+          <div class="proof-card-sub">Tid du spenderar på saker AI kan sköta</div>
+        </div>
+        <div class="proof-card-amt">~28 000 kr/år</div>
       </div>
-      <div class="step-line"></div>
-      <div class="step">
-        <div class="step-num" id="sn3">3</div>
-        <div class="step-label">Granskning startar</div>
+      <div class="proof-card">
+        <div class="proof-icon" style="background:rgba(16,185,129,.12)">📱</div>
+        <div>
+          <div class="proof-card-title">Missade förfrågningar</div>
+          <div class="proof-card-sub">Kunder som frågade men aldrig fick svar</div>
+        </div>
+        <div class="proof-card-amt">~35 000 kr/år</div>
       </div>
     </div>
 
-    <div class="form-card">
-      <div class="form-card-num">00 · Hemsida</div>
-      <h2>Vad är er webbadress?</h2>
-      <div class="hint">Klistra in länken till er hemsida. AI:n använder den för att söka upp information om ert företag online.</div>
-      <input type="url" id="f-website" placeholder="https://www.ertforetag.se" style="width:100%;padding:14px 16px;background:var(--input-bg,#f8f8f8);border:1.5px solid var(--border,#e5e5e5);border-radius:10px;font-size:15px;font-family:Inter,sans-serif;color:var(--text,#111);outline:none;box-sizing:border-box;transition:border-color .2s" onfocus="this.style.borderColor='var(--accent,#111)'" onblur="this.style.borderColor='var(--border,#e5e5e5)'"/>
-      <div class="char-count" id="c-website" style="margin-top:6px">Frivilligt men rekommenderat</div>
+    <div class="trust-row">
+      <div class="trust-dot"></div>
+      <span class="trust-text">100% gratis · Ingen kreditkortsinformation · Avsluta när du vill</span>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="right-panel">
+
+    <!-- Mobile logo -->
+    <div class="form-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span class="logo-name">AI-granskning</span>
     </div>
 
-    <div class="form-card">
-      <div class="form-card-num">01 · Mål</div>
-      <h2>Vart vill ni komma?</h2>
-      <div class="hint">Vad är ert största mål med att använda AI? Tänk på vad som skulle göra störst skillnad för er verksamhet – fler kunder, mer tid, lägre kostnader, bättre upplevelse?</div>
-      <textarea id="f-goals" placeholder="Ex: Vi vill att fler kunder ska komma tillbaka. Idag bokar de en gång och sen hör vi inte av dem igen. Vi vill ha ett system som automatiskt håller kontakten och får dem att återkomma..." oninput="countChars(this,'c-goals')"></textarea>
-      <div class="char-count" id="c-goals">0 tecken</div>
+    <div class="form-header">
+      <div class="form-title">Starta din granskning</div>
+      <div class="form-sub">Fyll i formuläret nedan. AI:n börjar analysera direkt – du ser resultaten i din personliga dashboard.</div>
     </div>
 
-    <div class="form-card">
-      <div class="form-card-num">02 · Utmaningar</div>
-      <h2>Vad tar mest tid och energi idag?</h2>
-      <div class="hint">Beskriv vad som är krångligast eller mest tidskrävande i er vardag. Det kan vara administration, kommunikation med kunder, bokningar, uppföljning – vad som helst som tar onödig tid.</div>
-      <textarea id="f-challenges" placeholder="Ex: Vi lägger jättemycket tid på att svara på samma frågor om och om igen via SMS och telefon. Dessutom missar vi ofta att följa upp kunder efter deras besök. Vi glömmer helt enkelt bort det..." oninput="countChars(this,'c-challenges')"></textarea>
-      <div class="char-count" id="c-challenges">0 tecken</div>
-    </div>
+    <div id="errorMsg" class="error-msg"></div>
 
-    <div class="form-card">
-      <div class="form-card-num">03 · Förväntningar</div>
-      <h2>Vad förväntar ni er av oss?</h2>
-      <div class="hint">Vad är ni hoppfulla om att vi ska hjälpa er med? Vilken förändring vill ni se inom 7 dagar? Var gärna konkret.</div>
-      <textarea id="f-expectations" placeholder="Ex: Vi vill ha ett tydligt svar på varför kunder inte återkommer och en konkret plan för hur vi löser det. Helst att vi slipper göra allt manuellt – att det sköter sig självt..." oninput="countChars(this,'c-expectations')"></textarea>
-      <div class="char-count" id="c-expectations">0 tecken</div>
-    </div>
+    <form class="form" id="signupForm">
+      <div class="field">
+        <label>Företagets namn *</label>
+        <input type="text" name="companyName" placeholder="t.ex. Lindgrens Frisör" required autocomplete="organization">
+      </div>
 
-    <div class="submit-wrap">
-      <button class="btn-primary" id="submit-btn" onclick="submitForm()">
-        <span>Starta min AI-granskning</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      <div class="field-row">
+        <div class="field">
+          <label>Bransch *</label>
+          <select name="industry" required>
+            <option value="" disabled selected>Välj bransch</option>
+            <option value="Frisör">Frisör / Skönhet</option>
+            <option value="Restaurang">Restaurang / Café</option>
+            <option value="E-handel">E-handel</option>
+            <option value="Butik">Fysisk butik</option>
+            <option value="Hälsa & Träning">Hälsa &amp; Träning</option>
+            <option value="Konsult">Konsult / Tjänster</option>
+            <option value="Hårvård">Hårvård / Naglar</option>
+            <option value="Byggservice">Bygg / Hantverkare</option>
+            <option value="Klinik">Klinik / Vård</option>
+            <option value="Annat">Annat</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Stad *</label>
+          <input type="text" name="city" placeholder="t.ex. Göteborg" required autocomplete="address-level2">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>E-postadress *</label>
+        <input type="email" name="email" placeholder="din@epost.se" required autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label>Hemsida <span style="color:var(--sub);font-weight:400">(valfritt)</span></label>
+        <input type="url" name="website" placeholder="https://dinhemsida.se" autocomplete="url">
+      </div>
+
+      <div class="field challenge-field">
+        <label>Vad är din största utmaning just nu? <span style="color:var(--sub);font-weight:400">(valfritt)</span></label>
+        <textarea name="challenge" placeholder="t.ex. För många avbokningar i sista minuten, hinner inte svara på alla förfrågningar..."></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        Starta min gratis granskning
       </button>
-      <div class="submit-note">AI:n analyserar era svar och söker upp information om ert företag online. Det tar ~30 sekunder.</div>
-      <div id="submit-error" class="error-box" style="display:none"></div>
-    </div>
-  </div>
-</div>
 
-<!-- ANALYZING -->
-<div id="analyzing-view" style="display:none">
-  <div class="hero" style="margin-bottom:40px">
-    <div class="company-pill"><span class="dot"></span><span id="analyzing-company"></span></div>
-    <h1>AI:n <span>analyserar nu.</span></h1>
-  </div>
-  <div class="wrap" style="padding-top:0">
-    <div class="analyzing">
-      <div class="analyzing-spin"></div>
-      <h2>Bygger din granskningsplan</h2>
-      <p>AI:n läser igenom era svar och söker information om ert företag för att hitta var de verkliga problemen ligger.</p>
-      <div class="analyzing-steps">
-        <div class="analyzing-step"><div class="a-dot active" id="as1"></div><span>Läser era svar och förstår er situation</span></div>
-        <div class="analyzing-step"><div class="a-dot" id="as2"></div><span>Söker upp ert företag online</span></div>
-        <div class="analyzing-step"><div class="a-dot" id="as3"></div><span>Analyserar recensioner och synlighet</span></div>
-        <div class="analyzing-step"><div class="a-dot" id="as4"></div><span>Skapar skräddarsydd granskningsplan</span></div>
+      <div class="form-footer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+        </svg>
+        <span>Dina uppgifter är säkra och delas aldrig med tredje part</span>
+      </div>
+    </form>
+
+    <!-- ── LOADING STATE ── -->
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <div class="loading-title">Skapar din dashboard...</div>
+      <div class="loading-sub">AI:n analyserar din verksamhet nu</div>
+
+      <div class="loading-steps">
+        <div class="loading-step active" id="step1">
+          <div class="step-dot"></div>
+          Registrerar din verksamhet
+        </div>
+        <div class="loading-step" id="step2">
+          <div class="step-dot"></div>
+          AI söker information om ditt företag
+        </div>
+        <div class="loading-step" id="step3">
+          <div class="step-dot"></div>
+          Beräknar intäktsförluster
+        </div>
+        <div class="loading-step" id="step4">
+          <div class="step-dot"></div>
+          Förbereder din personliga dashboard
+        </div>
       </div>
     </div>
-  </div>
-</div>
 
-<!-- SUCCESS -->
-<div id="success-view" style="display:none">
-  <div class="hero" style="margin-bottom:40px">
-    <div class="company-pill"><span class="dot"></span><span id="success-company"></span></div>
-    <h1>Granskningen <span>är igång!</span></h1>
   </div>
-  <div class="wrap" style="padding-top:0">
-    <div class="done-card">
-      <div class="done-icon">🚀</div>
-      <h2>Allt är klart</h2>
-      <p>AI:n har analyserat er situation och startat granskningen. Följ resultaten i realtid på er personliga dashboard.</p>
-      <a id="success-dashboard-link" href="#" class="dashboard-btn">Gå till min dashboard →</a>
-    </div>
-  </div>
-</div>
-
-<div class="footer" style="margin-top:40px">
-  <strong>AI-Granskning</strong> · Din personliga AI-konsult · <a href="mailto:hej@ai-granskning.se" style="color:inherit">hej@ai-granskning.se</a>
 </div>
 
 <script>
-const API = 'https://ai-granskning.vercel.app';
-const token = location.pathname.split('/').pop();
-let _auditId = null;
-let _dashboardUrl = null;
+const form = document.getElementById('signupForm');
+const submitBtn = document.getElementById('submitBtn');
+const loadingState = document.getElementById('loadingState');
+const errorMsg = document.getElementById('errorMsg');
 
-function countChars(el, countId) {
-  document.getElementById(countId).textContent = el.value.length + ' tecken';
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorMsg.classList.add('show');
+  submitBtn.disabled = false;
+  submitBtn.textContent = 'Försök igen';
 }
 
-async function load() {
-  try {
-    const res = await fetch(`${API}/api/audits/welcome/${token}`);
-    if (!res.ok) throw new Error('not found');
-    const data = await res.json();
-
-    _auditId = data.id;
-    _dashboardUrl = `${API.replace('vercel.app', 'vercel.app')}/dashboard/${token}`;
-
-    document.getElementById('loading').style.display = 'none';
-
-    if (data.welcome_complete) {
-      // Already submitted – show done state
-      document.getElementById('done-company-name').textContent = data.company_name;
-      document.getElementById('done-dashboard-link').href = _dashboardUrl;
-      document.getElementById('already-done').style.display = 'block';
-    } else {
-      // Show form
-      document.getElementById('company-name').textContent = data.company_name;
-      // Pre-fill if partially saved
-      if (data.welcome_goals) document.getElementById('f-goals').value = data.welcome_goals;
-      if (data.welcome_challenges) document.getElementById('f-challenges').value = data.welcome_challenges;
-      if (data.welcome_expectations) document.getElementById('f-expectations').value = data.welcome_expectations;
-      document.getElementById('form-view').style.display = 'block';
-    }
-  } catch(e) {
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('not-found').style.display = 'block';
+function activateStep(stepNum) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step' + i);
+    if (i < stepNum) el.className = 'loading-step done';
+    else if (i === stepNum) el.className = 'loading-step active';
+    else el.className = 'loading-step';
   }
 }
 
-async function submitForm() {
-  const goals = document.getElementById('f-goals').value.trim();
-  const challenges = document.getElementById('f-challenges').value.trim();
-  const expectations = document.getElementById('f-expectations').value.trim();
-  const website = document.getElementById('f-website').value.trim();
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorMsg.classList.remove('show');
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18" style="animation:spin .9s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Startar...`;
 
-  if (!goals || !challenges || !expectations) {
-    document.getElementById('submit-error').style.display = 'block';
-    document.getElementById('submit-error').textContent = 'Fyll i alla tre fälten innan du fortsätter.';
-    return;
-  }
+  const fd = new FormData(form);
+  const body = {
+    companyName: fd.get('companyName'),
+    companyEmail: fd.get('email'),
+    industry: fd.get('industry'),
+    websiteUrl: fd.get('website') || null,
+    companyCity: fd.get('city'),
+    welcomeChallenge: fd.get('challenge') || ''
+  };
 
-  document.getElementById('submit-error').style.display = 'none';
-
-  // Show analyzing
-  const companyName = document.getElementById('company-name').textContent;
-  document.getElementById('form-view').style.display = 'none';
-  document.getElementById('analyzing-company').textContent = companyName;
-  document.getElementById('analyzing-view').style.display = 'block';
-
-  // Animate dots
-  animateDots();
+  // Show loading UI
+  form.classList.add('hidden');
+  loadingState.classList.add('active');
+  activateStep(1);
 
   try {
-    const res = await fetch(`${API}/api/audits/${_auditId}/welcome`, {
+    // Step 1: Create audit
+    const res = await fetch('/api/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ goals, challenges, expectations, website, submittedByCustomer: true })
+      body: JSON.stringify(body)
     });
 
     if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || 'Något gick fel');
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Något gick fel. Försök igen.');
     }
 
-    // Wait at least 3s for effect
-    await new Promise(r => setTimeout(r, 3000));
+    activateStep(2);
+    const data = await res.json();
 
-    // Show success
-    document.getElementById('analyzing-view').style.display = 'none';
-    document.getElementById('success-company').textContent = companyName;
-    document.getElementById('success-dashboard-link').href = _dashboardUrl;
-    document.getElementById('success-view').style.display = 'block';
+    // Animate through steps
+    await delay(1200);
+    activateStep(3);
+    await delay(1000);
+    activateStep(4);
+    await delay(800);
 
-  } catch(e) {
-    document.getElementById('analyzing-view').style.display = 'none';
-    document.getElementById('form-view').style.display = 'block';
-    document.getElementById('submit-error').style.display = 'block';
-    document.getElementById('submit-error').textContent = 'Fel: ' + e.message;
+    // Redirect to dashboard
+    window.location.href = data.dashboardUrl;
+
+  } catch (err) {
+    loadingState.classList.remove('active');
+    form.classList.remove('hidden');
+    showError(err.message || 'Något gick fel. Försök igen.');
   }
-}
+});
 
-function animateDots() {
-  const dots = ['as1','as2','as3','as4'];
-  let i = 0;
-  const iv = setInterval(() => {
-    if (i > 0) document.getElementById(dots[i-1]).className = 'a-dot done';
-    if (i < dots.length) {
-      document.getElementById(dots[i]).className = 'a-dot active';
-      i++;
-    } else {
-      clearInterval(iv);
-    }
-  }, 900);
-}
-
-load();
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 </script>
 </body>
 </html>

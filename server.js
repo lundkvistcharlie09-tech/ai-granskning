@@ -28,6 +28,9 @@ const trackingLimiter = rateLimit({
 });
 app.use('/track/', trackingLimiter);
 
+// Public signup endpoint – creates a new audit and triggers AI research
+app.post('/api/signup', require('./routes/signup'));
+
 // Routes
 app.use('/api/audits', require('./routes/audits'));
 app.use('/api/dashboard', require('./routes/dashboard'));
@@ -55,7 +58,10 @@ app.get('/admin', (req, res) => {
   res.sendFile(__dirname + '/public/admin.html');
 });
 
-// Welcome page for customers
+// Welcome / signup page for new customers
+app.get('/welcome', (req, res) => {
+  res.sendFile(__dirname + '/public/welcome.html');
+});
 app.get('/welcome/:token', (req, res) => {
   res.sendFile(__dirname + '/public/welcome.html');
 });
