@@ -436,6 +436,7 @@
 
     /* ── COUNT-UP ANIMATION ── */
     .count-up { display:inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     @media(max-width:900px) {
       .grid { grid-template-columns:1fr 1fr; }
@@ -904,21 +905,88 @@ function switchView(name, el) {
 }
 
 // ── LOAD ──
+let _polling = false;
+
 async function load() {
   if (!token) { showError('Åtkomst saknas','Öppna länken du fick från din konsult.'); return; }
   try {
     const r = await fetch('/api/dashboard', { headers:{'x-audit-token':token} });
     if (!r.ok) throw new Error();
     _data = await r.json();
-    render(_data);
+
+    // If AI research not done yet – show loading state and start polling
+    const research = _data?.audit?.companyResearch;
+    if (!research || !research.found) {
+      showAnalyzing(_data?.audit?.companyName || 'ditt företag');
+      startPolling();
+    } else {
+      render(_data);
+    }
   } catch(e) { showError('Ogiltig länk','Kontakta din konsult för en ny länk.'); }
 }
+
+function showAnalyzing(name) {
+  const steps = [
+    'Söker information om ' + name,
+    'Analyserar omdömen och betyg',
+    'Beräknar intäktsförluster',
+    'Bygger din personliga dashboard'
+  ];
+  let step = 0;
+  document.getElementById('root').innerHTML = `
+    <div class="setup-pending" style="grid-column:1/-1; max-width:420px;">
+      <div style="width:52px;height:52px;border-radius:50%;border:3px solid rgba(249,115,22,.2);border-top-color:#f97316;animation:spin .9s linear infinite;margin:0 auto 24px;"></div>
+      <div class="setup-title">AI:n analyserar ${name}...</div>
+      <div class="setup-sub" id="analyzingStep" style="margin-top:8px;min-height:40px;">${steps[0]}</div>
+      <div style="margin-top:28px;display:flex;flex-direction:column;gap:8px;">
+        ${steps.map((s,i) => `<div id="astep${i}" style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);font-size:13px;color:var(--sub);transition:all .4s">
+          <div style="width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;flex-shrink:0"></div>${s}
+        </div>`).join('')}
+      </div>
+    </div>
+  `;
+  // Animate steps as polling progresses
+  window._analyzeInterval = setInterval(() => {
+    document.getElementById('astep' + step)?.setAttribute('style',
+      'display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);font-size:13px;color:var(--green);transition:all .4s');
+    step = Math.min(step + 1, steps.length - 1);
+    const nextEl = document.getElementById('astep' + step);
+    if (nextEl) nextEl.setAttribute('style',
+      'display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2);font-size:13px;color:var(--accent);transition:all .4s');
+  }, 5000);
+}
+
+function startPolling() {
+  if (_polling) return;
+  _polling = true;
+  const interval = setInterval(async () => {
+    try {
+      const r = await fetch('/api/dashboard', { headers:{'x-audit-token':token} });
+      if (!r.ok) return;
+      const data = await r.json();
+      const research = data?.audit?.companyResearch;
+      if (research && research.found !== undefined) {
+        // Research is done
+        clearInterval(interval);
+        clearInterval(window._analyzeInterval);
+        _polling = false;
+        _data = data;
+        render(_data);
+      }
+    } catch(e) {}
+  }, 4000);
+  // Stop polling after 3 min regardless
+  setTimeout(() => { clearInterval(interval); _polling = false; if (_data) render(_data); }, 180000);
+}
+
 function showError(title, sub) {
   document.getElementById('root').innerHTML =
     `<div class="setup-pending" style="grid-column:1/-1"><div class="setup-title">${title}</div><div class="setup-sub">${sub}</div></div>`;
 }
+
+// Background refresh every 30s once loaded
 setInterval(async () => {
-  if (!token) return;
+  if (!token || _polling) return;
   try {
     const r = await fetch('/api/dashboard', { headers:{'x-audit-token':token} });
     if (r.ok) { _data = await r.json(); render(_data); }
