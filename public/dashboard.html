@@ -3,1480 +3,831 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI-Granskning</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Din dashboard – AI-granskning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
     :root {
-      --bg:      #0d0f14;
-      --bg2:     #111520;
-      --sidebar: #0d0f14;
-      --card:    rgba(255,255,255,.04);
-      --card-hover: rgba(255,255,255,.07);
-      --border:  rgba(255,255,255,.08);
-      --border2: rgba(255,255,255,.12);
-      --text:    #f0f2f8;
-      --sub:     #6b7280;
-      --muted:   #374151;
-      --accent:  #f97316;
-      --green:   #10b981;
-      --green2:  rgba(16,185,129,.15);
-      --red:     #ef4444;
-      --red2:    rgba(239,68,68,.12);
-      --blue:    #3b82f6;
-      --blue2:   rgba(59,130,246,.15);
-      --purple:  #8b5cf6;
-      --amber:   #f59e0b;
-      --r:       16px;
-      --rsm:     10px;
-      --shadow:  0 1px 3px rgba(0,0,0,.4), 0 4px 20px rgba(0,0,0,.3);
-      --shadow2: 0 8px 32px rgba(0,0,0,.5);
-      --glass:   blur(16px) saturate(180%);
+      --bg:#0a0908;
+      --panel:linear-gradient(160deg, rgba(255,236,208,.06), rgba(255,236,208,.015));
+      --line:rgba(216,185,138,.15);
+      --line2:rgba(216,185,138,.32);
+      --gold:#d8b98a;
+      --gold2:#a98557;
+      --text:#efe6d6;
+      --sub:#938878;
+      --faint:#5f564b;
+      --pos:#9cc7a4;
+      --neg:#d09484;
+      --serif:'Newsreader', Georgia, serif;
+      --sans:'Inter', system-ui, sans-serif;
     }
+    html { scroll-behavior:smooth; }
     body {
-      font-family:'Inter',sans-serif;
-      background:var(--bg);
-      color:var(--text);
-      min-height:100vh;
-      -webkit-font-smoothing:antialiased;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(59,130,246,.08) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,92,246,.06) 0%, transparent 60%);
+      font-family:var(--sans); font-weight:300;
+      background:var(--bg); color:var(--text);
+      min-height:100vh; -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
     }
+    /* diagonal ljusstråle uppe till höger, som i förebilden */
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background:
+        radial-gradient(ellipse 55% 38% at 88% -8%, rgba(216,185,138,.26), transparent 62%),
+        linear-gradient(118deg, transparent 52%, rgba(216,185,138,.05) 60%, transparent 68%),
+        radial-gradient(ellipse 40% 50% at 0% 100%, rgba(216,185,138,.07), transparent 70%);
+    }
+    button { font-family:inherit; }
 
-    /* ── LAYOUT ── */
-    .layout { display:flex; min-height:100vh; }
+    .app { position:relative; z-index:1; display:grid; grid-template-columns:218px minmax(0,1fr); min-height:100vh; }
 
     /* ── SIDEBAR ── */
-    .sidebar {
-      width:64px; flex-shrink:0;
-      background:rgba(13,15,20,.9);
-      backdrop-filter:var(--glass);
-      border-right:1px solid var(--border);
-      position:fixed; top:0; left:0; height:100vh;
+    .side {
+      position:sticky; top:0; height:100vh;
       display:flex; flex-direction:column;
-      align-items:center;
-      padding:20px 0;
-      z-index:40;
+      padding:34px 14px 18px;
+      border-right:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,236,208,.035), rgba(255,236,208,0) 60%);
     }
-    .sb-logo {
-      width:36px; height:36px; border-radius:10px;
-      background:linear-gradient(135deg,var(--accent),#f43f5e);
-      display:flex; align-items:center; justify-content:center;
-      margin-bottom:28px;
-      box-shadow:0 0 16px rgba(249,115,22,.35);
+    .brand { display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:54px; }
+    .brand svg { width:34px; height:34px; color:var(--gold); }
+    .brand span { font-family:var(--serif); font-size:13px; letter-spacing:.34em; color:var(--text); padding-left:.34em; }
+    .nav { display:flex; flex-direction:column; gap:4px; }
+    .nav a {
+      display:flex; align-items:center; gap:14px;
+      padding:12px 16px; border-radius:10px; cursor:pointer;
+      font-size:13.5px; color:var(--sub); text-decoration:none;
+      border:1px solid transparent; transition:color .2s, background .2s, border-color .2s;
     }
-    .sb-logo svg { width:18px; height:18px; color:#fff; }
-    .sb-nav { display:flex; flex-direction:column; gap:4px; flex:1; }
-    .sb-icon {
-      width:40px; height:40px; border-radius:10px;
-      display:flex; align-items:center; justify-content:center;
-      cursor:pointer; transition:all .2s;
-      color:rgba(255,255,255,.25);
+    .nav a svg { width:18px; height:18px; flex-shrink:0; stroke-width:1.5; }
+    .nav a:hover { color:var(--text); }
+    .nav a.active {
+      color:var(--text); border-color:var(--line);
+      background:linear-gradient(90deg, rgba(216,185,138,.2), rgba(216,185,138,.04));
     }
-    .sb-icon:hover { background:rgba(255,255,255,.07); color:rgba(255,255,255,.7); }
-    .sb-icon.active { background:rgba(255,255,255,.1); color:var(--text); }
-    .sb-icon svg { width:18px; height:18px; }
-    .sb-avatar {
-      width:34px; height:34px; border-radius:50%;
-      background:linear-gradient(135deg,#667eea,#764ba2);
-      display:flex; align-items:center; justify-content:center;
-      font-size:12px; font-weight:700; color:#fff;
-      margin-top:auto;
-      box-shadow:0 0 10px rgba(102,126,234,.3);
+    .nav a.active svg { color:var(--gold); }
+    .nav a:focus-visible, .btn:focus-visible, .bell:focus-visible, .pill-btn:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+
+    .plan {
+      margin-top:auto; padding:16px; border-radius:12px;
+      border:1px solid var(--line); background:var(--panel);
     }
+    .plan-t { font-size:12.5px; color:var(--text); display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+    .plan-t svg { width:15px; height:15px; color:var(--gold); }
+    .plan-s { font-size:11.5px; color:var(--sub); margin-bottom:12px; }
+    .bar { height:3px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; margin-bottom:14px; }
+    .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--gold2),var(--gold)); border-radius:3px; transition:width .8s ease; }
+    .btn {
+      width:100%; padding:10px 12px; border-radius:8px; cursor:pointer;
+      font-size:12.5px; color:#1a140c; font-weight:500;
+      border:1px solid rgba(216,185,138,.5);
+      background:linear-gradient(180deg,#e0c496,#b99565);
+      transition:filter .2s;
+    }
+    .btn:hover { filter:brightness(1.08); }
+    .btn.ghost { background:transparent; color:var(--text); border-color:var(--line2); }
+    .btn.ghost:hover { background:rgba(216,185,138,.1); filter:none; }
 
     /* ── MAIN ── */
-    .main { margin-left:64px; flex:1; min-width:0; padding:28px 28px 60px; max-width:1200px; }
-
-    /* ── TOPBAR ── */
-    .topbar {
-      display:flex; align-items:flex-start; justify-content:space-between;
-      margin-bottom:24px; gap:16px;
-    }
-    .topbar-left h1 { font-size:22px; font-weight:700; letter-spacing:-.4px; margin-bottom:3px; }
-    .topbar-left .greeting { font-size:22px; font-weight:700; letter-spacing:-.4px; margin-bottom:3px; }
-    .topbar-left .greeting span { color:var(--accent); }
-    .topbar-left p  { font-size:13px; color:var(--sub); }
-    .topbar-right {
-      display:flex; align-items:center; gap:10px; flex-shrink:0;
-    }
-    .search-bar {
-      display:flex; align-items:center; gap:8px;
-      background:rgba(255,255,255,.04); border:1px solid var(--border);
-      border-radius:var(--rsm); padding:8px 14px;
-      font-size:13px; color:var(--sub);
-      min-width:200px; cursor:text;
-      transition:border-color .2s;
-    }
-    .search-bar:hover { border-color:var(--border2); }
-    .search-bar svg { width:14px; height:14px; flex-shrink:0; }
-    .topbar-btn {
-      width:36px; height:36px; border-radius:var(--rsm);
-      background:rgba(255,255,255,.04); border:1px solid var(--border);
-      display:flex; align-items:center; justify-content:center;
-      cursor:pointer; color:var(--sub);
-      transition:all .2s; position:relative;
-    }
-    .topbar-btn:hover { background:rgba(255,255,255,.08); color:var(--text); border-color:var(--border2); }
-    .topbar-btn svg { width:16px; height:16px; }
-
-    /* ── MASONRY GRID ── */
-    .grid {
-      display:grid;
-      grid-template-columns:repeat(4, 1fr);
-      grid-auto-rows:auto;
-      gap:14px;
-    }
-
-    /* ── CARD BASE ── */
-    .card {
-      background:var(--card);
-      backdrop-filter:var(--glass);
-      -webkit-backdrop-filter:var(--glass);
-      border-radius:var(--r);
-      border:1px solid var(--border);
-      box-shadow:var(--shadow);
-      padding:20px;
-      position:relative;
-      overflow:hidden;
-      transition:transform .2s, border-color .2s, box-shadow .2s;
-    }
-    .card:hover {
-      transform:translateY(-2px);
-      border-color:var(--border2);
-      box-shadow:0 8px 40px rgba(0,0,0,.5);
-    }
-    .card::before {
-      content:'';
-      position:absolute; top:0; left:0; right:0;
-      height:1px;
-      background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);
-      pointer-events:none;
-    }
-
-    /* ── STAT CARDS (top row) ── */
-    .stat-card { }
-    .stat-label {
-      font-size:11px; font-weight:500; color:var(--sub);
-      text-transform:uppercase; letter-spacing:.6px;
-      margin-bottom:12px;
-      display:flex; align-items:center; justify-content:space-between;
-    }
-    .stat-label-icon {
-      width:30px; height:30px; border-radius:8px;
-      display:flex; align-items:center; justify-content:center;
-      flex-shrink:0;
-    }
-    .stat-val {
-      font-size:28px; font-weight:700; letter-spacing:-1px;
-      line-height:1; margin-bottom:8px;
-    }
-    .stat-badge {
-      display:inline-flex; align-items:center; gap:3px;
-      font-size:10.5px; font-weight:600;
-      padding:3px 8px; border-radius:20px;
-    }
-    .stat-badge.pos { color:var(--green); background:var(--green2); }
-    .stat-badge.neg { color:var(--red);   background:var(--red2); }
-
-    /* sparkline */
-    .sparkline { height:36px; margin:8px 0 2px; }
-    .sparkline svg { width:100%; height:100%; overflow:visible; }
-
-    /* ── ACTIVITY CARD (top right, green accent) ── */
-    .activity-card {
-      background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(5,150,105,.1));
-      border-color:rgba(16,185,129,.25);
-      color:#fff;
-    }
-    .activity-card .stat-label { color:rgba(255,255,255,.5); }
-    .activity-card .stat-val   { color:#fff; }
-
-    /* ── BALANCE CARD (wide) ── */
-    .balance-card { grid-column:span 2; }
-    .balance-header {
-      display:flex; align-items:flex-start; justify-content:space-between;
-      margin-bottom:16px;
-    }
-    .balance-title { font-size:12px; font-weight:600; color:var(--sub); margin-bottom:4px; }
-    .balance-status {
-      font-size:11px; font-weight:500; color:var(--green);
-      display:flex; align-items:center; gap:4px;
-    }
-    .balance-status::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
-    @keyframes pulse {
-      0%,100% { opacity:1; transform:scale(1); }
-      50% { opacity:.5; transform:scale(1.4); }
-    }
-    .balance-row {
-      display:flex; align-items:baseline; gap:12px; margin-bottom:4px;
-    }
-    .balance-pct  { font-size:22px; font-weight:700; letter-spacing:-.6px; }
-    .balance-amt  { font-size:24px; font-weight:700; letter-spacing:-.8px; }
-    .chart-area   { height:80px; position:relative; margin:12px 0 0; }
-    .chart-area svg { width:100%; height:100%; overflow:visible; }
-    .period-select {
-      font-size:11px; font-weight:500; color:var(--sub);
-      background:rgba(255,255,255,.05); border:1px solid var(--border);
-      border-radius:6px; padding:3px 10px; cursor:pointer;
-    }
-
-    /* ── EARNINGS CARD ── */
-    .earnings-card { }
-    .earnings-big { font-size:28px; font-weight:700; letter-spacing:-1px; margin:8px 0 4px; }
-    .donut-wrap { position:relative; width:80px; height:80px; margin:12px 0; }
-    .donut-wrap svg { transform:rotate(-90deg); }
-    .donut-pct {
-      position:absolute; top:50%; left:50%;
-      transform:translate(-50%,-50%);
-      font-size:16px; font-weight:700;
-    }
-
-    /* ── PROFILE CARD ── */
-    .profile-card { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
-    .profile-av {
-      width:52px; height:52px; border-radius:50%;
-      background:linear-gradient(135deg,#667eea,#764ba2);
-      display:flex; align-items:center; justify-content:center;
-      font-size:16px; font-weight:700; color:#fff; margin-bottom:10px;
-      box-shadow:0 0 20px rgba(102,126,234,.4);
-    }
-    .profile-name { font-size:14px; font-weight:700; margin-bottom:2px; }
-    .profile-role { font-size:11px; color:var(--sub); }
-    .profile-stats {
-      display:flex; gap:0; width:100%; margin-top:14px;
-      border-top:1px solid var(--border); padding-top:14px;
-    }
-    .profile-stat { flex:1; text-align:center; }
-    .profile-stat:not(:last-child) { border-right:1px solid var(--border); }
-    .profile-stat-val { font-size:16px; font-weight:700; }
-    .profile-stat-lbl { font-size:10px; color:var(--sub); margin-top:2px; }
-
-    /* ── CREDIT CARD ── */
-    .credit-card { grid-column:span 2; }
-    .cc-wrap {
-      background:linear-gradient(135deg,rgba(30,41,59,.8),rgba(51,65,85,.6));
-      border-radius:12px; padding:18px 20px; margin:12px 0 14px;
-      position:relative; overflow:hidden; height:110px;
-      border:1px solid rgba(255,255,255,.08);
-    }
-    .cc-wrap::before {
-      content:'';
-      position:absolute; right:-20px; top:-20px;
-      width:120px; height:120px; border-radius:50%;
-      background:rgba(255,255,255,.03);
-    }
-    .cc-wrap::after {
-      content:'';
-      position:absolute; right:20px; bottom:-30px;
-      width:100px; height:100px; border-radius:50%;
-      background:rgba(255,255,255,.02);
-    }
-    .cc-num  { font-size:12px; color:rgba(255,255,255,.4); letter-spacing:.5px; margin-top:6px; }
-    .cc-name { font-size:11px; font-weight:600; color:rgba(255,255,255,.7); margin-top:16px; }
-    .cc-chip {
-      position:absolute; right:20px; bottom:18px;
-      width:28px; height:20px; border-radius:4px;
-      background:linear-gradient(135deg,#f59e0b,#d97706);
-    }
-    .cc-logo { font-size:11px; font-weight:700; color:#fff; }
-    .cc-cta {
-      display:inline-flex; align-items:center; gap:6px;
-      background:rgba(255,255,255,.1); color:var(--text);
-      border-radius:8px; padding:8px 14px;
-      font-size:12px; font-weight:600; cursor:pointer;
-      transition:all .2s; border:1px solid var(--border); font-family:inherit;
-    }
-    .cc-cta:hover { background:rgba(255,255,255,.15); border-color:var(--border2); }
-
-    /* ── TRANSFERS CARD ── */
-    .transfers-card { grid-column:span 2; }
-    .transfer-row {
-      display:flex; align-items:center; gap:10px;
-      padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05);
-      transition:background .15s; border-radius:6px;
-    }
-    .transfer-row:last-child { border-bottom:none; }
-    .transfer-av {
-      width:28px; height:28px; border-radius:50%;
-      background:rgba(255,255,255,.07); display:flex; align-items:center;
-      justify-content:center; font-size:10px; font-weight:600;
-      color:var(--sub); flex-shrink:0;
-    }
-    .transfer-name  { font-size:12px; font-weight:500; flex:1; }
-    .transfer-date  { font-size:10px; color:var(--sub); }
-    .transfer-amt   { font-size:12px; font-weight:600; }
-    .transfer-amt.pos { color:var(--green); }
-    .transfer-amt.neg { color:var(--red); }
-
-    /* ── SECURITY / MISC ── */
-    .security-card {
-      background:rgba(255,255,255,.02);
-      border-style:dashed;
-      border-color:rgba(255,255,255,.1);
-    }
-    .sec-title { font-size:12px; font-weight:600; margin-bottom:6px; }
-    .sec-sub   { font-size:11px; color:var(--sub); line-height:1.5; margin-bottom:12px; }
-    .sec-btn {
-      display:inline-flex; align-items:center; gap:5px;
-      background:rgba(255,255,255,.06); border:1px solid var(--border);
-      border-radius:7px; padding:7px 12px;
-      font-size:11px; font-weight:600; cursor:pointer;
-      font-family:inherit; color:var(--text); transition:all .2s;
-    }
-    .sec-btn:hover { background:rgba(255,255,255,.1); border-color:var(--border2); }
-
-    /* ── CARD HEADER ── */
-    .card-head {
-      font-size:12px; font-weight:600; color:var(--text);
-      margin-bottom:4px;
-      display:flex; align-items:center; justify-content:space-between;
-    }
-    .card-edit {
-      width:24px; height:24px; border-radius:6px;
-      background:rgba(255,255,255,.05); display:flex; align-items:center;
-      justify-content:center; cursor:pointer; color:var(--sub);
-      transition:all .2s;
-    }
-    .card-edit:hover { background:rgba(255,255,255,.1); color:var(--text); }
-    .card-edit svg { width:12px; height:12px; }
-
-    /* ── AI CHAT BUBBLE ── */
-    .ai-bubble {
-      position:fixed; bottom:28px; right:28px; z-index:100;
-    }
-    .ai-btn {
-      width:52px; height:52px; border-radius:50%;
-      background:linear-gradient(135deg,#667eea,#764ba2);
-      display:flex; align-items:center; justify-content:center;
-      cursor:pointer; box-shadow:0 4px 24px rgba(102,126,234,.55);
-      border:none; transition:transform .2s, box-shadow .2s;
-    }
-    .ai-btn:hover { transform:scale(1.08); box-shadow:0 6px 32px rgba(102,126,234,.7); }
-    .ai-btn svg { width:22px; height:22px; color:#fff; }
-    .ai-window {
-      position:absolute; bottom:66px; right:0;
-      width:320px;
-      background:rgba(17,21,32,.95);
-      backdrop-filter:var(--glass);
-      -webkit-backdrop-filter:var(--glass);
-      border:1px solid var(--border); border-radius:16px;
-      box-shadow:0 20px 60px rgba(0,0,0,.7);
-      display:none; flex-direction:column;
-      overflow:hidden;
-    }
-    .ai-window.open { display:flex; }
-    .ai-window-head {
-      padding:14px 16px; border-bottom:1px solid var(--border);
-      display:flex; align-items:center; gap:10px;
-    }
-    .ai-window-av {
-      width:30px; height:30px; border-radius:50%;
-      background:linear-gradient(135deg,#667eea,#764ba2);
-      display:flex; align-items:center; justify-content:center;
-      font-size:12px; font-weight:700; color:#fff; flex-shrink:0;
-    }
-    .ai-window-name { font-size:13px; font-weight:600; }
-    .ai-window-status { font-size:11px; color:var(--green); }
-    .ai-msgs {
-      flex:1; padding:14px 16px; display:flex; flex-direction:column; gap:10px;
-      overflow-y:auto; max-height:260px; min-height:100px;
-    }
-    .msg { max-width:85%; }
-    .msg.bot { align-self:flex-start; }
-    .msg.user { align-self:flex-end; }
-    .msg-bubble {
-      padding:9px 12px; border-radius:12px;
-      font-size:12.5px; line-height:1.5;
-    }
-    .msg.bot  .msg-bubble { background:var(--bg); color:var(--text); border-bottom-left-radius:4px; }
-    .msg.user .msg-bubble { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; border-bottom-right-radius:4px; }
-    .ai-input-wrap {
-      padding:12px 14px; border-top:1px solid var(--border);
-      display:flex; gap:8px; align-items:center;
-    }
-    .ai-input {
-      flex:1; border:1px solid var(--border); border-radius:8px;
-      padding:8px 12px; font-size:12.5px; font-family:inherit;
-      background:rgba(255,255,255,.05); color:var(--text); outline:none;
-      transition:border-color .15s;
-    }
-    .ai-input:focus { border-color:rgba(102,126,234,.5); }
-    .ai-send {
-      width:32px; height:32px; border-radius:8px;
-      background:linear-gradient(135deg,#667eea,#764ba2);
-      display:flex; align-items:center; justify-content:center;
-      cursor:pointer; border:none; flex-shrink:0;
-      transition:all .2s;
-    }
-    .ai-send:hover { box-shadow:0 0 12px rgba(102,126,234,.5); transform:scale(1.05); }
-    .ai-send svg { width:14px; height:14px; color:#fff; }
-
-    /* typing dots */
-    .typing { display:flex; gap:4px; align-items:center; padding:2px 0; }
-    .typing span {
-      width:6px; height:6px; border-radius:50%; background:var(--sub);
-      animation:tdot 1.2s infinite;
-    }
-    .typing span:nth-child(2) { animation-delay:.2s; }
-    .typing span:nth-child(3) { animation-delay:.4s; }
-    @keyframes tdot { 0%,80%,100%{transform:scale(.8);opacity:.3} 40%{transform:scale(1);opacity:1} }
-
-    /* ── SCROLL ── */
-    ::-webkit-scrollbar { width:4px; }
-    ::-webkit-scrollbar-track { background:transparent; }
-    ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.1); border-radius:4px; }
-    ::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,.2); }
-
-    /* ── PENDING ── */
-    .setup-pending { max-width:360px; margin:100px auto; text-align:center; padding:0 20px; }
-    .setup-title { font-size:19px; font-weight:700; margin-bottom:8px; }
-    .setup-sub   { font-size:13px; color:var(--sub); line-height:1.6; }
-
-    /* ── COUNT-UP ANIMATION ── */
-    .count-up { display:inline-block; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    @media(max-width:900px) {
-      .grid { grid-template-columns:1fr 1fr; }
-      .balance-card, .credit-card { grid-column:span 2; }
-    }
-
-    /* ── TOOLTIP ── */
-    .sb-icon { position:relative; }
-    .sb-tooltip {
-      position:absolute; left:52px; top:50%; transform:translateY(-50%);
-      background:rgba(13,15,20,.95); backdrop-filter:blur(8px);
-      color:#fff; font-size:11px; font-weight:500;
-      padding:4px 10px; border-radius:6px; white-space:nowrap;
-      pointer-events:none; opacity:0; transition:opacity .15s;
-      z-index:200; border:1px solid var(--border);
-    }
-    .sb-tooltip::before {
-      content:''; position:absolute; right:100%; top:50%; transform:translateY(-50%);
-      border:5px solid transparent; border-right-color:var(--border);
-    }
-    .sb-icon:hover .sb-tooltip { opacity:1; }
-
-    /* ── NOTIS DROPDOWN ── */
+    .main { padding:24px 44px 64px; min-width:0; max-width:1320px; }
+    .top { display:flex; justify-content:flex-end; align-items:center; gap:14px; height:44px; margin-bottom:18px; }
     .notif-wrap { position:relative; }
-    .notif-dot {
-      position:absolute; top:6px; right:6px; width:7px; height:7px;
-      border-radius:50%; background:var(--red);
-      box-shadow:0 0 6px var(--red);
-      animation:pulse 2s infinite;
-    }
-    .notif-dropdown {
-      position:absolute; top:calc(100% + 8px); right:0;
-      width:280px;
-      background:rgba(17,21,32,.95);
-      backdrop-filter:var(--glass);
-      -webkit-backdrop-filter:var(--glass);
-      border:1px solid var(--border); border-radius:12px;
-      box-shadow:0 20px 60px rgba(0,0,0,.7); z-index:200;
-      display:none; flex-direction:column; overflow:hidden;
-    }
-    .notif-dropdown.open { display:flex; }
-    .notif-head {
-      padding:12px 16px; border-bottom:1px solid var(--border);
-      font-size:12px; font-weight:600;
-      display:flex; justify-content:space-between; align-items:center;
-    }
-    .notif-clear { font-size:11px; color:var(--blue); cursor:pointer; font-weight:500; }
-    .notif-item {
-      display:flex; gap:10px; padding:12px 16px;
-      border-bottom:1px solid rgba(255,255,255,.04); align-items:flex-start;
-      transition:background .15s;
-    }
-    .notif-item:hover { background:rgba(255,255,255,.03); }
-    .notif-item:last-child { border-bottom:none; }
-    .notif-av {
-      width:28px; height:28px; border-radius:50%; flex-shrink:0;
+    .bell {
+      width:40px; height:40px; border-radius:50%; cursor:pointer;
       display:flex; align-items:center; justify-content:center;
-      font-size:12px;
+      background:transparent; border:none; color:var(--text); position:relative;
     }
-    .notif-av.red  { background:var(--red2);   color:var(--red); }
-    .notif-av.blue { background:var(--blue2); color:var(--blue); }
-    .notif-av.green{ background:var(--green2); color:var(--green); }
-    .notif-text { font-size:11.5px; color:var(--text); line-height:1.5; }
-    .notif-time { font-size:10px; color:var(--sub); margin-top:2px; }
-
-    /* ── RAPPORT MODAL ── */
-    .modal-overlay {
-      position:fixed; inset:0; background:rgba(0,0,0,.7);
-      backdrop-filter:blur(4px);
-      z-index:300; display:none; align-items:center; justify-content:center;
-      padding:20px;
-    }
-    .modal-overlay.open { display:flex; }
-    .modal {
-      background:rgba(17,21,32,.97);
-      backdrop-filter:var(--glass);
-      border:1px solid var(--border);
-      border-radius:18px;
-      box-shadow:0 24px 80px rgba(0,0,0,.8);
-      width:100%; max-width:560px;
-      max-height:90vh; overflow-y:auto;
-    }
-    .modal-head {
-      padding:20px 24px 16px;
-      display:flex; align-items:center; justify-content:space-between;
-      border-bottom:1px solid var(--border); position:sticky; top:0;
-      background:rgba(17,21,32,.97);
-      border-radius:18px 18px 0 0; z-index:1;
-    }
-    .modal-title { font-size:16px; font-weight:700; }
-    .modal-close {
-      width:32px; height:32px; border-radius:8px;
-      background:rgba(255,255,255,.06); border:1px solid var(--border); cursor:pointer;
+    .bell svg { width:20px; height:20px; stroke-width:1.5; }
+    .bell .dot { position:absolute; top:9px; right:10px; width:7px; height:7px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px var(--gold); }
+    .avatar {
+      width:44px; height:44px; border-radius:50%;
       display:flex; align-items:center; justify-content:center;
-      color:var(--sub); font-size:16px; font-family:inherit;
-      transition:all .2s;
+      border:1px solid var(--line2); background:var(--panel);
+      font-size:13px; letter-spacing:.06em; color:var(--text);
     }
-    .modal-close:hover { background:rgba(255,255,255,.12); color:var(--text); }
-    .modal-body { padding:20px 24px 24px; }
-    .modal-section { margin-bottom:20px; }
-    .modal-section-title {
-      font-size:11px; font-weight:600; color:var(--sub);
-      text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px;
+    .drop {
+      position:absolute; top:calc(100% + 8px); right:0; width:300px; z-index:50;
+      display:none; border-radius:12px; border:1px solid var(--line2);
+      background:rgba(18,15,12,.97); backdrop-filter:blur(14px);
+      box-shadow:0 24px 60px rgba(0,0,0,.6); overflow:hidden;
     }
-    .modal-row {
-      display:flex; align-items:center; justify-content:space-between;
-      padding:9px 0; border-bottom:1px solid rgba(255,255,255,.05);
-      font-size:13px;
-    }
-    .modal-row:last-child { border-bottom:none; }
-    .modal-row-label { color:var(--sub); }
-    .modal-row-val { font-weight:600; }
-    .modal-row-val.red { color:var(--red); }
-    .modal-row-val.green { color:var(--green); }
-    .modal-progress-bar {
-      height:6px; background:rgba(255,255,255,.06); border-radius:3px; margin:8px 0;
-      overflow:hidden;
-    }
-    .modal-progress-fill {
-      height:100%; border-radius:3px;
-      background:linear-gradient(90deg,#3b82f6,#8b5cf6);
-      transition:width .6s ease;
-    }
-    .modal-cta {
-      display:flex; gap:10px; margin-top:20px;
-    }
-    .modal-btn {
-      flex:1; padding:11px; border-radius:10px;
-      font-size:13px; font-weight:600; cursor:pointer;
-      font-family:inherit; transition:all .2s; border:none;
-      display:flex; align-items:center; justify-content:center; gap:6px;
-    }
-    .modal-btn.primary { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; box-shadow:0 4px 16px rgba(102,126,234,.35); }
-    .modal-btn.secondary { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--border); }
-    .modal-btn:hover { opacity:.88; transform:translateY(-1px); }
+    .drop.open { display:block; }
+    .drop-h { padding:14px 16px; font-size:12px; color:var(--sub); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
+    .drop-h button { background:none; border:none; color:var(--gold); font-size:11.5px; cursor:pointer; }
+    .drop-i { padding:13px 16px; border-bottom:1px solid var(--line); font-size:12.5px; line-height:1.5; }
+    .drop-i:last-child { border-bottom:none; }
+    .drop-i small { display:block; color:var(--sub); font-size:11px; margin-top:2px; }
 
-    /* msg bubbles */
-    .msg.bot .msg-bubble { background:rgba(255,255,255,.07); color:var(--text); }
-    .msg.user .msg-bubble { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; }
+    .head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:34px; flex-wrap:wrap; }
+    .eyebrow { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--sub); margin-bottom:10px; }
+    h1.title { font-family:var(--serif); font-weight:300; font-size:clamp(38px,4.6vw,58px); line-height:1.04; letter-spacing:-.02em; }
+    .subtitle { font-size:16px; color:var(--sub); margin-top:10px; font-family:var(--serif); font-weight:300; }
+    .pill {
+      display:flex; align-items:center; gap:12px; padding:13px 20px; border-radius:40px;
+      border:1px solid var(--line); background:var(--panel); font-size:13px; color:var(--text);
+    }
+    .pill svg { width:18px; height:18px; stroke-width:1.5; color:var(--gold); }
 
-    /* ── AI-VERKTYG PANEL ── */
-    .tools-panel {
-      position:fixed; top:0; right:0; height:100vh; width:340px;
-      background:rgba(13,15,20,.97);
-      backdrop-filter:var(--glass);
-      border-left:1px solid var(--border);
-      box-shadow:-8px 0 40px rgba(0,0,0,.5); z-index:250;
-      display:none; flex-direction:column;
-      transform:translateX(100%); transition:transform .3s cubic-bezier(.22,1,.36,1);
-    }
-    .tools-panel.open { display:flex; transform:translateX(0); }
-    .tools-panel-head {
-      padding:20px; border-bottom:1px solid var(--border);
-      display:flex; align-items:center; justify-content:space-between;
-      flex-shrink:0;
-    }
-    .tools-panel-title { font-size:15px; font-weight:700; }
-    .tools-panel-body { padding:16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; }
-    .tool-card {
-      background:rgba(255,255,255,.04); border:1px solid var(--border);
-      border-radius:12px; padding:14px;
-      transition:all .2s;
-    }
-    .tool-card:hover { background:rgba(255,255,255,.07); border-color:var(--border2); }
-    .tool-card-head {
-      display:flex; align-items:center; gap:10px; margin-bottom:8px;
-    }
-    .tool-icon {
-      width:34px; height:34px; border-radius:9px;
-      display:flex; align-items:center; justify-content:center;
-      flex-shrink:0;
-    }
-    .tool-name { font-size:13px; font-weight:600; }
-    .tool-desc { font-size:11.5px; color:var(--sub); line-height:1.5; margin-bottom:10px; }
-    .tool-pill {
-      display:inline-flex; align-items:center; gap:4px;
-      font-size:10px; font-weight:600; padding:3px 8px; border-radius:20px;
-    }
-    .tool-pill.soon { background:var(--blue2); color:var(--blue); }
-    .tool-pill.active { background:var(--green2); color:var(--green); }
-    .tool-pill.hot { background:var(--red2); color:var(--red); }
-
-    /* ── VIEW SYSTEM ── */
+    /* ── GRID & CARDS ── */
     .view { display:none; }
     .view.active { display:block; }
-    .stats-view-grid {
-      display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:4px;
+    .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:20px; }
+    .card {
+      position:relative; border-radius:14px; padding:24px 26px;
+      border:1px solid var(--line); background:var(--panel);
+      backdrop-filter:blur(10px); overflow:hidden;
+      transition:border-color .25s;
     }
-    .doc-list { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
-    .doc-row {
-      display:flex; align-items:center; gap:12px; padding:12px 16px;
-      background:var(--card); border:1px solid var(--border);
-      border-radius:10px; cursor:pointer; transition:all .2s;
-    }
-    .doc-row:hover { background:var(--card-hover); border-color:var(--border2); transform:translateX(2px); }
-    .doc-icon {
-      width:36px; height:36px; border-radius:9px; background:var(--blue2);
-      display:flex; align-items:center; justify-content:center; flex-shrink:0;
-      color:var(--blue);
-    }
-    .doc-name { font-size:13px; font-weight:500; margin-bottom:2px; }
-    .doc-meta { font-size:11px; color:var(--sub); }
-    .doc-badge {
-      margin-left:auto; font-size:10px; font-weight:600;
-      padding:3px 8px; border-radius:20px;
-      background:var(--green2); color:var(--green);
+    .card:hover { border-color:var(--line2); }
+    .c3 { grid-column:span 3; } .c7 { grid-column:span 7; } .c5 { grid-column:span 5; } .c12 { grid-column:span 12; }
+    .card-h { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; gap:12px; }
+    .card-t { font-family:var(--serif); font-size:23px; font-weight:400; letter-spacing:-.01em; }
+    .link { font-size:12.5px; color:var(--text); background:none; border:none; cursor:pointer; display:flex; align-items:center; gap:6px; opacity:.85; }
+    .link:hover { color:var(--gold); opacity:1; }
+    .link svg { width:14px; height:14px; stroke-width:1.5; }
+    .tag { font-size:12px; color:var(--text); padding:8px 14px; border-radius:20px; border:1px solid var(--line); }
+
+    /* stat cards */
+    .stat { padding:22px 24px 20px; }
+    .stat-l { font-family:var(--serif); font-size:16px; color:var(--text); margin-bottom:12px; }
+    .stat-row { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+    .stat-v { font-family:var(--serif); font-size:clamp(25px,2.3vw,34px); font-weight:400; letter-spacing:-.02em; line-height:1.05; white-space:nowrap; }
+    .stat-v small { font-size:.5em; color:var(--sub); letter-spacing:0; }
+    .stat-d { margin-top:14px; font-size:12.5px; color:var(--gold); display:flex; align-items:center; gap:6px; }
+    .stat-d svg { width:13px; height:13px; stroke-width:1.6; }
+    .spark { width:42%; height:46px; flex-shrink:0; }
+    .spark svg { width:100%; height:100%; overflow:visible; }
+
+    /* charts */
+    .chart svg { width:100%; height:auto; display:block; }
+    .chart text { font-family:var(--sans); font-size:11px; fill:var(--sub); font-weight:300; }
+    .chart .tipt { fill:var(--text); font-size:11.5px; }
+    .legend { display:flex; gap:20px; font-size:12px; color:var(--sub); }
+    .legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; }
+
+    /* leak list */
+    .leak { display:grid; grid-template-columns:50px 1fr auto 48px; align-items:center; gap:16px; padding:15px 0; border-top:1px solid var(--line); }
+    .leak:first-of-type { border-top:1px solid var(--line); }
+    .leak-n { font-family:var(--serif); font-size:17px; margin-bottom:3px; }
+    .leak-s { font-size:12px; color:var(--sub); line-height:1.4; }
+    .leak-a { font-family:var(--serif); font-size:17px; white-space:nowrap; text-align:right; }
+    .leak-p { font-family:var(--serif); font-size:17px; color:var(--gold); text-align:right; }
+    .ring { width:46px; height:46px; }
+
+    /* insights */
+    .ins { display:flex; gap:16px; align-items:flex-start; padding:15px 0; }
+    .ins + .ins { border-top:1px solid var(--line); }
+    .ins-i { width:38px; height:38px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--gold); border-radius:50%; }
+    .ins-i svg { width:26px; height:26px; stroke-width:1.4; }
+    .ins-t { font-family:var(--serif); font-size:17px; line-height:1.3; margin-bottom:3px; }
+    .ins-s { font-size:12px; color:var(--sub); line-height:1.5; }
+
+    /* statistik-vy */
+    .sbanner { padding:34px 38px; display:flex; justify-content:space-between; align-items:center; gap:28px; flex-wrap:wrap;
+      background:linear-gradient(135deg, rgba(216,185,138,.16), rgba(216,185,138,.03)); border-color:var(--line2); }
+    .sb-k { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--sub); margin-bottom:12px; }
+    .sb-v { font-family:var(--serif); font-size:clamp(40px,5vw,64px); font-weight:300; letter-spacing:-.03em; line-height:1; }
+    .sb-v small { font-size:.4em; color:var(--sub); margin-left:6px; letter-spacing:0; }
+    .sb-n { font-size:12.5px; color:var(--sub); margin-top:12px; max-width:420px; line-height:1.6; }
+    .badge { display:inline-block; font-size:11.5px; padding:4px 11px; border-radius:20px; border:1px solid var(--line2); color:var(--gold); margin-right:8px; }
+    .sb-r { min-width:210px; display:flex; flex-direction:column; gap:10px; font-size:13px; }
+    .sb-r div { display:flex; justify-content:space-between; gap:30px; color:var(--sub); }
+    .sb-r b { font-family:var(--serif); font-weight:400; font-size:17px; color:var(--text); }
+    .sb-r hr { border:none; border-top:1px solid var(--line); }
+    .pc-h { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:18px; }
+    .pc-t { font-family:var(--serif); font-size:22px; margin-bottom:4px; }
+    .pc-c { font-size:12.5px; color:var(--sub); line-height:1.5; max-width:560px; }
+    .pc-y { text-align:right; flex-shrink:0; }
+    .pc-y small { display:block; font-size:11px; color:var(--sub); margin-bottom:3px; }
+    .pc-y b { font-family:var(--serif); font-size:28px; font-weight:400; color:var(--gold); letter-spacing:-.02em; }
+    .trio { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); border-radius:10px; margin-bottom:16px; overflow:hidden; }
+    .trio div { padding:13px 16px; }
+    .trio div + div { border-left:1px solid var(--line); }
+    .trio small { display:block; font-size:11px; color:var(--sub); margin-bottom:3px; }
+    .trio b { font-family:var(--serif); font-weight:400; font-size:19px; }
+    .note { font-size:13px; line-height:1.7; color:#cfc4b2; padding:4px 0 4px 16px; border-left:2px solid var(--gold2); }
+
+    /* dokument */
+    .doc { display:flex; align-items:center; gap:16px; padding:16px 20px; margin-bottom:10px; border-radius:12px; border:1px solid var(--line); background:var(--panel); }
+    .doc svg { width:20px; height:20px; color:var(--gold); stroke-width:1.5; flex-shrink:0; }
+    .doc-n { font-family:var(--serif); font-size:17px; margin-bottom:2px; }
+    .doc-m { font-size:12px; color:var(--sub); }
+    .doc .badge { margin:0 0 0 auto; }
+    .empty { text-align:center; padding:70px 20px; }
+    .empty svg { width:44px; height:44px; color:var(--faint); stroke-width:1.2; margin-bottom:16px; }
+    .empty h3 { font-family:var(--serif); font-weight:400; font-size:24px; margin-bottom:8px; }
+    .empty p { font-size:13.5px; color:var(--sub); line-height:1.7; }
+
+    /* modal */
+    .ov { position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.72); backdrop-filter:blur(5px); }
+    .ov.open { display:flex; }
+    .modal { width:100%; max-width:540px; max-height:88vh; overflow:auto; border-radius:16px; border:1px solid var(--line2); background:#120f0c; box-shadow:0 30px 90px rgba(0,0,0,.7); }
+    .modal-h { display:flex; justify-content:space-between; align-items:center; padding:22px 26px; border-bottom:1px solid var(--line); }
+    .modal-h h3 { font-family:var(--serif); font-weight:400; font-size:24px; }
+    .x { width:34px; height:34px; border-radius:50%; background:none; border:1px solid var(--line); color:var(--text); cursor:pointer; font-size:14px; }
+    .x:hover { border-color:var(--line2); }
+    .modal-b { padding:22px 26px 26px; }
+    .ms { margin-bottom:22px; }
+    .ms-t { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--sub); margin-bottom:10px; }
+    .mr { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+    .mr:last-child { border-bottom:none; }
+    .mr span:first-child { color:var(--sub); }
+    .mr b { font-family:var(--serif); font-weight:400; font-size:17px; }
+
+    /* laddning & fel */
+    .center { max-width:440px; margin:90px auto; text-align:center; grid-column:1/-1; }
+    .center h2 { font-family:var(--serif); font-weight:400; font-size:30px; margin-bottom:10px; }
+    .center p { font-size:14px; color:var(--sub); line-height:1.6; }
+    .spin { width:48px; height:48px; border-radius:50%; margin:0 auto 26px; border:2px solid rgba(216,185,138,.2); border-top-color:var(--gold); animation:spin .9s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .steps { margin-top:30px; display:flex; flex-direction:column; gap:8px; text-align:left; }
+    .step { display:flex; align-items:center; gap:12px; padding:11px 16px; border-radius:10px; font-size:13px; color:var(--faint); border:1px solid transparent; transition:all .5s; }
+    .step i { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.5; }
+    .step.on { color:var(--gold); border-color:var(--line); background:rgba(216,185,138,.05); }
+    .step.on i { opacity:1; animation:pulse 1s ease-in-out infinite; }
+    .step.done { color:var(--pos); }
+    @keyframes pulse { 50% { transform:scale(1.5); } }
+
+    /* intro: en enda orkestrerad rörelse när kurvan ritas */
+    .draw { stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:draw 1.6s .15s cubic-bezier(.3,.6,.2,1) forwards; }
+    @keyframes draw { to { stroke-dashoffset:0; } }
+    @media (prefers-reduced-motion:reduce) {
+      .draw { animation:none; stroke-dashoffset:0; }
+      .spin, .step.on i { animation:none; }
+      .bar i { transition:none; }
     }
 
-    /* view placeholders */
-    .view-placeholder {
-      text-align:center; padding:60px 20px;
+    @media (max-width:1180px) { .c3 { grid-column:span 6; } .c7, .c5 { grid-column:span 12; } .main { padding:20px 28px 56px; } }
+    @media (max-width:820px) {
+      .app { grid-template-columns:1fr; }
+      .side { position:static; height:auto; flex-direction:row; align-items:center; padding:12px 14px; border-right:none; border-bottom:1px solid var(--line); gap:10px; overflow-x:auto; }
+      .brand, .plan { display:none; }
+      .nav { flex-direction:row; }
+      .nav a { padding:9px 13px; white-space:nowrap; }
+      .main { padding:16px 18px 48px; }
+      .c3 { grid-column:span 12; }
+      .leak { grid-template-columns:46px 1fr auto; } .leak-p { display:none; }
+      .trio { grid-template-columns:1fr; } .trio div + div { border-left:none; border-top:1px solid var(--line); }
+      .card { padding:20px; }
     }
-    .view-placeholder svg { width:48px; height:48px; color:var(--muted); margin-bottom:12px; }
-    .view-placeholder h3 { font-size:16px; font-weight:600; margin-bottom:6px; }
-    .view-placeholder p { font-size:13px; color:var(--sub); }
   </style>
 </head>
 <body>
-<div class="layout">
+<div class="app">
 
   <!-- SIDEBAR -->
-  <nav class="sidebar">
-    <div class="sb-logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 28V14M15 28V6M21 28V11M27 28V17"/></svg>
+      <span>AI-GRANSKNING</span>
     </div>
-    <div class="sb-nav">
-      <div class="sb-icon active" data-view="dashboard" onclick="switchView('dashboard',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-        <span class="sb-tooltip">Dashboard</span>
-      </div>
-      <div class="sb-icon" data-view="rapport" onclick="switchView('rapport',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        <span class="sb-tooltip">Rapport</span>
-      </div>
-      <div class="sb-icon" data-view="statistik" onclick="switchView('statistik',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-        <span class="sb-tooltip">Statistik</span>
-      </div>
-      <div class="sb-icon" data-view="dokument" onclick="switchView('dokument',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        <span class="sb-tooltip">Dokument</span>
-      </div>
-      <div class="sb-icon" data-view="team" onclick="switchView('team',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        <span class="sb-tooltip">Team</span>
-      </div>
-      <div class="sb-icon" data-view="installningar" onclick="switchView('installningar',this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
-        <span class="sb-tooltip">Inställningar</span>
-      </div>
-    </div>
-    <div class="sb-avatar" id="sbAvatar" title="Profil">?</div>
-  </nav>
+    <nav class="nav" id="nav">
+      <a class="active" data-view="dashboard" tabindex="0" role="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Dashboard</a>
+      <a data-view="statistik" tabindex="0" role="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 20v-7M12 20V4M18 20v-10"/></svg>Statistik</a>
+      <a data-view="rapport" tabindex="0" role="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Rapport</a>
+      <a data-view="dokument" tabindex="0" role="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Dokument</a>
+      <a data-view="team" tabindex="0" role="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M18 14.5a6 6 0 013.5 5.5"/></svg>Team</a>
+      <a data-view="installningar" tabindex="0" role="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Inställningar</a>
+    </nav>
+    <div class="plan" id="plan" hidden></div>
+  </aside>
 
   <!-- MAIN -->
-  <div class="main">
-    <!-- TOPBAR -->
-    <div class="topbar">
-      <div class="topbar-left">
-        <div class="greeting" id="greeting">Hej, <span id="greetingName">Företag</span>! 👋</div>
-        <p id="greetingSub">Se information och aktivitet om er verksamhet</p>
+  <main class="main">
+    <div class="top">
+      <div class="notif-wrap">
+        <button class="bell" id="bell" aria-label="Notiser">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+          <span class="dot" id="bellDot"></span>
+        </button>
+        <div class="drop" id="drop"></div>
       </div>
-      <div class="topbar-right">
-        <div class="notif-wrap">
-          <div class="topbar-btn" id="notifBtn" onclick="toggleNotif()" title="Notiser">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-            <span class="notif-dot" id="notifDot"></span>
-          </div>
-          <div class="notif-dropdown" id="notifDropdown">
-            <div class="notif-head">
-              Notiser
-              <span class="notif-clear" onclick="clearNotifs()">Markera alla som lästa</span>
-            </div>
-            <div class="notif-item">
-              <div class="notif-av red">!</div>
-              <div>
-                <div class="notif-text">Ny no-show registrerad idag</div>
-                <div class="notif-time">2 min sedan</div>
-              </div>
-            </div>
-            <div class="notif-item">
-              <div class="notif-av blue">i</div>
-              <div>
-                <div class="notif-text">Dag 2 av granskningen påbörjad</div>
-                <div class="notif-time">1 timme sedan</div>
-              </div>
-            </div>
-            <div class="notif-item">
-              <div class="notif-av green">✓</div>
-              <div>
-                <div class="notif-text">Analys klar – 3 problem identifierade</div>
-                <div class="notif-time">Igår</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div class="avatar" id="avatar">–</div>
     </div>
 
-    <!-- GRID (Dashboard-vy) -->
-    <div class="view active" id="view-dashboard">
-      <div class="grid" id="root"><!-- fylls av JS --></div>
+    <div class="head">
+      <div>
+        <div class="eyebrow" id="eyebrow">Välkommen tillbaka</div>
+        <h1 class="title" id="title">Din verksamhet i fokus.</h1>
+        <p class="subtitle" id="subtitle">Följ prestationen, upptäck möjligheter och minimera förluster – i realtid.</p>
+      </div>
+      <div class="pill" id="dayPill" hidden></div>
     </div>
 
-    <!-- RAPPORT-VY -->
+    <div class="view active" id="view-dashboard"><div class="grid" id="root"></div></div>
+
+    <div class="view" id="view-statistik"><div class="grid" id="statsGrid"></div></div>
+
     <div class="view" id="view-rapport">
-      <div class="view-placeholder">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
         <h3>Slutrapport</h3>
-        <p>Din rapport genereras automatiskt dag 7 av granskningen.<br>Förhandsgranska vad som ingår via Dashboard.</p>
+        <p>Din rapport genereras automatiskt dag 7 av granskningen.<br>Du kan förhandsgranska vad som ingår från menyn till vänster.</p>
       </div>
     </div>
 
-    <!-- STATISTIK-VY -->
-    <div class="view" id="view-statistik">
-      <div class="stats-view-grid" id="statsGrid"><!-- fylls av JS --></div>
-    </div>
+    <div class="view" id="view-dokument"><div id="docList"></div></div>
 
-    <!-- DOKUMENT-VY -->
-    <div class="view" id="view-dokument">
-      <h2 style="font-size:16px;font-weight:700;margin-bottom:16px">Dokument</h2>
-      <div class="doc-list" id="docList"><!-- fylls av JS --></div>
-    </div>
-
-    <!-- TEAM-VY -->
     <div class="view" id="view-team">
-      <div class="view-placeholder">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M18 14.5a6 6 0 013.5 5.5"/></svg>
         <h3>Team</h3>
-        <p>Bjud in teammedlemmar för att dela granskningstillgången.<br>Kontakta din konsult för att aktivera denna funktion.</p>
+        <p>Bjud in teammedlemmar för att dela granskningstillgången.<br>Kontakta din konsult för att aktivera den här funktionen.</p>
       </div>
     </div>
 
-    <!-- INSTÄLLNINGAR-VY -->
     <div class="view" id="view-installningar">
-      <div class="view-placeholder">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
         <h3>Inställningar</h3>
         <p>Notiser, språk och kontoinställningar.<br>Kontakta din konsult för ändringar.</p>
       </div>
     </div>
+  </main>
+</div>
 
-  </div><!-- /main -->
-</div><!-- /layout -->
-
-<!-- ── RAPPORT MODAL ── -->
-<div class="modal-overlay" id="rapportModal" onclick="closeModal(event)">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title">Förhandsgranska rapport</div>
-      <button class="modal-close" onclick="closeModalDirect()">✕</button>
-    </div>
-    <div class="modal-body" id="modalBody"><!-- fylls av JS --></div>
+<!-- RAPPORT-MODAL -->
+<div class="ov" id="ov">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="modal-h"><h3 id="mt">Förhandsgranska rapport</h3><button class="x" id="mx" aria-label="Stäng">✕</button></div>
+    <div class="modal-b" id="modalBody"></div>
   </div>
 </div>
 
 <script>
 const token = location.pathname.split('/')[2];
 let _data = null;
+let _lastJson = '';
+let _view = 'dashboard';
+let _gid = 0;
 
-// ── COUNT-UP ANIMATION ──
+const fmt = n => Math.round(n || 0).toLocaleString('sv-SE');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.',',') + ' M' : n >= 1e3 ? Math.round(n/1e3) + ' k' : String(Math.round(n));
+
+const VIEW_TEXT = {
+  dashboard:    ['Din verksamhet i fokus.', 'Följ prestationen, upptäck möjligheter och minimera förluster – i realtid.'],
+  statistik:    ['Vad det kostar er.', 'Uppskattad outnyttjad potential, uppdelad per område.'],
+  rapport:      ['Slutrapporten.', 'Din fullständiga granskning genereras dag 7.'],
+  dokument:     ['Dokument.', 'Allt material från din granskning på ett ställe.'],
+  team:         ['Team.', 'Dela åtkomsten med dem du arbetar med.'],
+  installningar:['Inställningar.', 'Notiser, språk och kontoinställningar.']
+};
+
+// ── COUNT-UP ──
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animateCountUp(el) {
   const target = parseFloat(el.dataset.target) || 0;
   const suffix = el.dataset.suffix || '';
-  const duration = 1400;
-  const start = performance.now();
-  const isLarge = target > 1000;
-  function step(now) {
-    const elapsed = now - start;
-    const progress = Math.min(elapsed / duration, 1);
-    // Ease out cubic
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = Math.round(target * eased);
-    if (isLarge) {
-      el.textContent = current.toLocaleString('sv-SE') + suffix;
-    } else {
-      el.textContent = current + suffix;
-    }
-    if (progress < 1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
+  const fmtNum = v => Math.round(v).toLocaleString('sv-SE') + suffix;
+  if (reduceMotion) { el.textContent = fmtNum(target); return; }
+  const start = performance.now(), dur = 1400;
+  (function step(now) {
+    const p = Math.min((now - start) / dur, 1);
+    el.textContent = fmtNum(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  })(start);
 }
-
 function runCountUps() {
-  document.querySelectorAll('.count-up').forEach((el, i) => {
-    setTimeout(() => animateCountUp(el), i * 120);
-  });
+  document.querySelectorAll('.count-up').forEach((el, i) => setTimeout(() => animateCountUp(el), i * 110));
 }
 
-
-// ── VIEW SYSTEM ──
-function switchView(name, el) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.sb-icon').forEach(i => i.classList.remove('active'));
-  document.getElementById('view-' + name).classList.add('active');
-  el.classList.add('active');
-
-  // Uppdatera rubrik
-  const titles = {
-    dashboard: ['Dashboard', 'Se information och aktivitet om er verksamhet'],
-    rapport: ['Rapport', 'Din fullständiga AI-granskning'],
-    statistik: ['Er outnyttjade potential', 'Uppskattade möjligheter baserade på era uppgifter'],
-    dokument: ['Dokument', 'Filer och rapporter från er granskning'],
-    team: ['Team', 'Dela åtkomst med kollegor'],
-    installningar: ['Inställningar', 'Konto och notiser']
-  };
-  const t = titles[name] || ['Dashboard',''];
-  if (t[0] === 'Dashboard') {
-    const name = _data?.audit?.companyName || 'Företag';
-    document.getElementById('greetingName').textContent = name;
-    document.getElementById('greeting').style.display = '';
-    document.getElementById('greetingSub').textContent = t[1];
-  } else {
-    document.getElementById('greeting').style.display = 'none';
-    // use a simple h1 for other views
-    let h1 = document.querySelector('.topbar-left h1.view-title');
-    if (!h1) { h1 = document.createElement('h1'); h1.className='view-title'; document.querySelector('.topbar-left').prepend(h1); }
-    h1.textContent = t[0];
-    document.getElementById('greetingSub').textContent = t[1];
-  }
-  document.querySelector('.topbar-left p')?.textContent && (document.querySelector('.topbar-left p').textContent = t[1]);
-
+// ── NAVIGERING ──
+function setHead() {
+  const [t, s] = VIEW_TEXT[_view];
+  const name = _data?.audit?.companyName;
+  document.getElementById('title').textContent = t;
+  document.getElementById('subtitle').textContent = s;
+  document.getElementById('eyebrow').textContent = 'Välkommen tillbaka' + (name ? ' · ' + name : '');
+}
+function switchView(name) {
+  _view = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === name));
+  setHead();
   if (name === 'statistik') renderStatsView();
-  if (name === 'dokument')  renderDocsView();
+  if (name === 'dokument') renderDocsView();
+  window.scrollTo({ top: 0 });
 }
+document.querySelectorAll('#nav a').forEach(a => {
+  a.addEventListener('click', () => switchView(a.dataset.view));
+  a.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchView(a.dataset.view); } });
+});
 
-// ── LOAD ──
+// ── LADDA ──
 let _polling = false;
-
 async function load() {
-  if (!token) { showError('Åtkomst saknas','Öppna länken du fick från din konsult.'); return; }
+  if (!token) { showError('Åtkomst saknas', 'Öppna länken du fick från din konsult.'); return; }
   try {
-    const r = await fetch('/api/dashboard', { headers:{'x-audit-token':token} });
+    const r = await fetch('/api/dashboard', { headers: { 'x-audit-token': token } });
     if (!r.ok) throw new Error();
     _data = await r.json();
-
-    // If AI research not done yet – show loading state and start polling
     const research = _data?.audit?.companyResearch;
     if (!research || !research.found) {
       showAnalyzing(_data?.audit?.companyName || 'ditt företag');
       startPolling();
     } else {
-      render(_data);
+      render();
     }
-  } catch(e) { showError('Ogiltig länk','Kontakta din konsult för en ny länk.'); }
+  } catch (e) { showError('Ogiltig länk', 'Kontakta din konsult för en ny länk.'); }
 }
 
 function showAnalyzing(name) {
-  const steps = [
-    'Söker information om ' + name,
-    'Analyserar omdömen och betyg',
-    'Beräknar intäktsförluster',
-    'Bygger din personliga dashboard'
-  ];
-  let step = 0;
+  const steps = ['Söker information om ' + name, 'Analyserar omdömen och betyg', 'Beräknar intäktsförluster', 'Bygger din personliga dashboard'];
   document.getElementById('root').innerHTML = `
-    <div class="setup-pending" style="grid-column:1/-1; max-width:420px;">
-      <div style="width:52px;height:52px;border-radius:50%;border:3px solid rgba(249,115,22,.2);border-top-color:#f97316;animation:spin .9s linear infinite;margin:0 auto 24px;"></div>
-      <div class="setup-title">AI:n analyserar ${name}...</div>
-      <div class="setup-sub" id="analyzingStep" style="margin-top:8px;min-height:40px;">${steps[0]}</div>
-      <div style="margin-top:28px;display:flex;flex-direction:column;gap:8px;">
-        ${steps.map((s,i) => `<div id="astep${i}" style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);font-size:13px;color:var(--sub);transition:all .4s">
-          <div style="width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;flex-shrink:0"></div>${s}
-        </div>`).join('')}
-      </div>
-    </div>
-  `;
-  // Animate steps as polling progresses
-  window._analyzeInterval = setInterval(() => {
-    document.getElementById('astep' + step)?.setAttribute('style',
-      'display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);font-size:13px;color:var(--green);transition:all .4s');
-    step = Math.min(step + 1, steps.length - 1);
-    const nextEl = document.getElementById('astep' + step);
-    if (nextEl) nextEl.setAttribute('style',
-      'display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:8px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.2);font-size:13px;color:var(--accent);transition:all .4s');
+    <div class="center">
+      <div class="spin"></div>
+      <h2>Vi analyserar ${esc(name)}</h2>
+      <p>Det tar oftast under en minut. Sidan uppdateras av sig själv.</p>
+      <div class="steps">${steps.map((s, i) => `<div class="step ${i === 0 ? 'on' : ''}" id="as${i}"><i></i>${esc(s)}</div>`).join('')}</div>
+    </div>`;
+  let n = 0;
+  clearInterval(window._anim);
+  window._anim = setInterval(() => {
+    document.getElementById('as' + n)?.classList.replace('on', 'done');
+    n = Math.min(n + 1, steps.length - 1);
+    document.getElementById('as' + n)?.classList.add('on');
   }, 5000);
 }
 
 function startPolling() {
   if (_polling) return;
   _polling = true;
-  const interval = setInterval(async () => {
+  const iv = setInterval(async () => {
     try {
-      const r = await fetch('/api/dashboard', { headers:{'x-audit-token':token} });
+      const r = await fetch('/api/dashboard', { headers: { 'x-audit-token': token } });
       if (!r.ok) return;
-      const data = await r.json();
-      const research = data?.audit?.companyResearch;
-      if (research && research.found !== undefined) {
-        // Research is done
-        clearInterval(interval);
-        clearInterval(window._analyzeInterval);
-        _polling = false;
-        _data = data;
-        render(_data);
+      const d = await r.json();
+      if (d?.audit?.companyResearch && d.audit.companyResearch.found !== undefined) {
+        clearInterval(iv); clearInterval(window._anim); _polling = false;
+        _data = d; render();
       }
-    } catch(e) {}
+    } catch (e) {}
   }, 4000);
-  // Stop polling after 3 min regardless
-  setTimeout(() => { clearInterval(interval); _polling = false; if (_data) render(_data); }, 180000);
+  setTimeout(() => { if (!_polling) return; clearInterval(iv); clearInterval(window._anim); _polling = false; if (_data) render(); }, 180000);
 }
 
 function showError(title, sub) {
-  document.getElementById('root').innerHTML =
-    `<div class="setup-pending" style="grid-column:1/-1"><div class="setup-title">${title}</div><div class="setup-sub">${sub}</div></div>`;
+  document.getElementById('root').innerHTML = `<div class="center"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div>`;
 }
 
-// Background refresh every 30s once loaded
+// uppdatera i bakgrunden – rita bara om om något faktiskt ändrats
 setInterval(async () => {
-  if (!token || _polling) return;
+  if (!token || _polling || !_data) return;
   try {
-    const r = await fetch('/api/dashboard', { headers:{'x-audit-token':token} });
-    if (r.ok) { _data = await r.json(); render(_data); }
-  } catch(e) {}
+    const r = await fetch('/api/dashboard', { headers: { 'x-audit-token': token } });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (JSON.stringify(d) !== _lastJson) { _data = d; render(); }
+  } catch (e) {}
 }, 30000);
 
-// ── SPARKLINE ──
-function sparkline(vals, color, fill) {
-  const W=100, H=36, pad=4;
-  const max=Math.max(...vals), min=Math.min(...vals);
-  const range=max-min||1;
-  const pts=vals.map((v,i)=>[
-    pad+(i/(vals.length-1))*(W-pad*2),
-    pad+(1-(v-min)/range)*(H-pad*2)
-  ]);
-  const d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ');
-  const area=d+` L${pts[pts.length-1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z`;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <defs><linearGradient id="sg${color.replace('#','')}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${color}" stop-opacity="0.25"/>
-      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
-    </linearGradient></defs>
-    ${fill?`<path d="${area}" fill="url(#sg${color.replace('#','')})"/>` : ''}
-    <path d="${d}" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`;
-}
+// ── MODELL: alla siffror räknas på ett ställe ──
+function model() {
+  const { kpis, manualTime, bookingsPerDay, audit } = _data;
+  const industry = (audit.industry || '').toLowerCase();
+  const research = audit.companyResearch || {};
+  const lr = audit.lostRevenueData || {};
+  const real = !!(research.found && lr.avgTicket);
+  const perDay = (bookingsPerDay || []).map(b => b.count || 0);
+  const perDaySum = perDay.reduce((s, n) => s + n, 0);
 
-// ── LINE CHART (balance) ──
-function lineChart(vals, color) {
-  const W=400, H=70, padL=0, padR=0, padT=4, padB=4;
-  const iW=W-padL-padR, iH=H-padT-padB;
-  const max=Math.max(...vals), min=Math.min(...vals);
-  const range=max-min||1;
-  const pts=vals.map((v,i)=>[
-    padL+(i/(vals.length-1))*iW,
-    padT+(1-(v-min)/range)*iH
-  ]);
-  let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
-  for(let i=1;i<pts.length;i++){
-    const cx=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*0.4;
-    d+=` C${cx.toFixed(1)} ${pts[i-1][1].toFixed(1)}, ${cx.toFixed(1)} ${pts[i][1].toFixed(1)}, ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
+  const avgTicket = real ? lr.avgTicket : (kpis?.avgTicket || 450);
+  const noShowRate = real ? (research.estimatedNoShowRate || 8) : (kpis?.noShowRate || 8);
+  const manualHours = real ? (industry.includes('e-handel') ? 20 : 15) : (manualTime?.total || 18);
+  const unanswered = real ? (research.avgResponseHours > 4 ? 10 : 5) : (kpis?.unansweredEmails || 7);
+  const totalBookings = real ? (lr.weeklyBookings || 0) * 4 : (perDaySum || 260);
+  const weeklyB = totalBookings / 4;
+  const noShows = Math.round(weeklyB * noShowRate / 100);
+
+  const noShowWeek = real ? (lr.noShows?.week || noShows * avgTicket) : noShows * avgTicket;
+  const noShowYear = real ? (lr.noShows?.year || noShowWeek * 52) : noShowWeek * 52;
+  const manualWeek = real ? (lr.adminTime?.week || manualHours * 350) : manualHours * 350;
+  const manualYear = real ? (lr.adminTime?.year || manualWeek * 52) : manualWeek * 52;
+  const emailWeek = real ? (lr.missedInquiries?.week || Math.round(unanswered * avgTicket * 0.7)) : Math.round(unanswered * avgTicket * 0.7);
+  const emailYear = real ? (lr.missedInquiries?.year || emailWeek * 52) : emailWeek * 52;
+
+  const isEcom = /e-handel|ecommerce|butik/.test(industry);
+  const isRestau = /restaurang|café|mat/.test(industry);
+
+  const problems = [
+    { key: 'noshow', label: 'Uteblivna bokningar', week: noShowWeek, year: noShowYear,
+      sub: `${noShows} kunder per vecka dyker inte upp`,
+      count: real ? `${noShows} kunder per vecka som inte dyker upp (baserat på ${lr.weeklyBookings || '?'} bokningar i veckan)` : `Uppskattningsvis ${noShows} kunder per vecka som inte dyker upp`,
+      insight: `No-shows är ett branschproblem som drabbar nästan alla. Med en uppskattad no-show-andel på ${noShowRate}% går ungefär ${fmt(noShowWeek)} kr förlorade varje vecka – runt ${fmt(noShowYear)} kr på ett år.` },
+    { key: 'admin', label: 'Tid som kan frigöras', week: manualWeek, year: manualYear,
+      sub: `~${manualHours} timmar i veckan på administration`,
+      count: real ? `~${manualHours} h per vecka på återkommande administration (branschsnitt för ${audit.industry || 'er bransch'})` : `Uppskattningsvis ${manualHours} h per vecka på återkommande administration`,
+      insight: `${manualHours} timmar i veckan på rutinuppgifter motsvarar ungefär ${Math.round(manualHours * 52 / 8)} arbetsdagar om året. Vi värderar den tiden till runt ${fmt(manualYear)} kr per år.` },
+    { key: 'inquiry', label: 'Förfrågningar utan snabbt svar', week: emailWeek, year: emailYear,
+      sub: real && research.avgResponseHours ? `Svarstid ca ${research.avgResponseHours} timmar` : `${unanswered} förfrågningar väntar på svar`,
+      count: real && research.avgResponseHours ? `Svarstid ca ${research.avgResponseHours} h → uppskattningsvis ${unanswered} förfrågningar i veckan som går till en konkurrent` : `Uppskattningsvis ${unanswered} förfrågningar per vecka som väntar på svar`,
+      insight: `Branschstudier tyder på att ungefär 70% av kunderna väljer det alternativ som svarar snabbast. Vi uppskattar värdet av snabbare svar till runt ${fmt(emailWeek)} kr i veckan.` }
+  ];
+  // Extra post per bransch: använd serverns beräkning när den finns (den ingår i totalYear), annars grov uppskattning
+  const ex = real ? lr.extraCard : null;
+  if (ex && ex.type === 'abandoned_cart') {
+    problems.push({ key: 'cart', label: 'Övergivna kundvagnar', week: ex.week, year: ex.year,
+      sub: 'Kunder som lämnar utan att köpa', count: ex.basis || 'Övergivna kundvagnar',
+      insight: `I genomsnitt lämnar omkring 70% av besökarna utan att köpa. Av dem går ungefär 15% att vinna tillbaka, vilket motsvarar runt ${fmt(ex.week)} kr i veckan.` });
+  } else if (ex && ex.type === 'empty_tables') {
+    problems.push({ key: 'tables', label: 'Tomma bord', week: ex.week, year: ex.year,
+      sub: 'Bord som aldrig fylls', count: ex.basis || 'Tomma bord',
+      insight: `Personal och råvaror finns på plats även när borden står tomma. Värdet av outnyttjad kapacitet är runt ${fmt(ex.week)} kr i veckan.` });
+  } else if (!real && isEcom) {
+    const carts = Math.round(weeklyB * 0.3), loss = Math.round(carts * avgTicket * 0.4);
+    problems.push({ key: 'cart', label: 'Övergivna kundvagnar', week: loss, year: loss * 52,
+      sub: `Ca ${carts} vagnar överges i veckan`, count: `Uppskattningsvis ${carts} vagnar överges i veckan`,
+      insight: `I genomsnitt lämnar omkring 70% av besökarna utan att köpa. Vi uppskattar att 15–20% av dem går att vinna tillbaka.` });
+  } else if (!real && isRestau) {
+    const loss = Math.round(noShows * avgTicket * 1.5);
+    problems.push({ key: 'tables', label: 'Tomma bord', week: loss, year: loss * 52,
+      sub: `${noShows} inbokade bord fylls aldrig`, count: `${noShows} inbokade bord som aldrig fylldes`,
+      insight: `Personal och råvaror finns på plats även när borden står tomma. Vi uppskattar värdet av outnyttjad kapacitet till runt ${fmt(loss)} kr i veckan.` });
   }
-  const area=d+` L${pts[pts.length-1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z`;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <defs><linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${color}" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
-    </linearGradient></defs>
-    <path d="${area}" fill="url(#bcg)"/>
-    <path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  const totalWeek = problems.reduce((s, p) => s + p.week, 0);
+  const totalYear = problems.reduce((s, p) => s + p.year, 0);
+  problems.forEach(p => p.share = totalYear ? Math.round(p.year / totalYear * 100) : 0);
+  problems.sort((a, b) => b.year - a.year);
+
+  return { audit, real, research, lr, perDay, avgTicket, noShowRate, manualHours, unanswered,
+           weeklyB, noShows, noShowWeek, manualWeek, emailWeek, totalWeek, totalYear, problems, totalBookings };
+}
+
+// ── DIAGRAM ──
+function spark(vals) {
+  const id = 'sg' + (++_gid);
+  const W = 120, H = 46, p = 3;
+  const mx = Math.max(...vals), mn = Math.min(...vals), rg = mx - mn || 1;
+  const pts = vals.map((v, i) => [p + i / (vals.length - 1) * (W - 2 * p), p + (1 - (v - mn) / rg) * (H - 2 * p - 4) + 2]);
+  const d = 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b98a" stop-opacity=".32"/><stop offset="1" stop-color="#d8b98a" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${W - p} ${H} L${p} ${H} Z" fill="url(#${id})"/>
+    <path d="${d}" fill="none" stroke="#d8b98a" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function niceMax(v) {
+  const e = Math.pow(10, Math.floor(Math.log10(v || 1)));
+  for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * e >= v) return m * e;
+  return 10 * e;
+}
+
+function areaChart(vals, labels, tip) {
+  const W = 640, H = 270, L = 52, R = 28, T = 28, B = 34;
+  const top = niceMax(Math.max(...vals) * 1.05), iw = W - L - R, ih = H - T - B;
+  const x = i => L + i / (vals.length - 1) * iw, y = v => T + (1 - v / top) * ih;
+  const pts = vals.map((v, i) => [x(i), y(v)]);
+  let d = 'M' + pts[0][0] + ' ' + pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const cx = (pts[i - 1][0] + pts[i][0]) / 2;
+    d += ` C${cx.toFixed(1)} ${pts[i - 1][1].toFixed(1)}, ${cx.toFixed(1)} ${pts[i][1].toFixed(1)}, ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
+  }
+  const id = 'ag' + (++_gid), last = pts[pts.length - 1];
+  const grid = [0, 1, 2, 3].map(k => { const v = top * k / 3, yy = y(v);
+    return `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="rgba(216,185,138,.12)"/><text x="${L - 10}" y="${yy + 4}" text-anchor="end">${short(v)}</text>`; }).join('');
+  const vgrid = pts.map((q, i) => `<line x1="${q[0]}" x2="${q[0]}" y1="${T}" y2="${T + ih}" stroke="rgba(216,185,138,.06)"/><text x="${q[0]}" y="${H - 8}" text-anchor="middle">${esc(labels[i])}</text>`).join('');
+  const tw = tip.length * 6.6 + 22, tx = Math.min(last[0] - tw / 2, W - tw - 4);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ackumulerad uppskattad förlust per dag">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b98a" stop-opacity=".34"/><stop offset="1" stop-color="#d8b98a" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${vgrid}
+    <path d="${d} L${last[0]} ${T + ih} L${pts[0][0]} ${T + ih} Z" fill="url(#${id})"/>
+    <path class="draw" style="--len:1400" pathLength="1400" d="${d}" fill="none" stroke="#e3c79b" stroke-width="2" stroke-linecap="round"/>
+    ${pts.map((q, i) => i === pts.length - 1 ? '' : `<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#0a0908" stroke="#d8b98a" stroke-width="1.5"/>`).join('')}
+    <line x1="${last[0]}" x2="${last[0]}" y1="${last[1]}" y2="${T + ih}" stroke="#d8b98a" stroke-dasharray="3 3" opacity=".7"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#e3c79b" stroke="#0a0908" stroke-width="2"/>
+    <rect x="${tx}" y="${last[1] - 38}" width="${tw}" height="26" rx="6" fill="#16120e" stroke="rgba(216,185,138,.4)"/>
+    <text class="tipt" x="${tx + tw / 2}" y="${last[1] - 21}" text-anchor="middle">${esc(tip)}</text>
   </svg>`;
 }
 
-// ── DONUT ──
-function donut(pct, color) {
-  const r=34, c=2*Math.PI*r, offset=c-(pct/100)*c;
-  return `<svg width="80" height="80" viewBox="0 0 80 80">
-    <circle cx="40" cy="40" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/>
-    <circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="8"
-      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
-      stroke-linecap="round" transform="rotate(-90 40 40)"/>
-  </svg>`;
+function barChart(a, b, labels) {
+  const W = 640, H = 230, L = 40, R = 10, T = 12, B = 30;
+  const top = niceMax(Math.max(...a, 1) * 1.05), iw = W - L - R, ih = H - T - B, g = iw / a.length;
+  const y = v => T + (1 - v / top) * ih;
+  const grid = [0, 1, 2, 3].map(k => { const v = top * k / 3, yy = y(v);
+    return `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="rgba(216,185,138,.12)"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${short(v)}</text>`; }).join('');
+  const bw = Math.min(26, g * .28);
+  const bars = a.map((v, i) => {
+    const cx = L + g * i + g / 2;
+    return `<rect x="${cx - bw - 2}" y="${y(v)}" width="${bw}" height="${T + ih - y(v)}" rx="2" fill="url(#bz)"/>
+            <rect x="${cx + 2}" y="${y(b[i])}" width="${bw}" height="${T + ih - y(b[i])}" rx="2" fill="#3b3731"/>
+            <text x="${cx}" y="${H - 9}" text-anchor="middle">${esc(labels[i])}</text>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bokningar och uteblivna bokningar per dag">
+    <defs><linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfae80"/><stop offset="1" stop-color="#7c6244"/></linearGradient></defs>${grid}${bars}</svg>`;
 }
 
-// ── RENDER ──
-function render(data) {
-  const { audit, kpis, bookingsPerDay, manualTime } = data;
-  const a = audit.aiWelcomeAnalysis || {};
+function ring(pct) {
+  const r = 18, c = 2 * Math.PI * r;
+  return `<svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4.5"/>
+    <circle cx="23" cy="23" r="${r}" fill="none" stroke="#d8b98a" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${(c * pct / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 23 23)"/></svg>`;
+}
+
+const ICON = {
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3L2 20h20zM12 10v5M12 17.5v.5"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 17L17 7M8 7h9v9"/></svg>'
+};
+
+// ── DASHBOARD ──
+function render() {
+  const m = model();
+  const { audit } = m;
+  _lastJson = JSON.stringify(_data);
   const name = audit.companyName || 'Företag';
-  const initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const day = audit.dayNumber || 1, left = audit.daysLeft || 0;
 
-  document.getElementById('greetingName').textContent = name;
-  document.getElementById('greeting').style.display = '';
-  document.getElementById('sbAvatar').textContent = initials;
+  document.getElementById('avatar').textContent = initials;
+  setHead();
+  const pill = document.getElementById('dayPill');
+  pill.hidden = false;
+  pill.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dag ${day} av 7`;
+  const plan = document.getElementById('plan');
+  plan.hidden = false;
+  plan.innerHTML = `
+    <div class="plan-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Granskning pågår</div>
+    <div class="plan-s">${left > 0 ? `${left} ${left === 1 ? 'dag' : 'dagar'} kvar` : 'Slutrapporten är klar'}</div>
+    <div class="bar"><i style="width:${Math.round(day / 7 * 100)}%"></i></div>
+    <button class="btn" id="planBtn">Förhandsgranska rapport</button>`;
+  document.getElementById('planBtn').onclick = openRapportModal;
 
-  // Data med fallback
-  const noShowRate    = kpis?.noShowRate || 0;
-  const totalBookings = (bookingsPerDay||[]).reduce((s,b)=>s+b.count,0);
-  const noShows       = Math.round(totalBookings * noShowRate/100);
-  const noShowCost    = noShows * 450;
-  const manualHours   = manualTime?.total || 0;
-  const visitors      = kpis?.visitors || 0;
-  const unanswered    = kpis?.unansweredEmails || 0;
-  const dayPct        = Math.round((audit.dayNumber/7)*100);
-  const daysLeft      = audit.daysLeft || 0;
+  // notiser byggs av riktig status
+  const notes = [{ t: `Dag ${day} av 7 pågår`, s: left > 0 ? `${left} dagar kvar till slutrapporten` : 'Slutrapporten är redo' }];
+  if (m.real) notes.unshift({ t: 'Analysen av ert företag är klar', s: `${m.problems.length} områden med outnyttjad potential hittades` });
+  document.getElementById('drop').innerHTML = `<div class="drop-h">Notiser<button id="readAll">Markera som lästa</button></div>` +
+    notes.map(n => `<div class="drop-i">${esc(n.t)}<small>${esc(n.s)}</small></div>`).join('');
+  document.getElementById('readAll').onclick = () => { document.getElementById('bellDot').style.display = 'none'; document.getElementById('drop').classList.remove('open'); };
 
-  // Sparkline-data (simulerade kurvor baserade på dag)
-  const d = audit.dayNumber || 1;
-  const spk1 = [40,45,42,50,48,55,60].slice(0,d);
-  const spk2 = [12,10,13,9,11,8,10].slice(0,d);
-  const spk3 = [3,4,3,5,4,6,5].slice(0,d);
-  const balanceCurve = [42,38,45,40,48,44,50,46,54,52,58,56].slice(0, 6+d);
+  // dagsvikter: riktiga bokningar per dag om de finns
+  const dayN = 7;
+  let w = m.perDay.slice(-dayN);
+  const hasDays = w.length >= 2 && w.some(n => n > 0);
+  if (!hasDays) w = Array(dayN).fill(Math.max(1, Math.round(m.weeklyB / 7)));
+  const wsum = w.reduce((s, n) => s + n, 0) || 1;
+  const labels = w.map((_, i) => 'Dag ' + (i + 1));
+  let acc = 0;
+  const cum = w.map(n => (acc += m.totalWeek * n / wsum));
+  const sparkSeries = hasDays ? w : [5, 6, 5, 7, 6, 8, 7];
+  const nsPerDay = w.map(n => Math.round(n * m.noShowRate / 100 * 10) / 10);
 
-  const html = `
-    <!-- CARD 1: No-show kostnad -->
-    <div class="card stat-card">
-      <div class="stat-label">
-        No-show kostnad
-        <div class="stat-label-icon" style="background:rgba(245,158,11,.15)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-4 0v2M12 12v4"/></svg>
-        </div>
-      </div>
-      <div class="stat-val"><span class="count-up" data-target="${noShowCost}" data-suffix=" kr">0 kr</span></div>
-      <div class="sparkline">${sparkline(spk1,'#f59e0b',true)}</div>
-      <span class="stat-badge neg">↑ ${noShowRate}% rate</span>
+  const top = m.problems[0];
+  const R = m.research;
+  const insights = [
+    { i: ICON.up, t: `Största posten: ${top.label.toLowerCase()}`, s: `~${fmt(top.year)} kr per år, ${top.share}% av den totala potentialen` },
+  ];
+  if (m.real && R.avgResponseHours) insights.push({ i: ICON.warn, t: `Svarstiden ligger på ca ${R.avgResponseHours} timmar`, s: 'De flesta kunder väljer den som svarar först' });
+  else if ((audit.aiWelcomeAnalysis?.likely_root_causes || [])[0]) insights.push({ i: ICON.warn, t: audit.aiWelcomeAnalysis.likely_root_causes[0], s: 'Identifierat i välkomstanalysen' });
+  else insights.push({ i: ICON.warn, t: `Ca ${m.noShows} kunder uteblir varje vecka`, s: `Uppskattad no-show-andel: ${m.noShowRate}%` });
+  if (m.real && R.googleRating) insights.push({ i: ICON.ok, t: `Betyg ${R.googleRating} av 5 på Google`, s: `${fmt(R.reviewCount)} omdömen${R.respondsToReviews ? ' – ni svarar på recensioner' : ''}` });
+  else insights.push({ i: ICON.ok, t: `Dag ${day} av 7 i granskningen`, s: left > 0 ? `${left} dagar kvar till slutrapporten` : 'Slutrapporten är klar' });
+
+  document.getElementById('root').innerHTML = `
+    <div class="card stat c3">
+      <div class="stat-l">Outnyttjad potential</div>
+      <div class="stat-row"><div class="stat-v"><span class="count-up" data-target="${Math.round(m.totalYear)}" data-suffix=" kr">0 kr</span></div><div class="spark">${spark(sparkSeries)}</div></div>
+      <div class="stat-d">${ICON.trend}per år, uppskattat</div>
+    </div>
+    <div class="card stat c3">
+      <div class="stat-l">No-show-kostnad</div>
+      <div class="stat-row"><div class="stat-v"><span class="count-up" data-target="${Math.round(m.noShowWeek)}" data-suffix=" kr">0 kr</span></div><div class="spark">${spark(sparkSeries)}</div></div>
+      <div class="stat-d">${ICON.trend}per vecka · ${m.noShowRate}% no-show</div>
+    </div>
+    <div class="card stat c3">
+      <div class="stat-l">Bokningar per vecka</div>
+      <div class="stat-row"><div class="stat-v"><span class="count-up" data-target="${Math.round(m.weeklyB)}" data-suffix="">0</span></div><div class="spark">${spark(sparkSeries)}</div></div>
+      <div class="stat-d">${ICON.trend}${m.noShows} uteblir varje vecka</div>
+    </div>
+    <div class="card stat c3">
+      <div class="stat-l">Manuell tid</div>
+      <div class="stat-row"><div class="stat-v"><span class="count-up" data-target="${m.manualHours}" data-suffix=" h">0 h</span></div><div class="spark">${spark(sparkSeries)}</div></div>
+      <div class="stat-d">${ICON.trend}per vecka · värde ~${fmt(m.manualWeek)} kr</div>
     </div>
 
-    <!-- CARD 2: Nya bokningar -->
-    <div class="card stat-card">
-      <div class="stat-label">
-        Bokningar
-        <div class="stat-label-icon" style="background:rgba(139,92,246,.15)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        </div>
-      </div>
-      <div class="stat-val"><span class="count-up" data-target="${totalBookings || 260}" data-suffix="">0</span></div>
-      <div class="sparkline">${sparkline([20,24,19,28,25,30,28].slice(0,Math.max(2,d)),'#8b5cf6',true)}</div>
-      <span class="stat-badge pos">↑ Aktiv vecka</span>
+    <div class="card c7">
+      <div class="card-h"><div class="card-t">Uppskattad förlust under veckan</div><span class="tag">Ackumulerat</span></div>
+      <div class="chart">${areaChart(cum, labels, fmt(cum[cum.length - 1]) + ' kr')}</div>
     </div>
 
-    <!-- CARD 3: Manuell tid -->
-    <div class="card stat-card">
-      <div class="stat-label">
-        Manuell tid
-        <div class="stat-label-icon" style="background:rgba(16,185,129,.15)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
-      </div>
-      <div class="stat-val"><span class="count-up" data-target="${manualHours || 18}" data-suffix="h">0h</span></div>
-      <div class="sparkline">${sparkline([18,16,20,15,18,14,16].slice(0,Math.max(2,d)),'#10b981',true)}</div>
-      <span class="stat-badge neg">↑ Per vecka</span>
+    <div class="card c5">
+      <div class="card-h"><div class="card-t">Var går du miste om pengar?</div><button class="link" data-go="statistik">Se detaljer ${ICON.arrow}</button></div>
+      ${m.problems.slice(0, 4).map(p => `
+        <div class="leak">${ring(p.share)}
+          <div><div class="leak-n">${esc(p.label)}</div><div class="leak-s">${esc(p.sub)}</div></div>
+          <div class="leak-a">${fmt(p.year)} kr</div><div class="leak-p">${p.share}%</div></div>`).join('')}
     </div>
 
-    <!-- CARD 4: Aktivitet (grön) -->
-    <div class="card activity-card stat-card">
-      <div class="stat-label">
-        Aktivitet
-        <div class="stat-label-icon" style="background:rgba(255,255,255,.1)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        </div>
-      </div>
-      <div class="stat-val" style="color:#fff"><span class="count-up" data-target="153" data-suffix="/25" style="color:#fff">0/25</span></div>
-      <div class="sparkline">${sparkline([40,55,48,65,58,70,65].slice(0,Math.max(2,d)),'rgba(255,255,255,.8)',false)}</div>
-      <span style="font-size:11px;color:rgba(255,255,255,.5)">Dag ${audit.dayNumber}/7</span>
+    <div class="card c7">
+      <div class="card-h"><div class="card-t">Bokningar per dag</div>
+        <div class="legend"><span><i style="background:#cfae80"></i>Bokningar</span><span><i style="background:#4a443c"></i>Uteblir (uppskattat)</span></div></div>
+      <div class="chart">${barChart(w, nsPerDay, labels)}</div>
     </div>
 
-    <!-- CARD 5: Granskningsstatus (wide) -->
-    <div class="card balance-card">
-      <div class="balance-header">
-        <div>
-          <div class="balance-title">Granskningsstatus · <span style="font-weight:400;color:var(--sub)">7-dagarsanalys</span></div>
-          <div class="balance-status">Pågår</div>
-        </div>
-        <select class="period-select">
-          <option>Dag ${audit.dayNumber}</option>
-          <option>Totalt</option>
-        </select>
-      </div>
-      <div class="balance-row">
-        <div class="balance-pct" style="color:var(--sub)">${dayPct}%</div>
-        <div class="balance-amt">${noShowCost.toLocaleString('sv-SE')} kr</div>
-        <span class="stat-badge neg">↑ Identifierad risk</span>
-      </div>
-      <div class="chart-area">${lineChart(balanceCurve,'#3b82f6')}</div>
-    </div>
+    <div class="card c5">
+      <div class="card-h"><div class="card-t">Nyckelinsikter</div></div>
+      ${insights.map(x => `<div class="ins"><div class="ins-i">${x.i}</div><div><div class="ins-t">${esc(x.t)}</div><div class="ins-s">${esc(x.s)}</div></div></div>`).join('')}
+    </div>`;
 
-    <!-- CARD 6: Hälsostatus -->
-    <div class="card earnings-card">
-      <div class="card-head">Hälsopoäng <div class="card-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div></div>
-      <div style="font-size:11px;color:var(--sub);margin-bottom:4px">Aktuell vecka</div>
-      <div class="earnings-big">72<span style="font-size:16px;font-weight:400;color:var(--sub)">/100</span></div>
-      <div style="font-size:11px;color:var(--green)">+2% jämfört förra veckan</div>
-      <div style="display:flex;align-items:center;gap:14px;margin-top:8px">
-        <div class="donut-wrap">
-          ${donut(72,'#10b981')}
-          <div class="donut-pct">72%</div>
-        </div>
-        <div style="font-size:11px;color:var(--sub);line-height:1.8">
-          <div>Bokningar <strong style="color:var(--text)">OK</strong></div>
-          <div>E-post <strong style="color:${unanswered>5?'var(--red)':'var(--text)'}">${unanswered>5?'Kritisk':'OK'}</strong></div>
-          <div>Konvertering <strong style="color:var(--amber)">Låg</strong></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CARD 7: Profil -->
-    <div class="card profile-card">
-      <div class="profile-av" id="profileAv">${initials}</div>
-      <div class="profile-name" id="profileNameCard">${name}</div>
-      <div class="profile-role">${audit.industry || 'Företag'}</div>
-      <div class="profile-stats">
-        <div class="profile-stat">
-          <div class="profile-stat-val">${audit.dayNumber}</div>
-          <div class="profile-stat-lbl">Dag</div>
-        </div>
-        <div class="profile-stat">
-          <div class="profile-stat-val">${daysLeft}</div>
-          <div class="profile-stat-lbl">Kvar</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CARD 8: Kreditkort / Rapport -->
-    <div class="card credit-card">
-      <div class="card-head">Slutrapport</div>
-      <div style="font-size:11px;color:var(--sub);margin-bottom:2px">Genereras automatiskt dag 7</div>
-      <div class="cc-wrap">
-        <div class="cc-logo">AI-Granskning</div>
-        <div class="cc-num">**** **** **** ${(token||'').slice(-4).toUpperCase() || '7GHJ'}</div>
-        <div class="cc-name">${name.toUpperCase()}</div>
-        <div class="cc-chip"></div>
-      </div>
-      <button class="cc-cta" onclick="openRapportModal()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        ${daysLeft > 0 ? 'Förhandsgranska rapport' : 'Öppna slutrapport'}
-      </button>
-    </div>
-
-    <!-- CARD 9: Rotorsaker / Transfers -->
-    <div class="card transfers-card">
-      <div class="card-head">
-        Identifierade problem
-        <div class="card-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/></svg></div>
-      </div>
-      ${(a.likely_root_causes||['No-show-problem identifierat','Manuell tid kan automatiseras','Mejlhantering ineffektiv']).slice(0,4).map((c,i)=>`
-      <div class="transfer-row">
-        <div class="transfer-av">${String.fromCharCode(65+i)}</div>
-        <div>
-          <div class="transfer-name">${c}</div>
-          <div class="transfer-date">Dag ${i<2?'1–2':i<4?'3–4':'5–7'}</div>
-        </div>
-        <div class="transfer-amt ${i===0?'neg':'pos'}">${i===0?'Kritisk':i===1?'Medel':'Låg'}</div>
-      </div>`).join('')}
-    </div>
-
-  `;
-
-  document.getElementById('root').innerHTML = html;
-  // Start count-up animations after DOM update
-  setTimeout(runCountUps, 100);
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => switchView(b.dataset.go));
+  setTimeout(runCountUps, 80);
+  if (_view === 'statistik') renderStatsView();
+  if (_view === 'dokument') renderDocsView();
 }
 
 // ── NOTISER ──
-function toggleNotif() {
-  const dd = document.getElementById('notifDropdown');
-  dd.classList.toggle('open');
-  if (dd.classList.contains('open')) {
-    document.getElementById('notifDot').style.display = 'none';
-  }
-}
-function clearNotifs() {
-  document.querySelectorAll('.notif-item').forEach(el => el.style.opacity = '.4');
-  document.getElementById('notifDot').style.display = 'none';
-  setTimeout(() => document.getElementById('notifDropdown').classList.remove('open'), 300);
-}
-document.addEventListener('click', e => {
-  if (!e.target.closest('.notif-wrap')) {
-    document.getElementById('notifDropdown').classList.remove('open');
-  }
+document.getElementById('bell').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('drop').classList.toggle('open');
+  document.getElementById('bellDot').style.display = 'none';
 });
+document.addEventListener('click', e => { if (!e.target.closest('.notif-wrap')) document.getElementById('drop').classList.remove('open'); });
 
-// ── RAPPORT MODAL ──
+// ── RAPPORT-MODAL ──
 function openRapportModal() {
   if (!_data) return;
-  const { audit, kpis, manualTime } = _data;
-  const a = audit.aiWelcomeAnalysis || {};
-  const noShowRate = kpis?.noShowRate || 8;
-  const manualHours = manualTime?.total || 18;
-  const dayPct = Math.round((audit.dayNumber/7)*100);
-  const daysLeft = audit.daysLeft || 0;
-  const totalBookings = (_data.bookingsPerDay||[]).reduce((s,b)=>s+b.count,0) || 260;
-  const noShows = Math.round(totalBookings * noShowRate/100);
-  const noShowCost = noShows * 450;
-
+  const m = model(), a = m.audit, day = a.dayNumber || 1, left = a.daysLeft || 0;
   document.getElementById('modalBody').innerHTML = `
-    <div class="modal-section">
-      <div class="modal-section-title">Granskningens framsteg</div>
-      <div class="modal-progress-bar"><div class="modal-progress-fill" style="width:${dayPct}%"></div></div>
-      <div style="font-size:11px;color:var(--sub);margin-top:4px">Dag ${audit.dayNumber} av 7 · ${daysLeft} dagar kvar</div>
-    </div>
-    <div class="modal-section">
-      <div class="modal-section-title">Identifierade kostnader</div>
-      <div class="modal-row"><span class="modal-row-label">No-show-kostnad (vecka)</span><span class="modal-row-val red">${noShowCost.toLocaleString('sv-SE')} kr</span></div>
-      <div class="modal-row"><span class="modal-row-label">No-show-rate</span><span class="modal-row-val">${noShowRate}%</span></div>
-      <div class="modal-row"><span class="modal-row-label">Manuell tid per vecka</span><span class="modal-row-val">${manualHours}h</span></div>
-      <div class="modal-row"><span class="modal-row-label">Totala bokningar</span><span class="modal-row-val">${totalBookings}</span></div>
-    </div>
-    ${daysLeft > 0 ? `<div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:4px">
-      Slutrapporten med fullständig analys är klar om <strong style="color:var(--blue)">${daysLeft} dagar</strong>.
-    </div>` : ''}
-    <div class="modal-cta">
-      <button class="modal-btn secondary" onclick="closeModalDirect()">Stäng</button>
-    </div>
-  `;
-  document.getElementById('rapportModal').classList.add('open');
+    <div class="ms"><div class="ms-t">Granskningens framsteg</div>
+      <div class="bar" style="height:4px"><i style="width:${Math.round(day / 7 * 100)}%"></i></div>
+      <div style="font-size:12px;color:var(--sub)">Dag ${day} av 7 · ${left} dagar kvar</div></div>
+    <div class="ms"><div class="ms-t">Identifierade kostnader</div>
+      <div class="mr"><span>No-show-kostnad per vecka</span><b>${fmt(m.noShowWeek)} kr</b></div>
+      <div class="mr"><span>No-show-andel</span><b>${m.noShowRate}%</b></div>
+      <div class="mr"><span>Manuell tid per vecka</span><b>${m.manualHours} h</b></div>
+      <div class="mr"><span>Bokningar per vecka</span><b>${fmt(m.weeklyB)}</b></div>
+      <div class="mr"><span>Total potential per år</span><b>~${fmt(m.totalYear)} kr</b></div></div>
+    ${left > 0 ? `<p style="font-size:12.5px;color:var(--sub);line-height:1.6;margin-bottom:20px">Slutrapporten med fullständig analys är klar om <b style="color:var(--gold);font-weight:500">${left} dagar</b>.</p>` : ''}
+    <button class="btn ghost" id="mclose">Stäng</button>`;
+  document.getElementById('mclose').onclick = closeModal;
+  document.getElementById('ov').classList.add('open');
+  document.getElementById('mx').focus();
 }
-function closeModal(e) {
-  if (e.target === e.currentTarget) closeModalDirect();
-}
-function closeModalDirect() {
-  document.getElementById('rapportModal').classList.remove('open');
-}
+function closeModal() { document.getElementById('ov').classList.remove('open'); }
+document.getElementById('mx').onclick = closeModal;
+document.getElementById('ov').addEventListener('click', e => { if (e.target.id === 'ov') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-// ── STATISTIK-VY (Förlorad intäkt) ──
+// ── STATISTIK-VY ──
 function renderStatsView() {
   if (!_data) return;
-  const { kpis, manualTime, bookingsPerDay, audit } = _data;
-  const a = audit.aiWelcomeAnalysis || {};
-  const industry = (audit.industry || '').toLowerCase();
-
-  // Verklig research-data från AI (om tillgänglig)
-  const research = audit.companyResearch || {};
-  const lrData   = audit.lostRevenueData || {};
-  const hasRealData = research.found && lrData.avgTicket;
-
-  // Använd verklig data om tillgänglig, annars fallback
-  const avgTicket    = hasRealData ? lrData.avgTicket    : (kpis?.avgTicket || 450);
-  const noShowRate   = hasRealData ? (research.estimatedNoShowRate || 8) : (kpis?.noShowRate || 8);
-  const manualHours  = hasRealData ? (industry.includes('e-handel') ? 20 : 15) : (manualTime?.total || 18);
-  const unanswered   = hasRealData ? (research.avgResponseHours > 4 ? 10 : 5) : (kpis?.unansweredEmails || 7);
-  const totalBookings = hasRealData ? (lrData.weeklyBookings * 4) : ((bookingsPerDay||[]).reduce((s,b)=>s+b.count,0) || 260);
-  const noShows      = hasRealData ? Math.round(lrData.weeklyBookings * noShowRate / 100) : Math.round(totalBookings/4 * noShowRate / 100);
-
-  // Beräkna förlorade intäkter – verkliga eller uppskattade
-  const noShowWeek   = hasRealData ? (lrData.noShows?.week  || noShows * avgTicket) : noShows * avgTicket;
-  const noShowMonth  = hasRealData ? (lrData.noShows?.month || noShowWeek * 4)      : noShowWeek * 4;
-  const noShowYear   = hasRealData ? (lrData.noShows?.year  || noShowWeek * 52)     : noShowWeek * 52;
-  const manualCost   = hasRealData ? (lrData.adminTime?.week || manualHours * 350)  : manualHours * 350;
-  const manualYear   = hasRealData ? (lrData.adminTime?.year || manualCost * 52)    : manualCost * 52;
-  const emailLoss    = hasRealData ? (lrData.missedInquiries?.week || Math.round(unanswered * avgTicket * 0.7)) : Math.round(unanswered * avgTicket * 0.7);
-  const emailYear    = hasRealData ? (lrData.missedInquiries?.year || emailLoss * 52) : emailLoss * 52;
-  const totalYear    = hasRealData ? (lrData.totalYear || noShowYear + manualYear + emailYear) : noShowYear + manualYear + emailYear;
-
-  // Data-källa för badges
-  const dataLabel    = hasRealData ? (research.dataQuality === 'high' ? '✓ Baserat på verklig data' : '~ Delvis baserat på verklig data') : '~ Uppskattning';
-  const dataColor    = hasRealData ? (research.dataQuality === 'high' ? '#10b981' : '#f59e0b') : '#8a8f9e';
-
-  // Bransch-specifika problem
-  const isEcom    = industry.includes('e-handel') || industry.includes('ecommerce') || industry.includes('butik');
-  const isRestau  = industry.includes('restaurang') || industry.includes('café') || industry.includes('mat');
-  const isHealth  = industry.includes('salong') || industry.includes('klinik') || industry.includes('frisör') || industry.includes('gym');
-
-  // Bygg problem-lista baserad på bransch + AI-analys
-  const problems = [];
-
-  // Alltid med
-  problems.push({
-    icon: 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636',
-    iconBg: 'rgba(239,68,68,.1)', iconColor: '#ef4444',
-    label: 'Uteblivna bokningar (no-shows)',
-    count: hasRealData ? `${noShows} kunder per vecka som inte dyker upp (baserat på ${lrData.weeklyBookings || '?'} bokningar/vecka)` : `Uppskattningsvis ${noShows} kunder per vecka som inte dyker upp`,
-    weekLoss: noShowWeek,
-    monthLoss: noShowMonth,
-    yearLoss: noShowYear,
-    insight: `Det här är inte ert fel – no-shows är ett branschproblem som drabbar nästan alla. Men med rätt system på plats uppskattar vi att ni skulle kunna återta ungefär ${noShowWeek.toLocaleString('sv-SE')} kr per vecka. På ett år är det runt ${noShowYear.toLocaleString('sv-SE')} kr i intäkter som finns att hämta.`,
-    fix: 'Automatisk påminnelse via SMS 24h och 2h innan brukar minska no-shows med 60–80% för liknande verksamheter.'
-  });
-
-  problems.push({
-    icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
-    iconBg: 'rgba(245,158,11,.1)', iconColor: '#f59e0b',
-    label: 'Tid som kan frigöras',
-    count: hasRealData ? `~${manualHours}h per vecka på återkommande administration (branschsnitt för ${audit.industry || 'er bransch'})` : `Uppskattningsvis ${manualHours}h per vecka på återkommande administration`,
-    weekLoss: manualCost,
-    monthLoss: manualCost * 4,
-    yearLoss: manualYear,
-    insight: `${manualHours} timmar i veckan på rutinuppgifter är helt normalt för en verksamhet i er storlek – men det är också ${Math.round(manualHours * 52 / 8)} arbetsdagar om året som ni skulle kunna lägga på att växa istället. Vi uppskattar att den tiden är värd runt ${manualYear.toLocaleString('sv-SE')} kr i frigjord kapacitet per år.`,
-    fix: 'AI-receptionist och automatiserade flöden hanterar rutinerna dygnet runt så ni kan fokusera på det som faktiskt kräver er uppmärksamhet.'
-  });
-
-  problems.push({
-    icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
-    iconBg: 'rgba(59,130,246,.1)', iconColor: '#3b82f6',
-    label: 'Förfrågningar utan snabbt svar',
-    count: hasRealData && research.avgResponseHours ? `Svarstid ~${research.avgResponseHours}h → uppskattningsvis ${unanswered} förfrågningar/vecka som gick till konkurrent` : `Uppskattningsvis ${unanswered} förfrågningar per vecka som väntar på svar`,
-    weekLoss: emailLoss,
-    monthLoss: emailLoss * 4,
-    yearLoss: emailYear,
-    insight: `Enligt branschstudier väljer ungefär 70% av potentiella kunder det alternativ som svarar snabbast – inte nödvändigtvis det bästa. Det handlar inte om att ni gör något fel, utan om att konkurrensen om uppmärksamhet är hård. Vi uppskattar att snabbare svar kan vara värt runt ${emailLoss.toLocaleString('sv-SE')} kr extra per vecka för er.`,
-    fix: 'En automatisk svarsfunktion kan bekräfta förfrågan direkt och boka in ett möte – utan att ni behöver vara tillgängliga dygnet runt.'
-  });
-
-  // Bransch-specifika
-  if (isEcom) {
-    const cartLoss = Math.round(totalBookings * 0.3 * avgTicket * 0.4);
-    problems.push({
-      icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
-      iconBg: 'rgba(139,92,246,.1)', iconColor: '#8b5cf6',
-      label: 'Övergivna kundvagnar',
-      count: `Uppskattningsvis ${Math.round(totalBookings*0.3)} vagnar övergavs`,
-      weekLoss: cartLoss,
-      monthLoss: cartLoss * 4,
-      yearLoss: cartLoss * 52,
-      insight: `Övergivna kundvagnar är branschgemensamt – i genomsnitt lämnar 70% av besökare utan att köpa. Det är inte er sajt det är fel på, utan att livet är stressigt och folk glömmer. Med automatiska påminnelser uppskattar vi att ni kan återta 15–20% av dem.`,
-      fix: 'Automatiskt påminnelseflöde: mejl efter 1h, 24h och 72h med en rabattkod om det behövs.'
-    });
-  }
-
-  if (isRestau) {
-    const tableLoss = Math.round(noShows * avgTicket * 1.5);
-    problems.push({
-      icon: 'M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
-      iconBg: 'rgba(16,185,129,.1)', iconColor: '#10b981',
-      label: 'Tomma bord / outnyttjad kapacitet',
-      count: `${noShows} inbokade bord som aldrig fylldes`,
-      weekLoss: tableLoss,
-      monthLoss: tableLoss * 4,
-      yearLoss: tableLoss * 52,
-      insight: `Tomma bord är svåra att undvika helt – men med rätt system kan ni minska dem betydligt. Personal är ändå på plats, råvaror är köpta. Vi uppskattar att bättre bekräftelseflöden kan frigöra den här kapaciteten och ge er chansen att fylla borden med andra gäster.`,
-      fix: 'SMS-bekräftelse med länk för att avboka enkelt – minskar no-shows och frigör bord för andra.'
-    });
-  }
-
-  // Bygg HTML
-  const totalEl = document.getElementById('statsGrid');
-
-  totalEl.innerHTML = `
-    <!-- STOR TOTAL-BANNER -->
-    <div style="grid-column:1/-1;background:linear-gradient(135deg,#111318,#1e2130);border-radius:16px;padding:28px 32px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+  const m = model(), R = m.research;
+  const label = m.real ? (R.dataQuality === 'high' ? 'Baserat på verklig data' : 'Delvis baserat på verklig data') : 'Uppskattning';
+  const tilde = m.real && R.dataQuality === 'high' ? '' : '~';
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="card sbanner c12">
       <div>
-        <div style="font-size:11px;font-weight:500;color:rgba(255,255,255,.4);margin-bottom:6px;letter-spacing:.3px">${hasRealData ? 'BERÄKNAD OUTNYTTJAD POTENTIAL PER ÅR' : 'UPPSKATTAD OUTNYTTJAD POTENTIAL PER ÅR'}</div>
-        <div style="font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1;color:#fff">${hasRealData && research.dataQuality === 'high' ? '' : '~'}${totalYear.toLocaleString('sv-SE')} <span style="font-size:22px;font-weight:400;color:rgba(255,255,255,.5)">kr</span></div>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
-          <span style="font-size:11px;font-weight:500;color:${dataColor};background:rgba(255,255,255,.08);padding:3px 8px;border-radius:20px">${dataLabel}</span>
-          ${hasRealData && research.googleRating ? `<span style="font-size:11px;color:rgba(255,255,255,.4)">⭐ ${research.googleRating} (${research.reviewCount} rec.)</span>` : ''}
-        </div>
-        <div style="font-size:12px;color:rgba(255,255,255,.35);margin-top:6px;max-width:380px;line-height:1.5">${hasRealData ? 'Beräknat från faktisk data om ert företag. Det här är pengar som <em>finns att hämta</em>.' : 'Baserat på era uppgifter och branschsnitt. Det här är pengar som <em>finns att hämta</em> – inte en kritik av hur ni jobbar idag.'}</div>
+        <div class="sb-k">${m.real ? 'Beräknad' : 'Uppskattad'} outnyttjad potential per år</div>
+        <div class="sb-v">${tilde}${fmt(m.totalYear)}<small>kr</small></div>
+        <div style="margin-top:14px"><span class="badge">${label}</span>${m.real && R.googleRating ? `<span style="font-size:12px;color:var(--sub)">Google ${R.googleRating} · ${fmt(R.reviewCount)} omdömen</span>` : ''}</div>
+        <div class="sb-n">${m.real ? 'Beräknat från faktisk data om ert företag. Pengarna finns att hämta – det är ingen kritik av hur ni jobbar idag.' : 'Baserat på era uppgifter och branschsnitt. Pengarna finns att hämta – det är ingen kritik av hur ni jobbar idag.'}</div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px;min-width:180px">
-        <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
-          <span style="color:rgba(255,255,255,.4)">Per vecka</span>
-          <span style="font-weight:600;color:#fff">~${(noShowWeek+manualCost+emailLoss).toLocaleString('sv-SE')} kr</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
-          <span style="color:rgba(255,255,255,.4)">Per månad</span>
-          <span style="font-weight:600;color:#fff">~${((noShowWeek+manualCost+emailLoss)*4).toLocaleString('sv-SE')} kr</span>
-        </div>
-        <div style="height:1px;background:rgba(255,255,255,.1);margin:2px 0"></div>
-        <div style="display:flex;justify-content:space-between;gap:24px;font-size:12px">
-          <span style="color:rgba(255,255,255,.4)">Per år</span>
-          <span style="font-weight:700;color:#c8f135">~${totalYear.toLocaleString('sv-SE')} kr</span>
-        </div>
-        <div style="font-size:10px;color:rgba(255,255,255,.25);margin-top:4px">* Alla siffror är uppskattningar</div>
+      <div class="sb-r">
+        <div>Per vecka<b>~${fmt(m.totalWeek)} kr</b></div>
+        <div>Per månad<b>~${fmt(m.totalWeek * 4)} kr</b></div>
+        <hr>
+        <div>Per år<b style="color:var(--gold)">~${fmt(m.totalYear)} kr</b></div>
       </div>
     </div>
-
-    <!-- PROBLEM-KORT -->
-    ${problems.map((p, i) => `
-    <div style="grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)">
-      <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px">
-        <div style="width:40px;height:40px;border-radius:11px;background:${p.iconBg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${p.iconColor}" stroke-width="2"><path d="${p.icon}"/></svg>
-        </div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:14px;font-weight:700;margin-bottom:3px">${p.label}</div>
-          <div style="font-size:12px;color:var(--sub)">${p.count}</div>
-        </div>
-        <div style="text-align:right;flex-shrink:0">
-          <div style="font-size:11px;color:var(--sub);margin-bottom:2px">Uppskattad möjlighet/år</div>
-          <div style="font-size:22px;font-weight:800;letter-spacing:-.8px;color:var(--blue)">~${p.yearLoss.toLocaleString('sv-SE')} kr</div>
-        </div>
+    ${m.problems.map(p => `
+    <div class="card c12">
+      <div class="pc-h">
+        <div><div class="pc-t">${esc(p.label)}</div><div class="pc-c">${esc(p.count)}</div></div>
+        <div class="pc-y"><small>Uppskattad potential per år</small><b>~${fmt(p.year)} kr</b></div>
       </div>
-
-      <!-- Mini-rad vecka/månad/år -->
-      <div style="display:flex;gap:0;background:var(--bg);border-radius:9px;overflow:hidden;margin-bottom:14px">
-        <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">
-          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Uppsk. per vecka</div>
-          <div style="font-size:15px;font-weight:700;color:var(--text)">~${p.weekLoss.toLocaleString('sv-SE')} kr</div>
-        </div>
-        <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">
-          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Uppsk. per månad</div>
-          <div style="font-size:15px;font-weight:700;color:var(--text)">~${p.monthLoss.toLocaleString('sv-SE')} kr</div>
-        </div>
-        <div style="flex:1;padding:10px 14px">
-          <div style="font-size:10px;color:var(--sub);margin-bottom:2px">Uppsk. per år</div>
-          <div style="font-size:15px;font-weight:700;color:var(--blue)">~${p.yearLoss.toLocaleString('sv-SE')} kr</div>
-        </div>
+      <div class="trio">
+        <div><small>Per vecka</small><b>~${fmt(p.week)} kr</b></div>
+        <div><small>Per månad</small><b>~${fmt(p.week * 4)} kr</b></div>
+        <div><small>Per år</small><b style="color:var(--gold)">~${fmt(p.year)} kr</b></div>
       </div>
-
-      <!-- Insikt -->
-      <div style="font-size:12.5px;color:var(--text);line-height:1.65;margin-bottom:12px;padding:12px 14px;background:rgba(59,130,246,.04);border-left:3px solid var(--blue);border-radius:0 8px 8px 0">
-        ${p.insight}
-      </div>
-
-      <!-- Fix -->
-      <div style="display:flex;align-items:center;gap:8px;font-size:12px">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        <span style="color:var(--sub)"><strong style="color:var(--green)">Lösning:</strong> ${p.fix}</span>
-      </div>
-    </div>
-    `).join('')}
-  `;
+      <div class="note">${esc(p.insight)}</div>
+    </div>`).join('')}`;
 }
 
 // ── DOKUMENT-VY ──
 function renderDocsView() {
   const name = _data?.audit?.companyName || 'Företag';
-  const day  = _data?.audit?.dayNumber || 1;
+  const day = _data?.audit?.dayNumber || 1;
   const docs = [
-    { name:`Välkomstanalys – ${name}`, meta:`Skapad dag 1 · AI-genererad`, badge:'Klar' },
-    { name:`Daglig rapport – Dag ${day}`, meta:`Uppdateras varje dag`, badge:'Aktiv' },
-    { name:'Slutrapport', meta:`Genereras dag 7`, badge: day >= 7 ? 'Klar' : 'Väntar' },
+    { n: `Välkomstanalys – ${name}`, m: 'Skapad dag 1', b: 'Klar' },
+    { n: `Daglig rapport – dag ${day}`, m: 'Uppdateras varje dag', b: 'Aktiv' },
+    { n: 'Slutrapport', m: 'Genereras dag 7', b: day >= 7 ? 'Klar' : 'Väntar' }
   ];
-
   document.getElementById('docList').innerHTML = docs.map(d => `
-    <div class="doc-row">
-      <div class="doc-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      </div>
-      <div>
-        <div class="doc-name">${d.name}</div>
-        <div class="doc-meta">${d.meta}</div>
-      </div>
-      <span class="doc-badge">${d.badge}</span>
-    </div>
-  `).join('');
-}
-
-// ── PENDING / WELCOME ──
-async function handlePending(audit) {
-  if (audit.welcomeComplete && !audit.aiWelcomeAnalysis) {
-    document.getElementById('root').innerHTML = `<div class="setup-pending" style="grid-column:1/-1">
-      <div class="setup-title">Analyserar er situation</div>
-      <div class="setup-sub">Era svar är mottagna. Sidan uppdateras automatiskt.</div>
-    </div>`;
-  } else {
-    document.getElementById('root').innerHTML = `<div class="setup-pending" style="grid-column:1/-1">
-      <div class="setup-title">Dashboard konfigureras</div>
-      <div class="setup-sub">Din personliga dashboard håller på att byggas upp.</div>
-    </div>`;
-  }
+    <div class="doc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>
+      <div><div class="doc-n">${esc(d.n)}</div><div class="doc-m">${esc(d.m)}</div></div>
+      <span class="badge">${esc(d.b)}</span>
+    </div>`).join('');
 }
 
 load();
