@@ -259,6 +259,56 @@
       .bar i { transition:none; }
     }
 
+    /* klickbara siffror */
+    .click { cursor:pointer; }
+    .click:hover { border-color:var(--line2); background:linear-gradient(160deg, rgba(255,236,208,.09), rgba(255,236,208,.025)); }
+    .click:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+    .how { position:absolute; top:20px; right:20px; display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--faint); transition:color .2s; }
+    .how svg { width:15px; height:15px; stroke-width:1.5; flex-shrink:0; }
+    .how span { max-width:0; overflow:hidden; white-space:nowrap; opacity:0; transition:max-width .3s, opacity .3s; }
+    .click:hover .how, .click:focus-visible .how { color:var(--gold); }
+    .click:hover .how span, .click:focus-visible .how span { max-width:110px; opacity:1; }
+    .leak.click { margin:0 -12px; padding-left:12px; padding-right:12px; border-radius:8px; }
+    .leak.click:hover .leak-n, .ins.click:hover .ins-t { color:var(--gold); }
+    .ins.click { margin:0 -12px; padding-left:12px; padding-right:12px; border-radius:8px; }
+    .more { display:inline-flex; align-items:center; gap:6px; margin-top:16px; font-size:12.5px; color:var(--gold); background:none; border:none; cursor:pointer; }
+    .more svg { width:14px; height:14px; stroke-width:1.5; }
+
+    /* förklaringssida */
+    .back { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--sub); background:none; border:none; cursor:pointer; margin-bottom:22px; }
+    .back:hover { color:var(--text); }
+    .back svg { width:16px; height:16px; stroke-width:1.5; transform:rotate(180deg); }
+    .dhero { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; background:linear-gradient(135deg, rgba(216,185,138,.14), rgba(216,185,138,.03)); border-color:var(--line2); }
+    .dv { font-family:var(--serif); font-size:clamp(44px,6vw,72px); font-weight:300; letter-spacing:-.03em; line-height:1; }
+    .dv small { font-size:.3em; color:var(--sub); letter-spacing:0; margin-left:10px; font-family:var(--sans); font-weight:300; }
+    .conf { text-align:right; }
+    .conf b { display:block; font-family:var(--serif); font-weight:400; font-size:22px; margin-bottom:3px; }
+    .conf small { font-size:12px; color:var(--sub); }
+    .sec-t { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--sub); margin:26px 0 12px; }
+    .sec-t:first-of-type { margin-top:0; }
+    .formula { font-family:var(--serif); font-size:20px; line-height:1.4; padding:16px 18px; border-radius:10px; border:1px solid var(--line); background:rgba(216,185,138,.05); }
+    .irow { display:grid; grid-template-columns:1fr auto; gap:6px 16px; padding:14px 0; border-bottom:1px solid var(--line); align-items:baseline; }
+    .irow:last-child { border-bottom:none; }
+    .irow-l { font-size:14px; }
+    .irow-v { font-family:var(--serif); font-size:19px; text-align:right; }
+    .irow-n { grid-column:1/-1; font-size:12px; color:var(--sub); line-height:1.55; display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+    .chip { font-size:10.5px; padding:2px 9px; border-radius:20px; border:1px solid var(--line2); color:var(--gold); white-space:nowrap; font-family:var(--sans); }
+    .chip.measured { color:var(--pos); border-color:rgba(156,199,164,.45); }
+    .chip.assumption { color:var(--sub); border-style:dashed; }
+    .chip.calc { color:var(--text); border-color:var(--line); }
+    .stp { display:grid; grid-template-columns:28px 1fr auto; gap:14px; align-items:baseline; padding:13px 0; border-bottom:1px solid var(--line); }
+    .stp:last-child { border-bottom:none; }
+    .stp i { font-style:normal; font-size:12px; color:var(--faint); }
+    .stp-t { font-size:13.5px; color:#cfc4b2; }
+    .stp-r { font-family:var(--serif); font-size:18px; color:var(--text); text-align:right; }
+    .stp:last-child .stp-r { color:var(--gold); }
+    .prose p { font-size:14px; line-height:1.75; color:#cfc4b2; margin-bottom:12px; }
+    .prose p:last-child { margin-bottom:0; }
+    .prose ul { list-style:none; }
+    .prose li { font-size:13.5px; line-height:1.7; color:#cfc4b2; padding-left:16px; position:relative; margin-bottom:10px; }
+    .prose li::before { content:''; position:absolute; left:0; top:.75em; width:5px; height:5px; border-radius:50%; background:var(--gold2); }
+    .legend2 { display:flex; gap:18px; flex-wrap:wrap; font-size:11.5px; color:var(--sub); margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+
     @media (max-width:1180px) { .c3 { grid-column:span 6; } .c7, .c5 { grid-column:span 12; } .main { padding:20px 28px 56px; } }
     @media (max-width:820px) {
       .app { grid-template-columns:1fr; }
@@ -325,6 +375,8 @@
     <div class="view active" id="view-dashboard"><div class="grid" id="root"></div></div>
 
     <div class="view" id="view-statistik"><div class="grid" id="statsGrid"></div></div>
+
+    <div class="view" id="view-detail"><div class="grid" id="detailGrid"></div></div>
 
     <div class="view" id="view-rapport">
       <div class="empty">
@@ -401,22 +453,90 @@ function runCountUps() {
 }
 
 // ── NAVIGERING ──
+let _prev = 'dashboard', _detailKey = null, _booted = false;
 function setHead() {
-  const [t, s] = VIEW_TEXT[_view];
+  let [t, sub] = VIEW_TEXT[_view] || VIEW_TEXT.dashboard;
   const name = _data?.audit?.companyName;
+  let eyebrow = 'Välkommen tillbaka' + (name ? ' · ' + name : '');
+  if (_view === 'detail' && _data) {
+    const e = model().explain[_detailKey];
+    if (e) { t = e.title + '.'; sub = 'Så räknade vi, varför, och vad siffran betyder.'; eyebrow = 'Så räknade vi' + (name ? ' · ' + name : ''); }
+  }
   document.getElementById('title').textContent = t;
-  document.getElementById('subtitle').textContent = s;
-  document.getElementById('eyebrow').textContent = 'Välkommen tillbaka' + (name ? ' · ' + name : '');
+  document.getElementById('subtitle').textContent = sub;
+  document.getElementById('eyebrow').textContent = eyebrow;
 }
 function switchView(name) {
+  if (name !== 'detail' && location.hash) history.replaceState(null, '', location.pathname);
+  if (name !== 'detail') _prev = name;
   _view = name;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === name));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === (name === 'detail' ? _prev : name)));
   setHead();
   if (name === 'statistik') renderStatsView();
   if (name === 'dokument') renderDocsView();
   window.scrollTo({ top: 0 });
 }
+
+// ── FÖRKLARINGSSIDA: "Så räknade vi" ──
+function openDetail(key) {
+  if (!_data || !model().explain[key]) return;
+  history.pushState({ d: key }, '', '#explain=' + key);
+  showDetail(key);
+}
+function showDetail(key) {
+  const e = model().explain[key];
+  if (!e) { switchView(_prev || 'dashboard'); return; }
+  _detailKey = key;
+  switchView('detail');
+  renderDetail(e);
+}
+function goBack() {
+  if (history.state && history.state.d) history.back();
+  else switchView(_prev || 'dashboard');
+}
+window.addEventListener('popstate', ev => {
+  if (ev.state && ev.state.d) showDetail(ev.state.d);
+  else if (_view === 'detail') switchView(_prev || 'dashboard');
+});
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-explain]');
+  if (el) openDetail(el.dataset.explain);
+});
+document.addEventListener('keydown', ev => {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('[data-explain]')) { ev.preventDefault(); openDetail(ev.target.dataset.explain); }
+});
+
+function chip(src) { return `<span class="chip ${src}" title="${esc(SRC[src][1])}">${SRC[src][0]}</span>`; }
+function renderDetail(e) {
+  const prevLabel = _prev === 'statistik' ? 'Statistik' : 'Dashboard';
+  const paras = a => (a || []).map(t => `<p>${esc(t)}</p>`).join('');
+  document.getElementById('detailGrid').innerHTML = `
+    <div class="c12"><button class="back" id="backBtn">${ICON.arrow} Tillbaka till ${prevLabel}</button></div>
+    <div class="card dhero c12">
+      <div><div class="sb-k">${esc(e.title)}</div><div class="dv">${esc(e.value)}<small>${esc(e.unit)}</small></div></div>
+      <div class="conf"><b>Säkerhet: ${e.confidence.level}</b><small>${esc(e.confidence.note || 'Räknat från uppmätta och offentliga värden')}</small></div>
+    </div>
+
+    <div class="card c7">
+      <div class="card-h"><div class="card-t">Så räknade vi</div></div>
+      <div class="sec-t">Formel</div>
+      <div class="formula">${esc(e.formula)}</div>
+      <div class="sec-t">Värden vi använde</div>
+      ${e.inputs.map(i => `<div class="irow"><div class="irow-l">${esc(i.label)}</div><div class="irow-v">${esc(i.value)}</div>
+        <div class="irow-n">${chip(i.src)}${i.note ? `<span>${esc(i.note)}</span>` : ''}</div></div>`).join('')}
+      ${e.steps.length ? `<div class="sec-t">Uträkning</div>${e.steps.map((st, n) => `<div class="stp"><i>${n + 1}</i><div class="stp-t">${esc(st.t)}</div><div class="stp-r">${esc(st.r)}</div></div>`).join('')}` : ''}
+      <div class="legend2">${['measured', 'research', 'assumption', 'calc'].map(k => `<span>${chip(k)} ${esc(SRC[k][1])}</span>`).join('')}</div>
+    </div>
+
+    <div class="c5" style="display:flex;flex-direction:column;gap:20px">
+      <div class="card"><div class="card-h"><div class="card-t">Varför vi räknar så</div></div><div class="prose">${paras(e.why)}</div></div>
+      <div class="card"><div class="card-h"><div class="card-t">Vad det betyder</div></div><div class="prose">${paras(e.meaning)}</div></div>
+      ${e.caveats && e.caveats.length ? `<div class="card"><div class="card-h"><div class="card-t">Bra att veta</div></div><div class="prose"><ul>${e.caveats.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div></div>` : ''}
+    </div>`;
+  document.getElementById('backBtn').onclick = goBack;
+}
+
 document.querySelectorAll('#nav a').forEach(a => {
   a.addEventListener('click', () => switchView(a.dataset.view));
   a.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchView(a.dataset.view); } });
@@ -490,76 +610,277 @@ setInterval(async () => {
   } catch (e) {}
 }, 30000);
 
-// ── MODELL: alla siffror räknas på ett ställe ──
+// ── MODELL: alla siffror och deras förklaringar räknas på ett ställe ──
+const SRC = {
+  measured:   ['Uppmätt', 'Från er egen data under granskningen'],
+  research:   ['Offentlig källa', 'Hittat på nätet av vår research'],
+  assumption: ['Uppskattning', 'Branschsnitt, schablon eller research-bedömning'],
+  calc:       ['Beräknat', 'Räknas ut från värdena ovan']
+};
+const has = v => v !== null && v !== undefined && v !== '';
+const inp = (label, value, src, note) => ({ label, value, src, note: note || '' });
+function confidence(inputs) {
+  const used = inputs.filter(i => i.src !== 'calc');
+  const a = used.filter(i => i.src === 'assumption').length;
+  if (!used.length) return { level: 'Medel', note: '' };
+  return { level: a === 0 ? 'Hög' : a / used.length <= 0.5 ? 'Medel' : 'Låg', note: `${a} av ${used.length} värden är uppskattningar` };
+}
+const HOURLY = 350;
+const hoursFor = ind => /restaurang/.test(ind) ? 12 : /frisör|skönhet/.test(ind) ? 10 : /e-handel|e-commerce/.test(ind) ? 20 : 15;
+
 function model() {
   const { kpis, manualTime, bookingsPerDay, audit } = _data;
   const industry = (audit.industry || '').toLowerCase();
-  const research = audit.companyResearch || {};
+  const indLabel = audit.industry || 'er bransch';
+  const rs = audit.companyResearch || {};
   const lr = audit.lostRevenueData || {};
-  const real = !!(research.found && lr.avgTicket);
+  const real = !!(rs.found && lr.avgTicket);
   const perDay = (bookingsPerDay || []).map(b => b.count || 0);
   const perDaySum = perDay.reduce((s, n) => s + n, 0);
+  const isEcom = /e-handel|e-commerce/.test(industry);
+  const isRestau = /restaurang/.test(industry);
 
-  const avgTicket = real ? lr.avgTicket : (kpis?.avgTicket || 450);
-  const noShowRate = real ? (research.estimatedNoShowRate || 8) : (kpis?.noShowRate || 8);
-  const manualHours = real ? (industry.includes('e-handel') ? 20 : 15) : (manualTime?.total || 18);
-  const unanswered = real ? (research.avgResponseHours > 4 ? 10 : 5) : (kpis?.unansweredEmails || 7);
-  const totalBookings = real ? (lr.weeklyBookings || 0) * 4 : (perDaySum || 260);
-  const weeklyB = totalBookings / 4;
-  const noShows = Math.round(weeklyB * noShowRate / 100);
-
-  const noShowWeek = real ? (lr.noShows?.week || noShows * avgTicket) : noShows * avgTicket;
-  const noShowYear = real ? (lr.noShows?.year || noShowWeek * 52) : noShowWeek * 52;
-  const manualWeek = real ? (lr.adminTime?.week || manualHours * 350) : manualHours * 350;
-  const manualYear = real ? (lr.adminTime?.year || manualWeek * 52) : manualWeek * 52;
-  const emailWeek = real ? (lr.missedInquiries?.week || Math.round(unanswered * avgTicket * 0.7)) : Math.round(unanswered * avgTicket * 0.7);
-  const emailYear = real ? (lr.missedInquiries?.year || emailWeek * 52) : emailWeek * 52;
-
-  const isEcom = /e-handel|ecommerce|butik/.test(industry);
-  const isRestau = /restaurang|café|mat/.test(industry);
-
-  const problems = [
-    { key: 'noshow', label: 'Uteblivna bokningar', week: noShowWeek, year: noShowYear,
-      sub: `${noShows} kunder per vecka dyker inte upp`,
-      count: real ? `${noShows} kunder per vecka som inte dyker upp (baserat på ${lr.weeklyBookings || '?'} bokningar i veckan)` : `Uppskattningsvis ${noShows} kunder per vecka som inte dyker upp`,
-      insight: `No-shows är ett branschproblem som drabbar nästan alla. Med en uppskattad no-show-andel på ${noShowRate}% går ungefär ${fmt(noShowWeek)} kr förlorade varje vecka – runt ${fmt(noShowYear)} kr på ett år.` },
-    { key: 'admin', label: 'Tid som kan frigöras', week: manualWeek, year: manualYear,
-      sub: `~${manualHours} timmar i veckan på administration`,
-      count: real ? `~${manualHours} h per vecka på återkommande administration (branschsnitt för ${audit.industry || 'er bransch'})` : `Uppskattningsvis ${manualHours} h per vecka på återkommande administration`,
-      insight: `${manualHours} timmar i veckan på rutinuppgifter motsvarar ungefär ${Math.round(manualHours * 52 / 8)} arbetsdagar om året. Vi värderar den tiden till runt ${fmt(manualYear)} kr per år.` },
-    { key: 'inquiry', label: 'Förfrågningar utan snabbt svar', week: emailWeek, year: emailYear,
-      sub: real && research.avgResponseHours ? `Svarstid ca ${research.avgResponseHours} timmar` : `${unanswered} förfrågningar väntar på svar`,
-      count: real && research.avgResponseHours ? `Svarstid ca ${research.avgResponseHours} h → uppskattningsvis ${unanswered} förfrågningar i veckan som går till en konkurrent` : `Uppskattningsvis ${unanswered} förfrågningar per vecka som väntar på svar`,
-      insight: `Branschstudier tyder på att ungefär 70% av kunderna väljer det alternativ som svarar snabbast. Vi uppskattar värdet av snabbare svar till runt ${fmt(emailWeek)} kr i veckan.` }
-  ];
-  // Extra post per bransch: använd serverns beräkning när den finns (den ingår i totalYear), annars grov uppskattning
-  const ex = real ? lr.extraCard : null;
-  if (ex && ex.type === 'abandoned_cart') {
-    problems.push({ key: 'cart', label: 'Övergivna kundvagnar', week: ex.week, year: ex.year,
-      sub: 'Kunder som lämnar utan att köpa', count: ex.basis || 'Övergivna kundvagnar',
-      insight: `I genomsnitt lämnar omkring 70% av besökarna utan att köpa. Av dem går ungefär 15% att vinna tillbaka, vilket motsvarar runt ${fmt(ex.week)} kr i veckan.` });
-  } else if (ex && ex.type === 'empty_tables') {
-    problems.push({ key: 'tables', label: 'Tomma bord', week: ex.week, year: ex.year,
-      sub: 'Bord som aldrig fylls', count: ex.basis || 'Tomma bord',
-      insight: `Personal och råvaror finns på plats även när borden står tomma. Värdet av outnyttjad kapacitet är runt ${fmt(ex.week)} kr i veckan.` });
-  } else if (!real && isEcom) {
-    const carts = Math.round(weeklyB * 0.3), loss = Math.round(carts * avgTicket * 0.4);
-    problems.push({ key: 'cart', label: 'Övergivna kundvagnar', week: loss, year: loss * 52,
-      sub: `Ca ${carts} vagnar överges i veckan`, count: `Uppskattningsvis ${carts} vagnar överges i veckan`,
-      insight: `I genomsnitt lämnar omkring 70% av besökarna utan att köpa. Vi uppskattar att 15–20% av dem går att vinna tillbaka.` });
-  } else if (!real && isRestau) {
-    const loss = Math.round(noShows * avgTicket * 1.5);
-    problems.push({ key: 'tables', label: 'Tomma bord', week: loss, year: loss * 52,
-      sub: `${noShows} inbokade bord fylls aldrig`, count: `${noShows} inbokade bord som aldrig fylldes`,
-      insight: `Personal och råvaror finns på plats även när borden står tomma. Vi uppskattar värdet av outnyttjad kapacitet till runt ${fmt(loss)} kr i veckan.` });
+  // värden + var de kommer ifrån
+  let avgTicket, srcT, noteT, weeklyB, srcW, noteW, noShowRate, srcR, noteR, hours, srcH, noteH, respH, srcResp, noteResp, unanswered, srcU, noteU;
+  if (real) {
+    avgTicket = lr.avgTicket;
+    srcT = has(rs.avgTicket) ? 'research' : 'assumption';
+    noteT = has(rs.avgTicket) ? (rs.avgTicketBasis || '') : 'Hittade inga priser – schablonvärde används';
+    weeklyB = lr.weeklyBookings || 80;
+    srcW = 'assumption';
+    noteW = has(rs.weeklyBookings) ? ('Uppskattat av vår research. ' + (rs.weeklyBookingsBasis || '')) : 'Hittade ingen volym – schablonvärde 80 bokningar i veckan';
+    noShowRate = has(rs.estimatedNoShowRate) ? rs.estimatedNoShowRate : 8;
+    srcR = 'assumption';
+    noteR = rs.noShowBasis || 'Branschsnitt – ingen verklig no-show-statistik än';
+    hours = hoursFor(industry);
+    srcH = 'assumption';
+    noteH = `Schablon för ${indLabel}`;
+    respH = has(rs.avgResponseHours) ? rs.avgResponseHours : 24;
+    srcResp = has(rs.avgResponseHours) ? 'research' : 'assumption';
+    noteResp = has(rs.avgResponseHours) ? (rs.responseHoursBasis || '') : 'Hittade ingen svarstid – schablonvärde 24 timmar';
+  } else {
+    avgTicket = kpis?.avgTicket || 450;
+    srcT = kpis?.avgTicket ? 'measured' : 'assumption';
+    noteT = kpis?.avgTicket ? '' : 'Schablonvärde tills vi har riktig data';
+    weeklyB = perDay.length ? Math.round(perDaySum / perDay.length * 7) : 65;
+    srcW = perDay.length ? 'measured' : 'assumption';
+    noteW = perDay.length ? `${perDaySum} bokningar på ${perDay.length} dagar, räknat till en vecka` : 'Schablonvärde tills vi har riktig data';
+    noShowRate = kpis?.noShowRate || 8;
+    srcR = kpis?.noShowRate ? 'measured' : 'assumption';
+    noteR = kpis?.noShowRate ? '' : 'Branschsnitt tills vi har riktig data';
+    hours = manualTime?.total || 18;
+    srcH = manualTime?.total ? 'measured' : 'assumption';
+    noteH = manualTime?.total ? '' : 'Schablonvärde tills vi har riktig data';
+    unanswered = kpis?.unansweredEmails || 7;
+    srcU = kpis?.unansweredEmails ? 'measured' : 'assumption';
+    noteU = kpis?.unansweredEmails ? '' : 'Schablonvärde tills vi har riktig data';
   }
+
+  const f = fmt;
+  const iT = inp('Snittvärde per kund', `${f(avgTicket)} kr`, srcT, noteT);
+  const iW = inp('Bokningar per vecka', f(weeklyB), srcW, noteW);
+  const iR = inp('No-show-andel', `${noShowRate} %`, srcR, noteR);
+  const E = {}, problems = [];
+  const add = (key, label, week, extra, ex) => {
+    const p = { key, label, week, year: week * 52, ...extra };
+    problems.push(p);
+    E[key] = { key, title: label, value: '~' + f(p.year), unit: 'kr per år', ...ex };
+    return p;
+  };
+
+  // 1) No-shows
+  const noShows = Math.round(weeklyB * noShowRate / 100);
+  const noShowWeek = noShows * avgTicket;
+  add('noshow', 'Uteblivna bokningar', noShowWeek, {
+    sub: `${noShows} kunder per vecka dyker inte upp`,
+    count: `${noShows} kunder per vecka som inte dyker upp (utifrån ${f(weeklyB)} bokningar i veckan)`,
+    insight: `No-shows är ett branschproblem som drabbar nästan alla. Med en uppskattad no-show-andel på ${noShowRate}% går ungefär ${f(noShowWeek)} kr förlorade varje vecka.`
+  }, {
+    formula: 'Bokningar per vecka × no-show-andel × snittvärde per kund',
+    inputs: [iW, iR, iT],
+    steps: [
+      { t: `${f(weeklyB)} bokningar × ${noShowRate} %`, r: `${noShows} uteblivna per vecka` },
+      { t: `${noShows} × ${f(avgTicket)} kr`, r: `${f(noShowWeek)} kr per vecka` },
+      { t: `${f(noShowWeek)} kr × 52 veckor`, r: `${f(noShowWeek * 52)} kr per år` }
+    ],
+    why: ['Varje bokning som uteblir är en tid som hade kunnat säljas men som står tom. Vi värderar varje uteblivet besök till ett snittbesök, eftersom vi inte vet vad just den kunden skulle ha köpt.',
+          'Vi räknar antal tomma tider gånger värde, och inte en procent av omsättningen, eftersom det är de tomma tiderna som är problemet.'],
+    meaning: ['Ungefär så mycket intäkter tappar ni på kunder som bokar men inte kommer.',
+              'Det är ett tak, inte en vinst ni kan räkna hem. Ingen får bort alla no-shows, och en del tomma tider går att fylla på andra sätt.'],
+    caveats: srcR === 'assumption' ? ['No-show-andelen är en uppskattning för er bransch. Den ersätts av er faktiska andel om vi får tillgång till era bokningsdata.'] : []
+  });
+
+  // 2) Administrativ tid
+  const manualWeek = hours * HOURLY;
+  add('admin', 'Tid som kan frigöras', manualWeek, {
+    sub: `~${hours} timmar i veckan på administration`,
+    count: `~${hours} timmar i veckan på återkommande administration`,
+    insight: `${hours} timmar i veckan på rutinuppgifter motsvarar ungefär ${Math.round(hours * 52 / 8)} arbetsdagar om året, värda runt ${f(manualWeek * 52)} kr.`
+  }, {
+    title: 'Manuell tid',
+    formula: 'Timmar per vecka × timvärde',
+    inputs: [inp('Administrativa timmar per vecka', `${hours} timmar`, srcH, noteH), inp('Timvärde', `${HOURLY} kr`, 'assumption', 'Schablon för vad en arbetstimme är värd')],
+    steps: [
+      { t: `${hours} timmar × ${HOURLY} kr`, r: `${f(manualWeek)} kr per vecka` },
+      { t: `${f(manualWeek)} kr × 52 veckor`, r: `${f(manualWeek * 52)} kr per år` }
+    ],
+    why: ['Tid som går till upprepade uppgifter, som att svara på samma frågor, bekräfta bokningar eller skicka påminnelser, har ett värde även om ni inte betalar ut det. Vi värderar den till ett schablonvärde per timme.'],
+    meaning: ['Det här är inte pengar som försvinner från kontot, utan värdet av tid som ni skulle kunna lägga på annat. Läs det som kapacitet, inte som en kostnad.'],
+    caveats: srcH === 'assumption' ? ['Timmarna är ett schablonvärde för er bransch, inte uppmätta. Är det mer eller mindre hos er blir siffran lika mycket högre eller lägre.'] : []
+  });
+  E.admin.title = 'Manuell tid';
+
+  // 3) Förfrågningar utan snabbt svar
+  let inqWeek;
+  if (real) {
+    const share = 0.15, weeklyInq = Math.round(weeklyB * share);
+    const lossRate = respH > 24 ? 0.45 : respH > 4 ? 0.30 : 0.10;
+    const lost = Math.round(weeklyInq * lossRate);
+    inqWeek = Math.round(lost * avgTicket * 0.7);
+    add('inquiry', 'Förfrågningar utan snabbt svar', inqWeek, {
+      sub: `Svarstid ca ${respH} timmar`,
+      count: `Svarstid ca ${respH} h → uppskattningsvis ${lost} förfrågningar i veckan som går till en konkurrent`,
+      insight: `Branschstudier tyder på att många kunder väljer det alternativ som svarar snabbast. Vi uppskattar värdet av snabbare svar till runt ${f(inqWeek)} kr i veckan.`
+    }, {
+      title: 'Förfrågningar utan snabbt svar',
+      formula: 'Förfrågningar per vecka × andel som går till annan × snittvärde × 70 %',
+      inputs: [iW,
+        inp('Andel av bokningarna som börjar som förfrågan', '15 %', 'assumption', 'Schablon'),
+        inp('Svarstid', `ca ${respH} timmar`, srcResp, noteResp),
+        inp('Andel som går till någon annan', `${Math.round(lossRate * 100)} %`, 'assumption', 'Schablon efter svarstid: över 24 h = 45 %, över 4 h = 30 %, annars 10 %'),
+        iT,
+        inp('Andel som hade blivit betalande kunder', '70 %', 'assumption', 'Schablon')],
+      steps: [
+        { t: `${f(weeklyB)} bokningar × 15 %`, r: `${weeklyInq} förfrågningar per vecka` },
+        { t: `${weeklyInq} × ${Math.round(lossRate * 100)} %`, r: `${lost} går till annan per vecka` },
+        { t: `${lost} × ${f(avgTicket)} kr × 70 %`, r: `${f(inqWeek)} kr per vecka` },
+        { t: `${f(inqWeek)} kr × 52 veckor`, r: `${f(inqWeek * 52)} kr per år` }
+      ],
+      why: ['Kunder som inte får svar snabbt väljer ofta någon annan. Ju längre svarstid, desto fler tappar vi i uträkningen.',
+            'Vi tar bara med 70 % av värdet, eftersom inte alla som hör av sig hade blivit kunder ändå.'],
+      meaning: ['Det är värdet av förfrågningar som sannolikt gick till en konkurrent för att svaret kom för sent.',
+                'Det går inte att se om en enskild kund faktiskt försvann, så det här är en uppskattning och inget facit.'],
+      caveats: ['Alla procentsatser utom svarstiden är schabloner, inte mätningar.']
+    });
+  } else {
+    inqWeek = Math.round(unanswered * avgTicket * 0.7);
+    add('inquiry', 'Förfrågningar utan snabbt svar', inqWeek, {
+      sub: `${unanswered} förfrågningar väntar på svar`,
+      count: `${unanswered} förfrågningar per vecka som väntar på svar`,
+      insight: `Branschstudier tyder på att många kunder väljer det alternativ som svarar snabbast. Vi uppskattar värdet av snabbare svar till runt ${f(inqWeek)} kr i veckan.`
+    }, {
+      title: 'Förfrågningar utan snabbt svar',
+      formula: 'Obesvarade förfrågningar × snittvärde × 70 %',
+      inputs: [inp('Obesvarade förfrågningar per vecka', String(unanswered), srcU, noteU), iT, inp('Andel som hade blivit betalande kunder', '70 %', 'assumption', 'Schablon')],
+      steps: [
+        { t: `${unanswered} × ${f(avgTicket)} kr × 70 %`, r: `${f(inqWeek)} kr per vecka` },
+        { t: `${f(inqWeek)} kr × 52 veckor`, r: `${f(inqWeek * 52)} kr per år` }
+      ],
+      why: ['Förfrågningar som får svar för sent går ofta till någon annan. Vi tar bara med 70 % av värdet, eftersom inte alla hade blivit kunder ändå.'],
+      meaning: ['Värdet av förfrågningar som sannolikt gick förlorade på grund av sena svar. Det är en uppskattning och inget facit.'],
+      caveats: ['Andelen 70 % är en schablon.']
+    });
+  }
+
+  // 4) Bransch-specifik post (samma formler oavsett om datan är verklig eller uppskattad)
+  if (isEcom) {
+    const visitors = weeklyB * 20, abandoned = visitors * 0.68, recovered = abandoned * 0.15, cartValue = avgTicket * 0.8;
+    const wk = Math.round(recovered * cartValue);
+    add('cart', 'Övergivna kundvagnar', wk, {
+      sub: `Ca ${f(abandoned)} vagnar överges i veckan`,
+      count: `Ca ${f(abandoned)} övergivna kundvagnar i veckan, varav ${f(recovered)} går att vinna tillbaka`,
+      insight: `I genomsnitt lämnar omkring 70 % av besökarna utan att köpa. Av dem går ungefär 15 % att vinna tillbaka, värt runt ${f(wk)} kr i veckan.`
+    }, {
+      formula: 'Besökare × andel som överger × andel som går att vinna tillbaka × kundvagnens värde',
+      inputs: [iW, inp('Besökare per order', '20', 'assumption', 'Schablon, motsvarar ungefär 5 % konvertering'),
+        inp('Andel som överger kundvagnen', '68 %', 'assumption', 'Branschsnitt'),
+        inp('Andel som går att vinna tillbaka', '15 %', 'assumption', 'Schablon för uppföljning med påminnelse'),
+        inp('Kundvagnens värde', `${f(cartValue)} kr`, 'calc', `80 % av snittvärdet ${f(avgTicket)} kr`)],
+      steps: [
+        { t: `${f(weeklyB)} ordrar × 20`, r: `${f(visitors)} besökare per vecka` },
+        { t: `${f(visitors)} × 68 %`, r: `${f(abandoned)} övergivna vagnar` },
+        { t: `${f(abandoned)} × 15 %`, r: `${f(recovered)} går att vinna tillbaka` },
+        { t: `${f(recovered)} × ${f(cartValue)} kr`, r: `${f(wk)} kr per vecka` },
+        { t: `${f(wk)} kr × 52 veckor`, r: `${f(wk * 52)} kr per år` }
+      ],
+      why: ['De flesta som lägger något i varukorgen köper aldrig. Vi räknar bara på den del som rimligen går att få tillbaka, inte på alla som lämnar.'],
+      meaning: ['Det som finns att hämta om en del av de övergivna kundvagnarna leder till ett köp. Det är en uppskattning, och riktiga besöksdata gör den mycket säkrare.'],
+      caveats: ['Alla procentsatser är schabloner. Inga besöks- eller varukorgsdata är uppmätta än.']
+    });
+  }
+  if (isRestau) {
+    const seats = Math.round(weeklyB * 0.12), tv = avgTicket * 2.5, wk = Math.round(seats * tv);
+    add('tables', 'Tomma bord', wk, {
+      sub: `${seats} bord fylls inte i veckan`,
+      count: `${seats} inbokade bord i veckan som aldrig fylls`,
+      insight: `Personal och råvaror finns på plats även när borden står tomma. Värdet av outnyttjad kapacitet är runt ${f(wk)} kr i veckan.`
+    }, {
+      formula: 'Bokningar per vecka × andel tomma bord × värde per bord',
+      inputs: [iW, inp('Andel tomma bord', '12 %', 'assumption', 'Schablon'), inp('Värde per bord', `${f(tv)} kr`, 'calc', `Snittvärde ${f(avgTicket)} kr × 2,5 gäster`)],
+      steps: [
+        { t: `${f(weeklyB)} bokningar × 12 %`, r: `${seats} tomma bord per vecka` },
+        { t: `${seats} × ${f(tv)} kr`, r: `${f(wk)} kr per vecka` },
+        { t: `${f(wk)} kr × 52 veckor`, r: `${f(wk * 52)} kr per år` }
+      ],
+      why: ['Ett bord som står tomt kostar lika mycket i personal och inköp som ett fullt. Vi värderar det till ett snittbord.'],
+      meaning: ['Värdet av kapacitet som ni redan betalar för men som inte används. Det är en uppskattning.'],
+      caveats: ['Andelen tomma bord är en schablon, inte uppmätt.']
+    });
+  }
+
   const totalWeek = problems.reduce((s, p) => s + p.week, 0);
   const totalYear = problems.reduce((s, p) => s + p.year, 0);
-  problems.forEach(p => p.share = totalYear ? Math.round(p.year / totalYear * 100) : 0);
+  problems.forEach(p => { p.share = totalYear ? Math.round(p.year / totalYear * 100) : 0; });
   problems.sort((a, b) => b.year - a.year);
+  problems.forEach(p => { Object.assign(E[p.key], { confidence: confidence(E[p.key].inputs) }); });
 
-  return { audit, real, research, lr, perDay, avgTicket, noShowRate, manualHours, unanswered,
-           weeklyB, noShows, noShowWeek, manualWeek, emailWeek, totalWeek, totalYear, problems, totalBookings };
+  // Totalen
+  const allInputs = problems.flatMap(p => E[p.key].inputs);
+  E.potential = {
+    key: 'potential', title: 'Outnyttjad potential', value: '~' + f(totalYear), unit: 'kr per år',
+    formula: 'Summan av alla områden nedan',
+    inputs: problems.map(p => inp(p.label, `${f(p.year)} kr per år`, 'calc', `Säkerhet: ${E[p.key].confidence.level.toLowerCase()}`)),
+    steps: [
+      { t: problems.map(p => f(p.year)).join(' + '), r: `${f(totalYear)} kr per år` },
+      { t: `${f(totalYear)} kr ÷ 52 veckor`, r: `${f(totalWeek)} kr per vecka` }
+    ],
+    why: ['Vi räknar varje område för sig istället för att räkna på omsättningen. Då ser ni var pengarna finns och kan själva bedöma vilka områden som stämmer hos er.'],
+    meaning: ['Det här är ett tak för vad som finns att hämta, inte en prognos eller ett löfte. Ingen får tillbaka allt, och områdena kan överlappa delvis.'],
+    caveats: ['Klicka på ett område för att se exakt vilka värden som ligger bakom, och vilka som är uppskattade.'],
+    confidence: confidence(allInputs)
+  };
+
+  // Bokningar per vecka
+  E.bookings = {
+    key: 'bookings', title: 'Bokningar per vecka', value: f(weeklyB), unit: 'bokningar per vecka',
+    formula: srcW === 'measured' ? 'Bokningar under granskningen, räknat till en vecka' : 'Uppskattad veckovolym',
+    inputs: [iW],
+    steps: srcW === 'measured' ? [{ t: `${perDaySum} bokningar ÷ ${perDay.length} dagar × 7`, r: `${f(weeklyB)} per vecka` }] : [],
+    why: ['Antalet bokningar är grunden för nästan allt annat vi räknar. Fler bokningar betyder fler tomma tider, fler förfrågningar och mer administration.'],
+    meaning: ['Det är hur stor verksamheten är i bokningar per vecka.', 'Stämmer siffran inte är det den som ska rättas först, eftersom de flesta andra beräkningar bygger på den.'],
+    caveats: srcW === 'assumption' ? ['Veckovolymen är en uppskattning från offentlig information, till exempel antal stolar eller öppettider. Den blir säkrare med riktig bokningsdata.'] : [],
+    confidence: confidence([iW])
+  };
+
+  // Betyg
+  if (real && has(rs.googleRating)) {
+    const ri = [inp('Betyg', `${rs.googleRating} av 5`, 'research', 'Hämtat från offentliga profiler, till exempel Google och Reco'),
+                inp('Antal omdömen', f(rs.reviewCount), 'research', ''),
+                inp('Svarar på omdömen', rs.respondsToReviews ? 'Ja' : 'Nej', 'research', '')];
+    E.rating = {
+      key: 'rating', title: 'Betyg på Google', value: String(rs.googleRating), unit: `av 5 · ${f(rs.reviewCount)} omdömen`,
+      formula: 'Läses direkt från offentliga profiler – ingen uträkning',
+      inputs: ri, steps: [],
+      why: ['Betyg och antal omdömen är bland det första nya kunder ser och påverkar vem de väljer.'],
+      meaning: ['Ett högre betyg med många omdömen gör att fler väljer er. Jämför med konkurrenterna i er ort.'],
+      caveats: ['Betyget hämtades vid analysen och kan ha ändrats sedan dess.'],
+      confidence: confidence(ri)
+    };
+  }
+
+  return { audit, real, research: rs, lr, perDay, avgTicket, noShowRate, manualHours: hours, unanswered: unanswered || 0,
+           weeklyB, noShows, noShowWeek, manualWeek, emailWeek: inqWeek, totalWeek, totalYear, problems, explain: E,
+           srcW, respH };
 }
 
 // ── DIAGRAM ──
@@ -684,31 +1005,35 @@ function render() {
   const top = m.problems[0];
   const R = m.research;
   const insights = [
-    { i: ICON.up, t: `Största posten: ${top.label.toLowerCase()}`, s: `~${fmt(top.year)} kr per år, ${top.share}% av den totala potentialen` },
+    { k: top.key, i: ICON.up, t: `Största posten: ${top.label.toLowerCase()}`, s: `~${fmt(top.year)} kr per år, ${top.share}% av den totala potentialen` },
   ];
-  if (m.real && R.avgResponseHours) insights.push({ i: ICON.warn, t: `Svarstiden ligger på ca ${R.avgResponseHours} timmar`, s: 'De flesta kunder väljer den som svarar först' });
+  if (m.real && R.avgResponseHours) insights.push({ k: 'inquiry', i: ICON.warn, t: `Svarstiden ligger på ca ${R.avgResponseHours} timmar`, s: 'De flesta kunder väljer den som svarar först' });
   else if ((audit.aiWelcomeAnalysis?.likely_root_causes || [])[0]) insights.push({ i: ICON.warn, t: audit.aiWelcomeAnalysis.likely_root_causes[0], s: 'Identifierat i välkomstanalysen' });
   else insights.push({ i: ICON.warn, t: `Ca ${m.noShows} kunder uteblir varje vecka`, s: `Uppskattad no-show-andel: ${m.noShowRate}%` });
-  if (m.real && R.googleRating) insights.push({ i: ICON.ok, t: `Betyg ${R.googleRating} av 5 på Google`, s: `${fmt(R.reviewCount)} omdömen${R.respondsToReviews ? ' – ni svarar på recensioner' : ''}` });
+  if (m.real && R.googleRating) insights.push({ k: 'rating', i: ICON.ok, t: `Betyg ${R.googleRating} av 5 på Google`, s: `${fmt(R.reviewCount)} omdömen${R.respondsToReviews ? ' – ni svarar på recensioner' : ''}` });
   else insights.push({ i: ICON.ok, t: `Dag ${day} av 7 i granskningen`, s: left > 0 ? `${left} dagar kvar till slutrapporten` : 'Slutrapporten är klar' });
 
   document.getElementById('root').innerHTML = `
-    <div class="card stat c3">
+    <div class="card stat c3 click" data-explain="potential" tabindex="0" role="button" aria-label="Outnyttjad potential: visa hur siffran räknats">
+      <div class="how" aria-hidden="true"><span>Så räknade vi</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.5"/></svg></div>
       <div class="stat-l">Outnyttjad potential</div>
       <div class="stat-row"><div class="stat-v"><span class="count-up" data-target="${Math.round(m.totalYear)}" data-suffix=" kr">0 kr</span></div><div class="spark">${spark(sparkSeries)}</div></div>
       <div class="stat-d">${ICON.trend}per år, uppskattat</div>
     </div>
-    <div class="card stat c3">
+    <div class="card stat c3 click" data-explain="noshow" tabindex="0" role="button" aria-label="No-show-kostnad: visa hur siffran räknats">
+      <div class="how" aria-hidden="true"><span>Så räknade vi</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.5"/></svg></div>
       <div class="stat-l">No-show-kostnad</div>
       <div class="stat-row"><div class="stat-v"><span class="count-up" data-target="${Math.round(m.noShowWeek)}" data-suffix=" kr">0 kr</span></div><div class="spark">${spark(sparkSeries)}</div></div>
       <div class="stat-d">${ICON.trend}per vecka · ${m.noShowRate}% no-show</div>
     </div>
-    <div class="card stat c3">
+    <div class="card stat c3 click" data-explain="bookings" tabindex="0" role="button" aria-label="Bokningar per vecka: visa hur siffran räknats">
+      <div class="how" aria-hidden="true"><span>Så räknade vi</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.5"/></svg></div>
       <div class="stat-l">Bokningar per vecka</div>
       <div class="stat-row"><div class="stat-v"><span class="count-up" data-target="${Math.round(m.weeklyB)}" data-suffix="">0</span></div><div class="spark">${spark(sparkSeries)}</div></div>
       <div class="stat-d">${ICON.trend}${m.noShows} uteblir varje vecka</div>
     </div>
-    <div class="card stat c3">
+    <div class="card stat c3 click" data-explain="admin" tabindex="0" role="button" aria-label="Manuell tid: visa hur siffran räknats">
+      <div class="how" aria-hidden="true"><span>Så räknade vi</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.5"/></svg></div>
       <div class="stat-l">Manuell tid</div>
       <div class="stat-row"><div class="stat-v"><span class="count-up" data-target="${m.manualHours}" data-suffix=" h">0 h</span></div><div class="spark">${spark(sparkSeries)}</div></div>
       <div class="stat-d">${ICON.trend}per vecka · värde ~${fmt(m.manualWeek)} kr</div>
@@ -722,7 +1047,7 @@ function render() {
     <div class="card c5">
       <div class="card-h"><div class="card-t">Var går du miste om pengar?</div><button class="link" data-go="statistik">Se detaljer ${ICON.arrow}</button></div>
       ${m.problems.slice(0, 4).map(p => `
-        <div class="leak">${ring(p.share)}
+        <div class="leak click" data-explain="${p.key}" tabindex="0" role="button" aria-label="${esc(p.label)}: visa hur siffran räknats">${ring(p.share)}
           <div><div class="leak-n">${esc(p.label)}</div><div class="leak-s">${esc(p.sub)}</div></div>
           <div class="leak-a">${fmt(p.year)} kr</div><div class="leak-p">${p.share}%</div></div>`).join('')}
     </div>
@@ -735,13 +1060,19 @@ function render() {
 
     <div class="card c5">
       <div class="card-h"><div class="card-t">Nyckelinsikter</div></div>
-      ${insights.map(x => `<div class="ins"><div class="ins-i">${x.i}</div><div><div class="ins-t">${esc(x.t)}</div><div class="ins-s">${esc(x.s)}</div></div></div>`).join('')}
+      ${insights.map(x => `<div class="ins${x.k ? ' click' : ''}"${x.k ? ` data-explain="${x.k}" tabindex="0" role="button"` : ''}><div class="ins-i">${x.i}</div><div><div class="ins-t">${esc(x.t)}</div><div class="ins-s">${esc(x.s)}</div></div></div>`).join('')}
     </div>`;
 
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => switchView(b.dataset.go));
   setTimeout(runCountUps, 80);
   if (_view === 'statistik') renderStatsView();
   if (_view === 'dokument') renderDocsView();
+  if (_view === 'detail') { const e = m.explain[_detailKey]; if (e) renderDetail(e); }
+  if (!_booted) {
+    _booted = true;
+    const h = location.hash.match(/^#explain=(\w+)/);
+    if (h && m.explain[h[1]]) { history.replaceState({ d: h[1] }, '', location.hash); showDetail(h[1]); }
+  }
 }
 
 // ── NOTISER ──
@@ -781,15 +1112,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 function renderStatsView() {
   if (!_data) return;
   const m = model(), R = m.research;
-  const label = m.real ? (R.dataQuality === 'high' ? 'Baserat på verklig data' : 'Delvis baserat på verklig data') : 'Uppskattning';
-  const tilde = m.real && R.dataQuality === 'high' ? '' : '~';
+  const label = m.real ? 'Offentliga källor + uppskattningar' : 'Uppskattning';
+  const tilde = '~';
   document.getElementById('statsGrid').innerHTML = `
-    <div class="card sbanner c12">
+    <div class="card sbanner c12 click" data-explain="potential" tabindex="0" role="button">
       <div>
-        <div class="sb-k">${m.real ? 'Beräknad' : 'Uppskattad'} outnyttjad potential per år</div>
+        <div class="sb-k">Uppskattad outnyttjad potential per år</div>
         <div class="sb-v">${tilde}${fmt(m.totalYear)}<small>kr</small></div>
         <div style="margin-top:14px"><span class="badge">${label}</span>${m.real && R.googleRating ? `<span style="font-size:12px;color:var(--sub)">Google ${R.googleRating} · ${fmt(R.reviewCount)} omdömen</span>` : ''}</div>
-        <div class="sb-n">${m.real ? 'Beräknat från faktisk data om ert företag. Pengarna finns att hämta – det är ingen kritik av hur ni jobbar idag.' : 'Baserat på era uppgifter och branschsnitt. Pengarna finns att hämta – det är ingen kritik av hur ni jobbar idag.'}</div>
+        <div class="sb-n">Beräknat från offentlig information om ert företag och branschsnitt. Det är ingen kritik av hur ni jobbar idag. Klicka för att se hur vi räknade.</div>
       </div>
       <div class="sb-r">
         <div>Per vecka<b>~${fmt(m.totalWeek)} kr</b></div>
@@ -799,7 +1130,7 @@ function renderStatsView() {
       </div>
     </div>
     ${m.problems.map(p => `
-    <div class="card c12">
+    <div class="card c12 click" data-explain="${p.key}" tabindex="0" role="button">
       <div class="pc-h">
         <div><div class="pc-t">${esc(p.label)}</div><div class="pc-c">${esc(p.count)}</div></div>
         <div class="pc-y"><small>Uppskattad potential per år</small><b>~${fmt(p.year)} kr</b></div>
@@ -810,6 +1141,7 @@ function renderStatsView() {
         <div><small>Per år</small><b style="color:var(--gold)">~${fmt(p.year)} kr</b></div>
       </div>
       <div class="note">${esc(p.insight)}</div>
+      <button class="more" data-explain="${p.key}">Så räknade vi ${ICON.arrow}</button>
     </div>`).join('')}`;
 }
 
