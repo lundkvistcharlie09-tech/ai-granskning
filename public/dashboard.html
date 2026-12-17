@@ -453,7 +453,9 @@ function runCountUps() {
 }
 
 // ── NAVIGERING ──
-let _prev = 'dashboard', _detailKey = null, _booted = false;
+let _prev = 'dashboard', _detailKey = null, _booted = false, _pushed = false;
+// Webbläsarhistorik är bara en bonus: i isolerade miljöer (t.ex. inbäddad förhandsvisning) kastar den fel
+const safeHist = (kind, state, url) => { try { history[kind](state, '', url); return true; } catch (e) { return false; } };
 function setHead() {
   let [t, sub] = VIEW_TEXT[_view] || VIEW_TEXT.dashboard;
   const name = _data?.audit?.companyName;
@@ -467,7 +469,8 @@ function setHead() {
   document.getElementById('eyebrow').textContent = eyebrow;
 }
 function switchView(name) {
-  if (name !== 'detail' && location.hash) history.replaceState(null, '', location.pathname);
+  if (name !== 'detail' && location.hash) safeHist('replaceState', null, location.pathname);
+  if (name !== 'detail') _pushed = false;
   if (name !== 'detail') _prev = name;
   _view = name;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
@@ -481,7 +484,7 @@ function switchView(name) {
 // ── FÖRKLARINGSSIDA: "Så räknade vi" ──
 function openDetail(key) {
   if (!_data || !model().explain[key]) return;
-  history.pushState({ d: key }, '', '#explain=' + key);
+  _pushed = safeHist('pushState', { d: key }, '#explain=' + key);
   showDetail(key);
 }
 function showDetail(key) {
@@ -492,7 +495,7 @@ function showDetail(key) {
   renderDetail(e);
 }
 function goBack() {
-  if (history.state && history.state.d) history.back();
+  if (_pushed) history.back();
   else switchView(_prev || 'dashboard');
 }
 window.addEventListener('popstate', ev => {
@@ -1071,7 +1074,7 @@ function render() {
   if (!_booted) {
     _booted = true;
     const h = location.hash.match(/^#explain=(\w+)/);
-    if (h && m.explain[h[1]]) { history.replaceState({ d: h[1] }, '', location.hash); showDetail(h[1]); }
+    if (h && m.explain[h[1]]) { safeHist('replaceState', { d: h[1] }, location.hash); showDetail(h[1]); }
   }
 }
 
