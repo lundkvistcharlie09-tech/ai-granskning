@@ -33,6 +33,119 @@ router.get('/stats', adminAuth, async (req, res) => {
   });
 });
 
+// GET /api/admin/overview – Hela företagets siffror: kunder, trattsteg, potential, aktivitet
+router.get('/overview', adminAuth, async (req, res) => {
+  try {
+    const DAY = 86400000, now = Date.now();
+    const since = new Date(now - 30 * DAY).toISOString();
+    const LIMIT = 20000;
+
+    const { data: rows, error } = await supabase
+      .from('audits').select('*').order('created_at', { ascending: false });
+    if (error) return res.status(500).json({ error: error.message });
+    const audits = rows || [];
+
+    // Aktivitet de senaste 30 dagarna (granskningar varar 7 dagar, så det täcker alla aktiva)
+    const grab = async (table, cols) => {
+      const { data } = await supabase.from(table).select(cols).gte('created_at', since).limit(LIMIT);
+      return data || [];
+    };
+    const [pv, em, bk] = await Promise.all([
+      grab('pageview_events', 'audit_id,created_at'),
+      grab('email_events', 'audit_id,created_at'),
+      grab('booking_events', 'audit_id,created_at')
+    ]);
+    const truncated = [pv, em, bk].some(a => a.length >= LIMIT);
+    const tally = list => list.reduce((m, r) => (m[r.audit_id] = (m[r.audit_id] || 0) + 1, m), {});
+    const pvBy = tally(pv), emBy = tally(em), bkBy = tally(bk);
+
+    const dayKey = t => new Date(t).toISOString().slice(0, 10);
+    const lastDays = n => Array.from({ length: n }, (_, i) => dayKey(now - (n - 1 - i) * DAY));
+    const bucket = (list, days, pick) => {
+      const m = Object.fromEntries(days.map(d => [d, 0]));
+      list.forEach(r => { const k = dayKey(pick(r)); if (k in m) m[k]++; });
+      return days.map(d => ({ date: d, count: m[d] }));
+    };
+
+    const list = audits.map(a => {
+      const start = new Date(a.start_date || a.created_at).getTime();
+      const dayNumber = Math.min(7, Math.max(1, Math.floor((now - start) / DAY) + 1));
+      const research = a.company_research || null;
+      const potential = Number(a.lost_revenue_data?.totalYear) || 0;
+      return {
+        id: a.id, token: a.access_token, name: a.company_name, email: a.company_email,
+        industry: a.industry || 'Okänd', city: a.company_city || '',
+        status: a.status, createdAt: a.created_at, dayNumber,
+        researched: !!(research && research.found === true),
+        researchFailed: !!(research && research.found === false),
+        tracking: (pvBy[a.id] || 0) > 0,
+        setup: !!a.setup_complete,
+        reported: !!(a.report_id || a.status === 'completed'),
+        potential, dataQuality: research?.dataQuality || null,
+        pageviews: pvBy[a.id] || 0, emails: emBy[a.id] || 0, bookings: bkBy[a.id] || 0
+      };
+    });
+
+    const inLast = (a, days, from = 0) => {
+      const t = new Date(a.createdAt).getTime();
+      return t >= now - (days + from) * DAY && t < now - from * DAY;
+    };
+    const withPotential = list.filter(a => a.potential > 0);
+    const potentialTotal = withPotential.reduce((s, a) => s + a.potential, 0);
+
+    const byIndustry = Object.values(list.reduce((m, a) => {
+      const g = m[a.industry] || (m[a.industry] = { industry: a.industry, count: 0, potential: 0 });
+      g.count++; g.potential += a.potential; return m;
+    }, {})).sort((a, b) => b.count - a.count);
+
+    // Kunder som behöver uppmärksamhet
+    const attention = [];
+    list.filter(a => a.status === 'active').forEach(a => {
+      const age = now - new Date(a.createdAt).getTime();
+      const add = (issue, severity) => attention.push({ id: a.id, token: a.token, name: a.name, issue, severity });
+      if (a.researchFailed) add('Research hittade inget om företaget', 'high');
+      else if (!a.researched && age > 10 * 60 * 1000) add('Research är inte klar', 'high');
+      if (a.dayNumber >= 7 && !a.reported) add('Slutrapport är inte skapad', 'high');
+      if (a.dayNumber >= 2 && !a.tracking) add('Ingen spårningsdata ännu', 'medium');
+    });
+    attention.sort((a, b) => (a.severity === 'high' ? 0 : 1) - (b.severity === 'high' ? 0 : 1));
+
+    res.json({
+      generatedAt: new Date(now).toISOString(),
+      totals: {
+        total: list.length,
+        active: list.filter(a => a.status === 'active').length,
+        completed: list.filter(a => a.status === 'completed').length,
+        cancelled: list.filter(a => a.status === 'cancelled').length,
+        last7: list.filter(a => inLast(a, 7)).length,
+        prev7: list.filter(a => inLast(a, 7, 7)).length,
+        last30: list.filter(a => inLast(a, 30)).length
+      },
+      funnel: {
+        registered: list.length,
+        researched: list.filter(a => a.researched).length,
+        tracking: list.filter(a => a.tracking).length,
+        setup: list.filter(a => a.setup).length,
+        reported: list.filter(a => a.reported).length
+      },
+      potential: {
+        total: potentialTotal,
+        average: withPotential.length ? Math.round(potentialTotal / withPotential.length) : 0,
+        customers: withPotential.length
+      },
+      activity: { pageviews: pv.length, emails: em.length, bookings: bk.length, truncated },
+      signupsByDay: bucket(audits, lastDays(30), a => a.created_at),
+      pageviewsByDay: bucket(pv, lastDays(14), r => r.created_at),
+      byIndustry,
+      attention,
+      audits: list
+    });
+  } catch (e) {
+    console.error('admin overview error:', e);
+    res.status(500).json({ error: 'Kunde inte hämta översikten' });
+  }
+});
+
 // POST /api/admin/booking-import/:auditId – Manually import booking data
 // For when client doesn't have a booking system API, they can paste CSV/JSON
 router.post('/booking-import/:auditId', adminAuth, async (req, res) => {

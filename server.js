@@ -58,6 +58,11 @@ app.get('/admin', (req, res) => {
   res.sendFile(__dirname + '/public/admin.html');
 });
 
+// Owner overview (statistics for the whole company)
+app.get('/oversikt', (req, res) => {
+  res.sendFile(__dirname + '/public/owner.html');
+});
+
 // Welcome / signup page for new customers
 app.get('/welcome', (req, res) => {
   res.sendFile(__dirname + '/public/welcome.html');

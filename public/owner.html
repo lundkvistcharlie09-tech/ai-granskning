@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Översikt · AI-granskning</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--gold:#d8b98a;--gold2:#a8895c;--text:#efe8dc;--muted:#8d857a;--line:rgba(216,185,138,.14);--glass:rgba(255,255,255,.035);--red:#d9826b;--green:#9bc08a}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1000px 500px at 85% -10%,rgba(216,185,138,.09),transparent),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:400}
+.wrap{max-width:1200px;margin:0 auto;padding:32px 24px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+h1{font-size:40px;line-height:1.1}
+.sub{color:var(--muted);margin-top:6px}
+button,.btn{background:transparent;border:1px solid var(--line);color:var(--gold);padding:8px 14px;border-radius:10px;font:inherit;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:20px;backdrop-filter:blur(10px)}
+.card h2{font-size:20px;margin-bottom:14px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.kpi .l{color:var(--muted);font-size:13px}
+.kpi .v{font-family:Newsreader,serif;font-size:36px;margin:4px 0;color:var(--text)}
+.kpi .d{font-size:12px;color:var(--muted)}
+.up{color:var(--green)}.down{color:var(--red)}
+.two{grid-template-columns:1.4fr 1fr;margin-bottom:16px}
+.three{grid-template-columns:1fr 1fr;margin-bottom:16px}
+@media(max-width:860px){.two,.three{grid-template-columns:1fr}h1{font-size:30px}}
+.fun{display:flex;flex-direction:column;gap:10px}
+.fun .row{display:grid;grid-template-columns:130px 1fr 44px;gap:10px;align-items:center}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:6px}
+.bar.slim{height:6px}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.attn{display:flex;flex-direction:column;gap:8px}
+.attn a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none}
+.attn a:hover{border-color:var(--gold)}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.tag.high{color:var(--red);border-color:rgba(217,130,107,.4)}
+.tag.ok{color:var(--green);border-color:rgba(155,192,138,.4)}
+.empty{color:var(--muted);padding:8px 0}
+.tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+input[type=search],input[type=password]{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:10px;font:inherit;min-width:240px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{color:var(--muted);font-weight:500;text-align:left;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+td a{color:var(--gold);text-decoration:none}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+#login{max-width:380px;margin:18vh auto;text-align:center}
+#login .card{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#err{color:var(--red);min-height:20px}
+.chart{width:100%;height:150px}
+.note{color:var(--muted);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1 class="serif">Översikt</h1>
+  <p class="sub" style="margin:8px 0 20px">Endast för dig som driver företaget.</p>
+  <form class="card" onsubmit="return login(event)">
+    <input id="pw" type="password" placeholder="Admin-lösenord" autocomplete="current-password" aria-label="Admin-lösenord">
+    <button type="submit">Öppna översikten</button>
+    <div id="err" role="alert"></div>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div>
+      <h1 class="serif">Hela företaget.</h1>
+      <p class="sub" id="stamp">Hämtar…</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn" href="/admin">Hantera kunder</a>
+      <button onclick="load()">Uppdatera</button>
+      <button onclick="logout()">Logga ut</button>
+    </div>
+  </header>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid two">
+    <div class="card"><h2 class="serif">Nya kunder, senaste 30 dagarna</h2><div id="signups"></div></div>
+    <div class="card"><h2 class="serif">Kundresan</h2><div class="fun" id="funnel"></div></div>
+  </section>
+
+  <section class="grid three">
+    <div class="card"><h2 class="serif">Behöver din uppmärksamhet</h2><div class="attn" id="attn"></div></div>
+    <div class="card"><h2 class="serif">Branscher</h2><div class="fun" id="ind"></div></div>
+  </section>
+
+  <section class="card">
+    <h2 class="serif">Alla kunder</h2>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Sök företag, e-post eller stad" aria-label="Sök kunder" oninput="drawTable()">
+    </div>
+    <div class="tw"><table>
+      <thead><tr>
+        <th onclick="sortBy('name')">Företag</th><th onclick="sortBy('industry')">Bransch</th>
+        <th onclick="sortBy('createdAt')">Registrerad</th><th onclick="sortBy('dayNumber')">Dag</th>
+        <th>Status</th><th class="r" onclick="sortBy('potential')">Potential / år</th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="note">Potentialen är en uppskattning från offentliga källor och antaganden, inte uppmätta pengar.</p>
+  </section>
+</div>
+
+<script>
+let pw = '', D = null, sortKey = 'createdAt', sortDir = -1;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kr = n => new Intl.NumberFormat('sv-SE').format(Math.round(n || 0)) + ' kr';
+const fmt = n => new Intl.NumberFormat('sv-SE').format(n || 0);
+const sday = d => new Date(d).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+
+function store(v){ try { v ? sessionStorage.setItem('ownerPw', v) : sessionStorage.removeItem('ownerPw'); } catch(e){} }
+function stored(){ try { return sessionStorage.getItem('ownerPw') || ''; } catch(e){ return ''; } }
+
+async function login(e){
+  e.preventDefault(); pw = $('pw').value; $('err').textContent = '';
+  if (!(await load())) { $('err').textContent = 'Fel lösenord.'; }
+  return false;
+}
+function logout(){ store(''); pw = ''; D = null; $('app').hidden = true; $('login').hidden = false; $('pw').value = ''; }
+
+async function load(){
+  try {
+    const r = await fetch('/api/admin/overview', { headers: { 'x-admin-password': pw } });
+    if (r.status === 401) { store(''); $('app').hidden = true; $('login').hidden = false; return false; }
+    if (!r.ok) { $('stamp').textContent = 'Kunde inte hämta data just nu. Försök igen.'; $('app').hidden = false; $('login').hidden = true; return true; }
+    D = await r.json(); store(pw);
+    $('login').hidden = true; $('app').hidden = false;
+    render(); return true;
+  } catch (e) { $('err').textContent = 'Ingen kontakt med servern.'; return false; }
+}
+
+function delta(a, b){
+  if (!b && !a) return '<span class="d">Inga nya</span>';
+  if (!b) return '<span class="d up">+' + a + ' mot 0 veckan innan</span>';
+  const p = Math.round((a - b) / b * 100);
+  return '<span class="d ' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '+' : '') + p + ' % mot veckan innan</span>';
+}
+
+function render(){
+  const t = D.totals, p = D.potential, f = D.funnel;
+  $('stamp').textContent = 'Uppdaterad ' + new Date(D.generatedAt).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+  const k = (l, v, d) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div>' + d + '</div>';
+  $('kpis').innerHTML =
+    k('Kunder totalt', fmt(t.total), '<span class="d">' + t.active + ' aktiva, ' + t.completed + ' klara</span>') +
+    k('Nya senaste 7 dagarna', fmt(t.last7), delta(t.last7, t.prev7)) +
+    k('Upptäckt potential', kr(p.total), '<span class="d">Snitt ' + kr(p.average) + ' per kund</span>') +
+    k('Besök på kunders sidor', fmt(D.activity.pageviews), '<span class="d">' + fmt(D.activity.emails) + ' mejl, ' + fmt(D.activity.bookings) + ' bokningar, 30 dagar' + (D.activity.truncated ? ' (avkortat)' : '') + '</span>');
+
+  // signups bar chart
+  const s = D.signupsByDay, max = Math.max(1, ...s.map(x => x.count)), w = 600, h = 130, bw = w / s.length;
+  $('signups').innerHTML = '<svg class="chart" viewBox="0 0 ' + w + ' ' + (h + 20) + '" preserveAspectRatio="none" role="img" aria-label="Nya kunder per dag">' +
+    s.map((x, i) => { const bh = x.count / max * h; return '<rect x="' + (i * bw + 2) + '" y="' + (h - bh) + '" width="' + (bw - 4) + '" height="' + Math.max(bh, x.count ? 2 : 1) + '" rx="2" fill="' + (x.count ? '#d8b98a' : 'rgba(255,255,255,.08)') + '"><title>' + sday(x.date) + ': ' + x.count + '</title></rect>'; }).join('') +
+    '<text x="0" y="' + (h + 15) + '" fill="#8d857a" font-size="11">' + sday(s[0].date) + '</text>' +
+    '<text x="' + w + '" y="' + (h + 15) + '" fill="#8d857a" font-size="11" text-anchor="end">' + sday(s[s.length - 1].date) + '</text></svg>';
+
+  // funnel
+  const steps = [['Registrerade', f.registered], ['Research klar', f.researched], ['Spårning igång', f.tracking], ['Uppsatta', f.setup], ['Rapport klar', f.reported]];
+  $('funnel').innerHTML = steps.map(([l, v]) => '<div class="row"><span>' + l + '</span><div class="bar"><i style="width:' + (f.registered ? v / f.registered * 100 : 0) + '%"></i></div><span class="n">' + v + '</span></div>').join('');
+
+  // attention
+  $('attn').innerHTML = D.attention.length ? D.attention.slice(0, 8).map(a =>
+    '<a href="/dashboard/' + encodeURIComponent(a.token) + '" target="_blank" rel="noopener"><span>' + esc(a.name) + '<br><small style="color:var(--muted)">' + esc(a.issue) + '</small></span><span class="tag ' + (a.severity === 'high' ? 'high' : '') + '">' + (a.severity === 'high' ? 'Brådskande' : 'Följ upp') + '</span></a>').join('')
+    : '<div class="empty">Inget just nu. Alla aktiva kunder ser bra ut.</div>';
+
+  // industries
+  const mi = Math.max(1, ...D.byIndustry.map(i => i.count));
+  $('ind').innerHTML = D.byIndustry.length ? D.byIndustry.slice(0, 8).map(i =>
+    '<div class="row"><span>' + esc(i.industry) + '</span><div class="bar slim"><i style="width:' + i.count / mi * 100 + '%"></i></div><span class="n">' + i.count + '</span></div>').join('')
+    : '<div class="empty">Inga kunder ännu.</div>';
+
+  drawTable();
+}
+
+function sortBy(k){ sortDir = sortKey === k ? -sortDir : (k === 'name' || k === 'industry' ? 1 : -1); sortKey = k; drawTable(); }
+
+function statusTag(a){
+  if (a.status === 'completed' || a.reported) return '<span class="tag ok">Klar</span>';
+  if (a.status === 'cancelled') return '<span class="tag">Avbruten</span>';
+  if (a.researchFailed) return '<span class="tag high">Research saknas</span>';
+  if (!a.researched) return '<span class="tag">Analyserar</span>';
+  return '<span class="tag ok">Aktiv</span>';
+}
+
+function drawTable(){
+  if (!D) return;
+  const q = $('q').value.trim().toLowerCase();
+  let rows = D.audits.filter(a => !q || [a.name, a.email, a.city, a.industry].some(x => String(x || '').toLowerCase().includes(q)));
+  rows.sort((a, b) => {
+    const x = a[sortKey], y = b[sortKey];
+    return (typeof x === 'string' ? x.localeCompare(y, 'sv') : (x > y) - (x < y)) * sortDir;
+  });
+  $('rows').innerHTML = rows.length ? rows.map(a =>
+    '<tr><td><strong>' + esc(a.name) + '</strong><br><small style="color:var(--muted)">' + esc(a.email) + (a.city ? ' · ' + esc(a.city) : '') + '</small></td>' +
+    '<td>' + esc(a.industry) + '</td><td>' + sday(a.createdAt) + '</td><td>' + (a.status === 'active' ? a.dayNumber + ' / 7' : '–') + '</td>' +
+    '<td>' + statusTag(a) + '</td><td class="r">' + (a.potential ? kr(a.potential) : '–') + '</td>' +
+    '<td><a href="/dashboard/' + encodeURIComponent(a.token) + '" target="_blank" rel="noopener">Öppna dashboard</a></td></tr>').join('')
+    : '<tr><td colspan="7" class="empty">' + (q ? 'Inga kunder matchar sökningen.' : 'Inga kunder ännu. Dela /welcome för att få din första.') + '</td></tr>';
+}
+
+(async () => {
+  pw = stored();
+  if (pw && await load()) return;
+  $('login').hidden = false;
+})();
+</script>
+</body>
+</html>
