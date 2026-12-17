@@ -67,6 +67,20 @@ router.get('/overview', adminAuth, async (req, res) => {
       return days.map(d => ({ date: d, count: m[d] }));
     };
 
+    // Öppna hjälpbegäranden (tabellen kan saknas tills migrationen körts)
+    let help = [];
+    try {
+      const { data: hr, error: hrErr } = await supabase
+        .from('help_requests').select('id,audit_id,message,status,created_at')
+        .order('created_at', { ascending: false }).limit(200);
+      if (!hrErr) help = hr || [];
+    } catch (e) { /* ignorera */ }
+    const byId = Object.fromEntries(audits.map(a => [a.id, a]));
+    const helpRequests = help.filter(h => byId[h.audit_id]).map(h => ({
+      id: h.id, message: h.message, status: h.status, createdAt: h.created_at,
+      company: byId[h.audit_id].company_name, token: byId[h.audit_id].access_token
+    }));
+
     const list = audits.map(a => {
       const start = new Date(a.start_date || a.created_at).getTime();
       const dayNumber = Math.min(7, Math.max(1, Math.floor((now - start) / DAY) + 1));
@@ -138,12 +152,22 @@ router.get('/overview', adminAuth, async (req, res) => {
       pageviewsByDay: bucket(pv, lastDays(14), r => r.created_at),
       byIndustry,
       attention,
+      helpRequests,
       audits: list
     });
   } catch (e) {
     console.error('admin overview error:', e);
     res.status(500).json({ error: 'Kunde inte hämta översikten' });
   }
+});
+
+// POST /api/admin/help/:id/resolve – markera hjälpbegäran som hanterad
+router.post('/help/:id/resolve', adminAuth, async (req, res) => {
+  const { error } = await supabase
+    .from('help_requests').update({ status: 'resolved', resolved_at: new Date().toISOString() })
+    .eq('id', req.params.id);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ success: true });
 });
 
 // POST /api/admin/booking-import/:auditId – Manually import booking data

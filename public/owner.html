@@ -82,6 +82,8 @@ td a{color:var(--gold);text-decoration:none}
     </div>
   </header>
 
+  <section class="card" id="helpCard" hidden style="margin-bottom:16px;border-color:rgba(217,130,107,.45)"><h2 class="serif">Brådskande hjälp</h2><div class="attn" id="helpList"></div></section>
+
   <section class="grid kpis" id="kpis"></section>
 
   <section class="grid two">
@@ -179,7 +181,21 @@ function render(){
     '<div class="row"><span>' + esc(i.industry) + '</span><div class="bar slim"><i style="width:' + i.count / mi * 100 + '%"></i></div><span class="n">' + i.count + '</span></div>').join('')
     : '<div class="empty">Inga kunder ännu.</div>';
 
+  const open = (D.helpRequests || []).filter(h => h.status === 'open');
+  $('helpCard').hidden = !open.length;
+  $('helpList').innerHTML = open.map(h =>
+    '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px">' +
+    '<div><strong>' + esc(h.company) + '</strong> <small style="color:var(--muted)">' + new Date(h.createdAt).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</small><br>' +
+    '<span>' + (h.message ? esc(h.message) : '<em style="color:var(--muted)">Inget meddelande</em>') + '</span></div>' +
+    '<div style="display:flex;gap:8px;flex-shrink:0"><a class="btn" href="/dashboard/' + encodeURIComponent(h.token) + '" target="_blank" rel="noopener">Dashboard</a>' +
+    '<button onclick="resolveHelp(\'' + esc(h.id) + '\')">Klar</button></div></div>').join('');
+
   drawTable();
+}
+
+async function resolveHelp(id){
+  try { await fetch('/api/admin/help/' + encodeURIComponent(id) + '/resolve', { method: 'POST', headers: { 'x-admin-password': pw } }); } catch(e){}
+  load();
 }
 
 function sortBy(k){ sortDir = sortKey === k ? -sortDir : (k === 'name' || k === 'industry' ? 1 : -1); sortKey = k; drawTable(); }

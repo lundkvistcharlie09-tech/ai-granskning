@@ -38,6 +38,7 @@ app.use('/api/email', require('./routes/email'));
 app.use('/api/report', require('./routes/report'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/notes', require('./routes/notes'));
+app.use('/api/help', require('./routes/help'));
 app.use('/track', require('./routes/tracking'));
 
 // Serve dashboard HTML
