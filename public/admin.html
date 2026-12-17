@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI-Granskning Admin</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -251,6 +251,55 @@
     .mt-12 { margin-top: 12px; }
     .mt-16 { margin-top: 16px; }
     .gap-8 { display: flex; gap: 8px; }
+
+    /* ── Tema: mörk brons/guld (samma som dashboard och översikt) ── */
+    :root { --bg:#0a0908; --card:rgba(255,255,255,.035); --border:rgba(216,185,138,.14);
+      --text:#efe8dc; --muted:#8d857a; --label:#6f675c; --gold:#d8b98a; --gold2:#a8895c; --green:#9bc08a; }
+    body { background: radial-gradient(1000px 500px at 85% -10%, rgba(216,185,138,.09), transparent), #0a0908; }
+    .topbar { background: rgba(10,9,8,.85); backdrop-filter: blur(10px); }
+    .logo { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: 18px; color: var(--gold); }
+    .admin-badge { background: transparent; color: var(--gold); }
+    .login-wrap { background: var(--card); backdrop-filter: blur(10px); }
+    .pin-box { background: rgba(255,255,255,.05); }
+    .pin-box:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(216,185,138,.15); background: rgba(255,255,255,.07); }
+    .pin-box.filled { border-color: var(--gold2); }
+    input, textarea, select { background: rgba(255,255,255,.05); color: var(--text); }
+    input:focus, textarea:focus, select:focus { border-color: var(--gold); background: rgba(255,255,255,.07); }
+    ::placeholder { color: #6f675c; }
+    .btn { background: var(--gold); color: #1a1510; }
+    .btn-ghost { background: none; color: var(--gold); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: rgba(216,185,138,.08); border-color: var(--gold); }
+    .btn-danger { background: #d9826b; color: #1a1510; }
+    .error-msg { color: #d9826b; }
+    .sidebar { background: rgba(255,255,255,.02); }
+    .co-item:hover { background: rgba(255,255,255,.04); }
+    .co-item.active { background: rgba(216,185,138,.1); box-shadow: inset 2px 0 0 var(--gold); }
+    .co-dot.setup { background: var(--gold); }
+    .new-btn:hover { color: var(--gold); }
+    .page-title { font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 28px; letter-spacing: 0; }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .step-num { background: var(--gold); color: #1a1510; }
+    .step-num.done { background: var(--green); }
+    .module-chip.on { border-color: var(--gold); background: rgba(216,185,138,.14); color: var(--gold); }
+    .integration-header { background: rgba(255,255,255,.03); }
+    .priority-hög { background: rgba(217,130,107,.15); color: #e39a86; }
+    .priority-medel { background: rgba(216,185,138,.15); color: var(--gold); }
+    .likelihood-hög { background: rgba(217,130,107,.15); color: #e39a86; }
+    .likelihood-medel { background: rgba(216,185,138,.15); color: var(--gold); }
+    .likelihood-låg { background: rgba(255,255,255,.06); color: var(--muted); }
+    .ai-box { background: rgba(155,192,138,.07); border-color: rgba(155,192,138,.25); }
+    .ai-box-title, .prob-name { color: var(--green); }
+    .prob-sol { color: var(--muted); }
+    .problem-row { border-bottom-color: rgba(155,192,138,.15); }
+    .report-link:hover, .copy-btn:hover { border-color: var(--gold); color: var(--gold); background: transparent; }
+    .copy-btn { color: var(--text); }
+    .spin { border-top-color: #1a1510; border-color: rgba(26,21,16,.25); }
+    .spin-dark { border-color: rgba(216,185,138,.25); border-top-color: var(--gold); }
+    /* AI-förslagsrutor har inline-färger */
+    #ai-goals-text, #ai-challenges-text, #ai-expectations-text { background: rgba(216,185,138,.07) !important; border-color: rgba(216,185,138,.25) !important; color: var(--text) !important; }
+    #ai-goals-text:hover, #ai-challenges-text:hover, #ai-expectations-text:hover { background: rgba(216,185,138,.14) !important; }
+    #modal-bg { background: rgba(0,0,0,.65) !important; }
+    #modal-bg > div { background: #14110e !important; color: var(--text); border: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -259,6 +308,7 @@
   <span class="logo">AI-Granskning</span>
   <div style="display:flex;gap:10px;align-items:center">
     <span id="topbar-company" style="font-size:13px;color:var(--muted);display:none"></span>
+    <a href="/oversikt" class="admin-badge" style="text-decoration:none">Översikt</a>
     <span class="admin-badge">Admin</span>
   </div>
 </div>
@@ -469,10 +519,10 @@ function renderSetupForm(a) {
   return `
     <div class="card" style="margin-bottom:16px">
       <div class="card-title">Välkomstsida till kunden</div>
-      <div class="note-hint" style="margin-bottom:20px">Fyll i vad kunden berättade under mötet. <strong style="color:#6366f1">💡 Tips: Klistra in texten i ChatGPT eller liknande och be om en mer utförlig och professionell version – bättre text ger bättre resultat på kundsidan.</strong></div>
+      <div class="note-hint" style="margin-bottom:20px">Fyll i vad kunden berättade under mötet. <strong style="color:#d8b98a">💡 Tips: Klistra in texten i ChatGPT eller liknande och be om en mer utförlig och professionell version – bättre text ger bättre resultat på kundsidan.</strong></div>
 
-      ${hasWelcome ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px 16px;font-size:13px;color:#166534;margin-bottom:16px;display:flex;align-items:center;gap:8px">
-        <span>✅</span> Välkomstsida sparad – <a href="${welcomeUrl}" target="_blank" style="color:#166534;font-weight:600">Öppna kundsida →</a>
+      ${hasWelcome ? `<div style="background:rgba(155,192,138,.08);border:1px solid rgba(155,192,138,.3);border-radius:8px;padding:12px 16px;font-size:13px;color:#9bc08a;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+        <span>✅</span> Välkomstsida sparad – <a href="${welcomeUrl}" target="_blank" style="color:#9bc08a;font-weight:600">Öppna kundsida →</a>
       </div>` : ''}
 
       <!-- GOALS -->
@@ -480,7 +530,7 @@ function renderSetupForm(a) {
         <label class="field-label">Vart vill kunden komma? (Mål)</label>
         <textarea style="min-height:90px" id="w-goals" placeholder="Ex: Vill spara tid på administration, få fler återkommande kunder, slippa manuella bokningspåminnelser och kunna fokusera mer på det kreativa jobbet...">${a.welcome_goals || ''}</textarea>
         <div id="ai-goals-wrap" style="display:none;margin-top:8px">
-          <div style="font-size:11px;font-weight:700;color:#6366f1;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">✨ AI-förslag – klicka för att använda</div>
+          <div style="font-size:11px;font-weight:700;color:#d8b98a;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">✨ AI-förslag – klicka för att använda</div>
           <div id="ai-goals-text" onclick="useAiSuggestion('goals')" style="background:#fafaff;border:1px solid #e0e0ff;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.65;color:#333;cursor:pointer;transition:background 0.15s" onmouseover="this.style.background='#f0f0ff'" onmouseout="this.style.background='#fafaff'"></div>
           <button onclick="dismissAi('goals')" style="margin-top:6px;font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0">✕ Använd inte förslaget</button>
         </div>
@@ -491,7 +541,7 @@ function renderSetupForm(a) {
         <label class="field-label">Vad bromsar dem idag? (Utmaningar)</label>
         <textarea style="min-height:90px" id="w-challenges" placeholder="Ex: Lägger 2+ timmar/dag på att svara på bokningsfrågor via SMS och telefon. No-shows utan förvarning. Fakturering i Word tar evigheter...">${a.welcome_challenges || ''}</textarea>
         <div id="ai-challenges-wrap" style="display:none;margin-top:8px">
-          <div style="font-size:11px;font-weight:700;color:#6366f1;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">✨ AI-förslag – klicka för att använda</div>
+          <div style="font-size:11px;font-weight:700;color:#d8b98a;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">✨ AI-förslag – klicka för att använda</div>
           <div id="ai-challenges-text" onclick="useAiSuggestion('challenges')" style="background:#fafaff;border:1px solid #e0e0ff;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.65;color:#333;cursor:pointer;transition:background 0.15s" onmouseover="this.style.background='#f0f0ff'" onmouseout="this.style.background='#fafaff'"></div>
           <button onclick="dismissAi('challenges')" style="margin-top:6px;font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0">✕ Använd inte förslaget</button>
         </div>
@@ -502,7 +552,7 @@ function renderSetupForm(a) {
         <label class="field-label">Vad förväntar de sig av oss? (Förväntningar)</label>
         <textarea style="min-height:90px" id="w-expectations" placeholder="Ex: Vill ha konkreta resultat inom 7 dagar. Förväntar sig tydliga rekommendationer, inte bara data. Vill att vi tar ansvar för genomförandet...">${a.welcome_expectations || ''}</textarea>
         <div id="ai-expectations-wrap" style="display:none;margin-top:8px">
-          <div style="font-size:11px;font-weight:700;color:#6366f1;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">✨ AI-förslag – klicka för att använda</div>
+          <div style="font-size:11px;font-weight:700;color:#d8b98a;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">✨ AI-förslag – klicka för att använda</div>
           <div id="ai-expectations-text" onclick="useAiSuggestion('expectations')" style="background:#fafaff;border:1px solid #e0e0ff;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.65;color:#333;cursor:pointer;transition:background 0.15s" onmouseover="this.style.background='#f0f0ff'" onmouseout="this.style.background='#fafaff'"></div>
           <button onclick="dismissAi('expectations')" style="margin-top:6px;font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0">✕ Använd inte förslaget</button>
         </div>
@@ -599,7 +649,7 @@ async function saveWelcome() {
     renderCompanyMain();
 
     const welcomeUrl = `${window.location.origin}/welcome/${_current.access_token}`;
-    document.getElementById('welcome-result').innerHTML = `<div style="font-size:13px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 14px">✅ Sparad! <a href="${welcomeUrl}" target="_blank" style="color:#166534;font-weight:600">Öppna kundsidan →</a></div>`;
+    document.getElementById('welcome-result').innerHTML = `<div style="font-size:13px;color:#9bc08a;background:rgba(155,192,138,.08);border:1px solid rgba(155,192,138,.3);border-radius:8px;padding:10px 14px">✅ Sparad! <a href="${welcomeUrl}" target="_blank" style="color:#9bc08a;font-weight:600">Öppna kundsidan →</a></div>`;
   } catch(e) {
     document.getElementById('welcome-result').innerHTML = `<div class="error-msg">Fel: ${e.message}</div>`;
   } finally {
