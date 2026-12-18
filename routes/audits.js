@@ -15,7 +15,7 @@ async function auditAuth(req, res, next) {
 
   const { data, error } = await supabase
     .from('audits')
-    .select('id, company_name, industry, status, start_date, end_date, report_url, ai_modules, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis, welcome_website, company_research, lost_revenue_data')
+    .select('id, company_name, industry, status, start_date, end_date, report_url, ai_modules, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis, welcome_website, welcome_goals, welcome_challenges, welcome_expectations, company_research, lost_revenue_data')
     .eq('access_token', token)
     .single();
 

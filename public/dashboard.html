@@ -1087,6 +1087,7 @@ function render() {
       <div class="card-h"><div class="card-t">Nyckelinsikter</div></div>
       ${insights.map(x => `<div class="ins${x.k ? ' click' : ''}"${x.k ? ` data-explain="${x.k}" tabindex="0" role="button"` : ''}><div class="ins-i">${x.i}</div><div><div class="ins-t">${esc(x.t)}</div><div class="ins-s">${esc(x.s)}</div></div></div>`).join('')}
     </div>
+    ${goalsCard(m)}
     ${reviewCards(m)}`;
 
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => switchView(b.dataset.go));
@@ -1108,6 +1109,18 @@ document.getElementById('bell').addEventListener('click', e => {
   document.getElementById('bellDot').style.display = 'none';
 });
 document.addEventListener('click', e => { if (!e.target.closest('.notif-wrap')) document.getElementById('drop').classList.remove('open'); });
+
+// ── MÅL ── det kunden berättat för oss, visas bara om något är ifyllt
+function goalsCard(m) {
+  const a = m.audit || {};
+  const items = [['Vart ni vill komma', a.welcomeGoals], ['Det som bromsar idag', a.welcomeChallenges], ['Det ni förväntar er av oss', a.welcomeExpectations]].filter(x => x[1] && x[1].trim());
+  if (!items.length) return '';
+  return `<div class="card c12">
+    <div class="card-h"><div class="card-t">Det här jobbar vi mot</div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px">
+      ${items.map(([t, v]) => `<div><div class="stat-l" style="margin-bottom:8px">${esc(t)}</div><div class="rv-t" style="white-space:pre-line">${esc(v)}</div></div>`).join('')}
+    </div></div>`;
+}
 
 // ── OMDÖMEN ── visas bara när research har hittat omdömen att visa
 function reviewCards(m) {

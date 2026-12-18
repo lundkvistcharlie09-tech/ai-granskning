@@ -92,8 +92,9 @@ app.get('/oversikt', (req, res) => {
 app.get('/welcome', (req, res) => {
   res.sendFile(__dirname + '/public/welcome.html');
 });
+// Gamla välkomstlänkar leder till kundens dashboard (signupformuläret finns bara på /welcome)
 app.get('/welcome/:token', (req, res) => {
-  res.sendFile(__dirname + '/public/welcome.html');
+  res.redirect(302, '/dashboard/' + encodeURIComponent(req.params.token));
 });
 
 // Health check

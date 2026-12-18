@@ -53,6 +53,9 @@ router.get('/', (req, res, next) => {
         welcomeComplete: req.audit.welcome_complete || false,
         aiWelcomeAnalysis: req.audit.ai_welcome_analysis || null,
         welcomeWebsite: req.audit.welcome_website || '',
+        welcomeGoals: req.audit.welcome_goals || '',
+        welcomeChallenges: req.audit.welcome_challenges || '',
+        welcomeExpectations: req.audit.welcome_expectations || '',
         companyResearch: req.audit.company_research || null,
         lostRevenueData: req.audit.lost_revenue_data || null
       },

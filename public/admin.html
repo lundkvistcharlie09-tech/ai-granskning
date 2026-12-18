@@ -491,10 +491,10 @@ function renderCompanyMain() {
 
     <!-- CUSTOMER LINK -->
     <div class="card" style="padding:18px 24px">
-      <div style="font-size:11px;font-weight:700;color:var(--label);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px">Välkomstlänk till kunden</div>
+      <div style="font-size:11px;font-weight:700;color:var(--label);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px">Länk till kundens dashboard</div>
       <div class="copy-field">
-        <input type="text" value="${location.origin}/welcome/${a.access_token}" readonly id="dash-link-input">
-        <button class="copy-btn" onclick="copyLink('${location.origin}/welcome/${a.access_token}')">Kopiera</button>
+        <input type="text" value="${location.origin}/dashboard/${a.access_token}" readonly id="dash-link-input">
+        <button class="copy-btn" onclick="copyLink('${location.origin}/dashboard/${a.access_token}')">Kopiera</button>
       </div>
     </div>
 
@@ -526,7 +526,7 @@ function switchTab(tab) {
 // WELCOME FORM – välkomsformulär för kund
 // ═══════════════════════════════════════════════════════════
 function renderSetupForm(a) {
-  const welcomeUrl = `${window.location.origin}/welcome/${a.access_token}`;
+  const welcomeUrl = `${window.location.origin}/dashboard/${a.access_token}`;
   const hasWelcome = a.welcome_complete;
   return `
     <div class="card" style="margin-bottom:16px">
@@ -660,7 +660,7 @@ async function saveWelcome() {
     _audits = _audits.map(a => a.id === _current.id ? _current : a);
     renderCompanyMain();
 
-    const welcomeUrl = `${window.location.origin}/welcome/${_current.access_token}`;
+    const welcomeUrl = `${window.location.origin}/dashboard/${_current.access_token}`;
     document.getElementById('welcome-result').innerHTML = `<div style="font-size:13px;color:#9bc08a;background:rgba(155,192,138,.08);border:1px solid rgba(155,192,138,.3);border-radius:8px;padding:10px 14px">✅ Sparad! <a href="${welcomeUrl}" target="_blank" style="color:#9bc08a;font-weight:600">Öppna kundsidan →</a></div>`;
   } catch(e) {
     document.getElementById('welcome-result').innerHTML = `<div class="error-msg">Fel: ${e.message}</div>`;
