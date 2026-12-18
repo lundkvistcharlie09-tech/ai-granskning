@@ -45,6 +45,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 input[type=search],input[type=password]{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:10px;font:inherit;min-width:240px}
 .tw{overflow-x:auto}
+.combo{position:relative;min-width:300px}
+.combo input{width:100%;padding-right:32px}
+.chev{position:absolute;right:12px;top:9px;color:var(--gold);pointer-events:none}
+#sug{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);max-height:320px;overflow:auto;list-style:none;padding:6px;background:#14110e;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#sug li{padding:9px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#sug li small{color:var(--muted)}
+#sug li.on,#sug li:hover{background:rgba(216,185,138,.12)}
+#sug li.none{color:var(--muted);cursor:default}
 table{width:100%;border-collapse:collapse;min-width:760px}
 th{color:var(--muted);font-weight:500;text-align:left;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
 td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
@@ -99,7 +107,12 @@ td a{color:var(--gold);text-decoration:none}
   <section class="card">
     <h2 class="serif">Alla kunder</h2>
     <div class="tools">
-      <input type="search" id="q" placeholder="Sök företag, e-post eller stad" aria-label="Sök kunder" oninput="drawTable()">
+      <div class="combo" id="combo">
+        <input type="text" id="q" placeholder="Välj kund…" aria-label="Välj kund" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off">
+        <span class="chev" aria-hidden="true">▾</span>
+        <ul id="sug" role="listbox" hidden></ul>
+      </div>
+      <button id="clearSel" onclick="pick(null)" hidden>Visa alla</button>
     </div>
     <div class="tw"><table>
       <thead><tr>
@@ -114,7 +127,7 @@ td a{color:var(--gold);text-decoration:none}
 </div>
 
 <script>
-let pw = '', D = null, sortKey = 'createdAt', sortDir = -1;
+let pw = '', D = null, selId = null, hi = -1, sortKey = 'createdAt', sortDir = -1;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kr = n => new Intl.NumberFormat('sv-SE').format(Math.round(n || 0)) + ' kr';
@@ -210,8 +223,8 @@ function statusTag(a){
 
 function drawTable(){
   if (!D) return;
-  const q = $('q').value.trim().toLowerCase();
-  let rows = D.audits.filter(a => !q || [a.name, a.email, a.city, a.industry].some(x => String(x || '').toLowerCase().includes(q)));
+  let rows = selId ? D.audits.filter(a => a.id === selId) : D.audits;
+  $('clearSel').hidden = !selId;
   rows.sort((a, b) => {
     const x = a[sortKey], y = b[sortKey];
     return (typeof x === 'string' ? x.localeCompare(y, 'sv') : (x > y) - (x < y)) * sortDir;
@@ -221,8 +234,47 @@ function drawTable(){
     '<td>' + esc(a.industry) + '</td><td>' + sday(a.createdAt) + '</td><td>' + (a.status === 'active' ? a.dayNumber + ' / 7' : '–') + '</td>' +
     '<td>' + statusTag(a) + '</td><td class="r">' + (a.potential ? kr(a.potential) : '–') + '</td>' +
     '<td><a href="/dashboard/' + encodeURIComponent(a.token) + '" target="_blank" rel="noopener">Öppna dashboard</a></td></tr>').join('')
-    : '<tr><td colspan="7" class="empty">' + (q ? 'Inga kunder matchar sökningen.' : 'Inga kunder ännu. Dela /welcome för att få din första.') + '</td></tr>';
+    : '<tr><td colspan="7" class="empty">' + 'Inga kunder ännu. Dela /welcome för att få din första.' + '</td></tr>';
 }
+
+// ── Rullgardin med förslag ──
+function matches(){
+  const q = $('q').value.trim().toLowerCase();
+  const sel = selId && D.audits.find(a => a.id === selId);
+  const term = sel && $('q').value === sel.name ? '' : q;
+  return D.audits.filter(a => !term || [a.name, a.email, a.city, a.industry].some(x => String(x || '').toLowerCase().includes(term)));
+}
+function openSug(){
+  if (!D) return;
+  const m = matches(); hi = m.length ? 0 : -1;
+  $('sug').innerHTML = m.length ? m.map((a, i) => '<li role="option" data-id="' + esc(a.id) + '" class="' + (i === hi ? 'on' : '') + '"><span>' + esc(a.name) + '</span><small>' + esc(a.industry) + (a.city ? ' · ' + esc(a.city) : '') + '</small></li>').join('')
+    : '<li class="none">Ingen kund matchar</li>';
+  $('sug').hidden = false; $('q').setAttribute('aria-expanded', 'true');
+}
+function closeSug(){ $('sug').hidden = true; $('q').setAttribute('aria-expanded', 'false'); }
+function pick(id){
+  selId = id;
+  const a = id && D.audits.find(x => x.id === id);
+  $('q').value = a ? a.name : '';
+  closeSug(); drawTable();
+}
+function moveHi(d){
+  const li = [...$('sug').querySelectorAll('li[data-id]')]; if (!li.length) return;
+  hi = (hi + d + li.length) % li.length;
+  li.forEach((x, i) => x.classList.toggle('on', i === hi));
+  li[hi].scrollIntoView({ block: 'nearest' });
+}
+$('q').addEventListener('focus', () => { $('q').select(); openSug(); });
+$('q').addEventListener('click', () => { if ($('sug').hidden) openSug(); });
+$('q').addEventListener('input', () => { if (selId) { selId = null; drawTable(); } openSug(); });
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); if ($('sug').hidden) openSug(); else moveHi(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); moveHi(-1); }
+  else if (e.key === 'Enter') { const li = $('sug').querySelectorAll('li[data-id]')[hi]; if (li) { e.preventDefault(); pick(li.dataset.id); } }
+  else if (e.key === 'Escape') closeSug();
+});
+$('sug').addEventListener('mousedown', e => { const li = e.target.closest('li[data-id]'); if (li) { e.preventDefault(); pick(li.dataset.id); } });
+document.addEventListener('click', e => { if (!$('combo').contains(e.target)) closeSug(); });
 
 (async () => {
   pw = stored();
