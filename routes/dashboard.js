@@ -6,7 +6,11 @@ const { calculateFunnel, findDropoffStep, estimateManualTime, calculateHealthSco
 
 // GET /api/dashboard – Returns all data for the live dashboard
 // Requires x-audit-token header
-router.get('/', auditAuth, async (req, res) => {
+router.get('/', (req, res, next) => {
+  // Demokund: påhittad data, ingen databas
+  if (req.headers['x-audit-token'] === 'demo') return res.json(require('../lib/demo').buildDemo());
+  next();
+}, auditAuth, async (req, res) => {
   const auditId = req.audit.id;
 
   try {

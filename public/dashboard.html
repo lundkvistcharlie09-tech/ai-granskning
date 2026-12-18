@@ -191,6 +191,26 @@
     .sb-v { font-family:var(--serif); font-size:clamp(40px,5vw,64px); font-weight:300; letter-spacing:-.03em; line-height:1; }
     .sb-v small { font-size:.4em; color:var(--sub); margin-left:6px; letter-spacing:0; }
     .sb-n { font-size:12.5px; color:var(--sub); margin-top:12px; max-width:420px; line-height:1.6; }
+
+    .rv-dist { display:flex; flex-direction:column; gap:7px; margin:4px 0 18px; }
+    .rv-row { display:grid; grid-template-columns:34px 1fr 52px; gap:10px; align-items:center; font-size:12.5px; color:var(--sub); }
+    .rv-row .rv-bar { height:6px; border-radius:4px; background:rgba(255,255,255,.07); overflow:hidden; }
+    .rv-row .rv-bar i { display:block; height:100%; background:linear-gradient(90deg,#a8895c,#e3c79b); border-radius:4px; }
+    .rv-big { display:flex; align-items:baseline; gap:10px; margin-bottom:14px; }
+    .rv-big b { font-family:var(--serif); font-size:44px; font-weight:400; }
+    .rv-themes { display:flex; flex-wrap:wrap; gap:8px; }
+    .rv-th { font-size:12px; padding:5px 11px; border-radius:20px; border:1px solid var(--line2); color:var(--text); }
+    .rv-th.pos { border-color:rgba(156,199,164,.4); color:var(--pos); }
+    .rv-th.neg { border-color:rgba(217,130,107,.45); color:#e39a86; }
+    .rv-th small { color:var(--sub); margin-left:4px; }
+    .rv-item { padding:15px 0; }
+    .rv-item + .rv-item { border-top:1px solid var(--line); }
+    .rv-h { display:flex; justify-content:space-between; gap:10px; font-size:13px; margin-bottom:5px; }
+    .rv-stars { color:#e3c79b; letter-spacing:2px; font-size:13px; }
+    .rv-t { font-size:13.5px; line-height:1.55; color:var(--text); opacity:.9; }
+    .rv-s { font-size:11.5px; margin-top:6px; color:var(--sub); }
+    .rv-s.warn { color:#e39a86; }
+    .demo-tag { font-size:12px; padding:6px 12px; border-radius:20px; border:1px dashed var(--line2); color:var(--gold); margin-left:8px; }
     .badge { display:inline-block; font-size:11.5px; padding:4px 11px; border-radius:20px; border:1px solid var(--line2); color:var(--gold); margin-right:8px; }
     .sb-r { min-width:210px; display:flex; flex-direction:column; gap:10px; font-size:13px; }
     .sb-r div { display:flex; justify-content:space-between; gap:30px; color:var(--sub); }
@@ -415,7 +435,8 @@
 </div>
 
 <script>
-const token = location.pathname.split('/')[2];
+const IS_DEMO = location.pathname === '/demo' || location.pathname.startsWith('/demo/');
+const token = IS_DEMO ? 'demo' : location.pathname.split('/')[2];
 let _data = null;
 let _lastJson = '';
 let _view = 'dashboard';
@@ -787,22 +808,22 @@ function model() {
 
   // 4) Bransch-specifik post (samma formler oavsett om datan är verklig eller uppskattad)
   if (isEcom) {
-    const visitors = weeklyB * 20, abandoned = visitors * 0.68, recovered = abandoned * 0.15, cartValue = avgTicket * 0.8;
+    const started = weeklyB / (1 - 0.68), abandoned = started * 0.68, recovered = abandoned * 0.05, cartValue = avgTicket * 0.8;
     const wk = Math.round(recovered * cartValue);
     add('cart', 'Övergivna kundvagnar', wk, {
       sub: `Ca ${f(abandoned)} vagnar överges i veckan`,
       count: `Ca ${f(abandoned)} övergivna kundvagnar i veckan, varav ${f(recovered)} går att vinna tillbaka`,
-      insight: `I genomsnitt lämnar omkring 70 % av besökarna utan att köpa. Av dem går ungefär 15 % att vinna tillbaka, värt runt ${f(wk)} kr i veckan.`
+      insight: `Ungefär 68 % av alla påbörjade köp överges. Av dem går runt 5 % att vinna tillbaka, värt runt ${f(wk)} kr i veckan.`
     }, {
-      formula: 'Besökare × andel som överger × andel som går att vinna tillbaka × kundvagnens värde',
-      inputs: [iW, inp('Besökare per order', '20', 'assumption', 'Schablon, motsvarar ungefär 5 % konvertering'),
+      formula: 'Övergivna kundvagnar × andel som går att vinna tillbaka × kundvagnens värde',
+      inputs: [iW,
         inp('Andel som överger kundvagnen', '68 %', 'assumption', 'Branschsnitt'),
-        inp('Andel som går att vinna tillbaka', '15 %', 'assumption', 'Schablon för uppföljning med påminnelse'),
+        inp('Andel som går att vinna tillbaka', '5 %', 'assumption', 'Försiktig schablon för uppföljning med påminnelse'),
         inp('Kundvagnens värde', `${f(cartValue)} kr`, 'calc', `80 % av snittvärdet ${f(avgTicket)} kr`)],
       steps: [
-        { t: `${f(weeklyB)} ordrar × 20`, r: `${f(visitors)} besökare per vecka` },
-        { t: `${f(visitors)} × 68 %`, r: `${f(abandoned)} övergivna vagnar` },
-        { t: `${f(abandoned)} × 15 %`, r: `${f(recovered)} går att vinna tillbaka` },
+        { t: `${f(weeklyB)} ordrar ÷ (1 − 68 %)`, r: `${f(started)} påbörjade köp per vecka` },
+        { t: `${f(started)} × 68 %`, r: `${f(abandoned)} övergivna vagnar` },
+        { t: `${f(abandoned)} × 5 %`, r: `${f(recovered)} går att vinna tillbaka` },
         { t: `${f(recovered)} × ${f(cartValue)} kr`, r: `${f(wk)} kr per vecka` },
         { t: `${f(wk)} kr × 52 veckor`, r: `${f(wk * 52)} kr per år` }
       ],
@@ -976,6 +997,7 @@ function render() {
   setHead();
   const pill = document.getElementById('dayPill');
   pill.hidden = false;
+  if (IS_DEMO && !document.getElementById('demoTag')) pill.insertAdjacentHTML('afterend', '<span class="demo-tag" id="demoTag">Demo · exempeldata</span>');
   pill.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dag ${day} av 7`;
   const plan = document.getElementById('plan');
   plan.hidden = false;
@@ -1064,7 +1086,8 @@ function render() {
     <div class="card c5">
       <div class="card-h"><div class="card-t">Nyckelinsikter</div></div>
       ${insights.map(x => `<div class="ins${x.k ? ' click' : ''}"${x.k ? ` data-explain="${x.k}" tabindex="0" role="button"` : ''}><div class="ins-i">${x.i}</div><div><div class="ins-t">${esc(x.t)}</div><div class="ins-s">${esc(x.s)}</div></div></div>`).join('')}
-    </div>`;
+    </div>
+    ${reviewCards(m)}`;
 
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => switchView(b.dataset.go));
   setTimeout(runCountUps, 80);
@@ -1085,6 +1108,31 @@ document.getElementById('bell').addEventListener('click', e => {
   document.getElementById('bellDot').style.display = 'none';
 });
 document.addEventListener('click', e => { if (!e.target.closest('.notif-wrap')) document.getElementById('drop').classList.remove('open'); });
+
+// ── OMDÖMEN ── visas bara när research har hittat omdömen att visa
+function reviewCards(m) {
+  const R = m.research || {};
+  if (!m.real || !R.googleRating || !(R.reviews || []).length) return '';
+  const dist = R.ratingDistribution || null;
+  const total = dist ? Object.values(dist).reduce((s, n) => s + n, 0) : 0;
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  const unanswered = R.reviews.filter(r => r.rating <= 3 && !r.replied).length;
+  const left = `
+    <div class="card c5">
+      <div class="card-h"><div class="card-t">Omdömen i siffror</div></div>
+      <div class="rv-big"><b>${esc(String(R.googleRating).replace('.', ','))}</b><span style="color:var(--sub);font-size:13px">av 5 · ${fmt(R.reviewCount)} omdömen</span></div>
+      ${dist ? `<div class="rv-dist">${[5, 4, 3, 2, 1].map(n => `<div class="rv-row"><span>${n} ★</span><div class="rv-bar"><i style="width:${total ? Math.round((dist[n] || 0) / total * 100) : 0}%"></i></div><span style="text-align:right">${total ? Math.round((dist[n] || 0) / total * 100) : 0} %</span></div>`).join('')}</div>` : ''}
+      ${(R.reviewThemes || []).length ? `<div class="stat-l" style="margin-bottom:10px">Det kunderna pratar om</div><div class="rv-themes">${R.reviewThemes.map(t => `<span class="rv-th ${t.tone === 'neg' ? 'neg' : 'pos'}">${esc(t.label)}<small>${fmt(t.mentions)}</small></span>`).join('')}</div>` : ''}
+    </div>`;
+  const right = `
+    <div class="card c7">
+      <div class="card-h"><div class="card-t">Senaste omdömen</div>${unanswered ? `<span class="tag">${unanswered} obesvarade med lågt betyg</span>` : ''}</div>
+      ${R.reviews.slice(0, 5).map(r => `<div class="rv-item"><div class="rv-h"><span>${esc(r.author)}</span><span class="rv-stars" aria-label="${r.rating} av 5">${stars(r.rating)}</span></div>
+        <div class="rv-t">${esc(r.text)}</div>
+        <div class="rv-s${r.rating <= 3 && !r.replied ? ' warn' : ''}">${esc(r.date || '')} · ${r.replied ? 'Ni har svarat' : (r.rating <= 3 ? 'Obesvarat, här tappar ni förtroende' : 'Inget svar')}</div></div>`).join('')}
+    </div>`;
+  return right + left;
+}
 
 // ── RAPPORT-MODAL ──
 function openRapportModal() {
@@ -1212,6 +1260,7 @@ load();
   ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&ov.classList.contains('open')) close(); });
   send.onclick=async function(){
+    if (token==='demo') { st.className='help-msg ok'; st.textContent='Det här är en demo. I en riktig granskning får vi en notis direkt.'; return; }
     send.disabled=true; send.textContent='Skickar…'; st.className='help-msg'; st.textContent='';
     try{
       var r=await fetch('/api/help',{method:'POST',headers:{'Content-Type':'application/json','x-audit-token':token},body:JSON.stringify({message:msg.value})});

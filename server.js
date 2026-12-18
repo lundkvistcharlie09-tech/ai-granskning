@@ -59,6 +59,11 @@ app.get('/admin', (req, res) => {
   res.sendFile(__dirname + '/public/admin.html');
 });
 
+// Demo-dashboard med exempeldata
+app.get('/demo', (req, res) => {
+  res.sendFile(__dirname + '/public/dashboard.html');
+});
+
 // Owner overview (statistics for the whole company)
 app.get('/oversikt', (req, res) => {
   res.sendFile(__dirname + '/public/owner.html');
