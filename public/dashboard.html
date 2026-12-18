@@ -63,6 +63,8 @@
     }
     .nav a svg { width:18px; height:18px; flex-shrink:0; stroke-width:1.5; }
     .nav a:hover { color:var(--text); }
+    body.locked .nav a:not([data-view="dashboard"]) { opacity:.35; pointer-events:none; }
+    body.locked .plan { display:none; }
     .nav a.active {
       color:var(--text); border-color:var(--line);
       background:linear-gradient(90deg, rgba(216,185,138,.2), rgba(216,185,138,.04));
@@ -490,6 +492,7 @@ function setHead() {
   document.getElementById('eyebrow').textContent = eyebrow;
 }
 function switchView(name) {
+  if (document.body.classList.contains('locked') && name !== 'dashboard') return; // menyn är låst medan dashboarden byggs
   if (name !== 'detail' && location.hash) safeHist('replaceState', null, location.pathname);
   if (name !== 'detail') _pushed = false;
   if (name !== 'detail') _prev = name;
@@ -585,6 +588,7 @@ async function load() {
 }
 
 function showAnalyzing(name) {
+  document.body.classList.add('locked');
   const steps = ['Söker information om ' + name, 'Analyserar omdömen och betyg', 'Beräknar intäktsförluster', 'Bygger din personliga dashboard'];
   document.getElementById('root').innerHTML = `
     <div class="center">
@@ -620,6 +624,7 @@ function startPolling() {
 }
 
 function showError(title, sub) {
+  document.body.classList.add('locked');
   document.getElementById('root').innerHTML = `<div class="center"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div>`;
 }
 
@@ -986,6 +991,7 @@ const ICON = {
 
 // ── DASHBOARD ──
 function render() {
+  document.body.classList.remove('locked');
   const m = model();
   const { audit } = m;
   _lastJson = JSON.stringify(_data);
