@@ -70,7 +70,7 @@ router.get('/snippet/:auditId', async (req, res) => {
   }
 
   const { generateTrackingSnippet } = require('../lib/tracker');
-  const apiUrl = process.env.API_URL || 'https://api.ai-granskning.se';
+  const apiUrl = process.env.API_URL || `${req.protocol}://${req.get('host')}`;
   const snippet = generateTrackingSnippet(req.params.auditId, apiUrl);
 
   res.json({ snippet });

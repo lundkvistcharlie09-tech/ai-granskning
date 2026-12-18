@@ -498,6 +498,18 @@ function renderCompanyMain() {
       </div>
     </div>
 
+    <!-- INSTALLATION -->
+    <div class="card" style="padding:18px 24px">
+      <div style="font-size:11px;font-weight:700;color:var(--label);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px">Installation på kundens hemsida</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px">Klistra in spårningssnippeten i &lt;head&gt; på kundens hemsida. Den läser bara besök och klick, den ändrar inget.</p>
+      <div class="gap-8">
+        <button class="btn btn-ghost btn-sm" onclick="showSnippet()">Visa spårningssnippet</button>
+        ${String(a.company_email || '').toLowerCase().endsWith('@sandbox.test') ? '<button class="btn btn-ghost btn-sm" onclick="seedSandbox()">Fyll med övningsdata</button>' : ''}
+      </div>
+      <textarea id="snippet-box" readonly style="display:none;margin-top:12px;min-height:150px;font-family:monospace;font-size:11px"></textarea>
+      <div id="snippet-msg" class="note-hint" style="margin-top:10px;margin-bottom:0"></div>
+    </div>
+
     <!-- SETUP FORM ONLY -->
     <div id="panel-setup">
       ${renderSetupForm(a)}
@@ -850,6 +862,30 @@ async function createCompany() {
 // ═══════════════════════════════════════════════════════════
 // UTILS
 // ═══════════════════════════════════════════════════════════
+async function showSnippet() {
+  const box = document.getElementById('snippet-box'), msg = document.getElementById('snippet-msg');
+  msg.textContent = '';
+  try {
+    const r = await fetch(`${API}/track/snippet/${_current.id}`, { headers: { 'x-admin-password': _pw } });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    box.value = d.snippet; box.style.display = 'block'; box.select();
+    try { await navigator.clipboard.writeText(d.snippet); msg.textContent = 'Snippeten är kopierad. Klistra in den i <head> på kundens hemsida.'; }
+    catch (e) { msg.textContent = 'Markera texten och kopiera den.'; }
+  } catch (e) { msg.textContent = 'Kunde inte hämta snippeten: ' + e.message; }
+}
+
+async function seedSandbox() {
+  const msg = document.getElementById('snippet-msg');
+  msg.textContent = 'Lägger in övningsdata…';
+  try {
+    const r = await fetch(`${API}/api/admin/sandbox-seed/${_current.id}`, { method: 'POST', headers: { 'x-admin-password': _pw } });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    msg.textContent = `Klart. ${d.bookings} bokningar, ${d.emails} mejl, omdömen och research är inlagda. Öppna kundens dashboard.`;
+  } catch (e) { msg.textContent = 'Misslyckades: ' + e.message; }
+}
+
 function copyLink(url) {
   navigator.clipboard.writeText(url).then(() => {
     const btn = event.target;

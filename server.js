@@ -11,7 +11,9 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-audit-token', 'x-admin-password']
 }));
-app.use(express.json());
+// text/plain behövs: webbläsarens sendBeacon (spårningssnippeten) skickar JSON som text/plain
+app.set('trust proxy', 1);
+app.use(express.json({ type: ['application/json', 'text/plain'] }));
 app.use(express.urlencoded({ extended: true }));
 
 // Rate limiting
@@ -58,6 +60,23 @@ app.get('/dashboard/:token/report', (req, res) => {
 app.get('/admin', (req, res) => {
   res.sendFile(__dirname + '/public/admin.html');
 });
+
+// Övningsföretaget Salong Lumi: en privat testhemsida där spårningssnippeten kan installeras
+const fs = require('fs');
+const path = require('path');
+const SANDBOX_PAGES = ['index', 'tjanster', 'boka', 'bekraftelse', 'omdomen', 'kontakt'];
+app.get(['/sandbox', '/sandbox/', '/sandbox/:page'], (req, res) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  const page = req.params.page || 'index';
+  if (page === 'style.css') return res.sendFile(path.join(__dirname, 'sandbox/site/style.css'));
+  if (!SANDBOX_PAGES.includes(page)) return res.status(404).send('Sidan finns inte');
+  try {
+    const html = fs.readFileSync(path.join(__dirname, 'sandbox/site', page + '.html'), 'utf8');
+    const snippet = fs.readFileSync(path.join(__dirname, 'sandbox/tracking-snippet.html'), 'utf8');
+    res.type('html').send(html.replace('<!--TRACKING-->', snippet));
+  } catch (e) { res.status(500).send('Kunde inte ladda sidan'); }
+});
+app.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisallow: /sandbox\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /oversikt\n'));
 
 // Demo-dashboard med exempeldata
 app.get('/demo', (req, res) => {

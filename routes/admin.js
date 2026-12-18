@@ -220,6 +220,34 @@ router.delete('/finance/:id', adminAuth, async (req, res) => {
   res.json({ success: true });
 });
 
+// POST /api/admin/sandbox-seed/:auditId – lägg övningsdata (Salong Lumi) på en testkund.
+// Skyddat så att det aldrig kan köras mot en riktig kund: kundens e-post måste sluta på @sandbox.test.
+router.post('/sandbox-seed/:auditId', adminAuth, async (req, res) => {
+  const { data: audit } = await supabase.from('audits')
+    .select('id, company_email, industry').eq('id', req.params.auditId).single();
+  if (!audit) return res.status(404).json({ error: 'Kunden finns inte' });
+  if (!String(audit.company_email || '').toLowerCase().endsWith('@sandbox.test')) {
+    return res.status(400).json({ error: 'Bara testkunder med e-post som slutar på @sandbox.test kan fyllas med övningsdata.' });
+  }
+  const { research, buildBookings, buildEmails } = require('../lib/sandbox');
+  const { calculateLostRevenue } = require('../lib/openai');
+  const id = audit.id;
+
+  await supabase.from('booking_events').delete().eq('audit_id', id);
+  await supabase.from('email_events').delete().eq('audit_id', id);
+  const b = await supabase.from('booking_events').insert(buildBookings().map(r => ({ ...r, audit_id: id })));
+  const e = await supabase.from('email_events').insert(buildEmails().map(r => ({ ...r, audit_id: id })));
+  const u = await supabase.from('audits').update({
+    company_research: research,
+    lost_revenue_data: calculateLostRevenue(research, audit.industry || 'Frisör'),
+    welcome_complete: true
+  }).eq('id', id);
+
+  const err = b.error || e.error || u.error;
+  if (err) return res.status(500).json({ error: err.message });
+  res.json({ success: true, bookings: buildBookings().length, emails: buildEmails().length });
+});
+
 // POST /api/admin/help/:id/resolve – markera hjälpbegäran som hanterad
 router.post('/help/:id/resolve', adminAuth, async (req, res) => {
   const { error } = await supabase

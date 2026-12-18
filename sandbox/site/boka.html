@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Boka tid · Salong Lumi</title>
+<link rel="stylesheet" href="/sandbox/style.css">
+<!--TRACKING-->
+</head><body>
+<header><a class="logo" href="/sandbox/">Salong Lumi</a>
+<nav><a href="/sandbox/tjanster">Tjänster</a><a href="/sandbox/boka">Boka tid</a><a href="/sandbox/omdomen">Omdömen</a><a href="/sandbox/kontakt">Kontakt</a></nav></header>
+<section><h2>Boka tid</h2><form id="boka-form"><label>Tjänst<select><option>Damklippning</option><option>Herrklippning</option><option>Färgning</option><option>Slingor</option><option>Behandling</option></select></label>
+<label>Önskat datum<input type="date" required></label><label>Namn<input type="text" required></label><label>Mobilnummer<input type="tel" required></label>
+<button class="btn" type="submit">Skicka bokning</button></form><p class="note">Övningsformulär: inget skickas till något riktigt bokningssystem.</p></section>
+<script>document.getElementById('boka-form').addEventListener('submit',function(e){e.preventDefault();setTimeout(function(){location.href='/sandbox/bekraftelse'},200)});</script><footer>Salong Lumi · Vasagatan 14, 411 24 Göteborg · 031-000 00 00 · Övningsföretag, inte ett riktigt företag.</footer></body></html>

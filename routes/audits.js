@@ -53,9 +53,9 @@ router.post('/', adminAuth, async (req, res) => {
     return res.status(500).json({ error: 'Failed to create audit' });
   }
 
-  const apiBaseUrl = process.env.API_URL || `https://api.ai-granskning.se`;
+  const apiBaseUrl = process.env.API_URL || `${req.protocol}://${req.get('host')}`;
   const snippet = generateTrackingSnippet(data.id, apiBaseUrl);
-  const dashboardUrl = `${process.env.FRONTEND_URL || 'https://ai-granskning.se'}/dashboard/${accessToken}`;
+  const dashboardUrl = `${process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`}/dashboard/${accessToken}`;
 
   res.json({
     success: true,
