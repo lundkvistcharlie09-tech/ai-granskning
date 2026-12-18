@@ -264,6 +264,15 @@
     .center p { font-size:14px; color:var(--sub); line-height:1.6; }
     .spin { width:48px; height:48px; border-radius:50%; margin:0 auto 26px; border:2px solid rgba(216,185,138,.2); border-top-color:var(--gold); animation:spin .9s linear infinite; }
     @keyframes spin { to { transform:rotate(360deg); } }
+    .sk-wait { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--sub); margin:6px 0 14px; }
+    .mini-spin { width:16px; height:16px; border-radius:50%; border:2px solid rgba(216,185,138,.22); border-top-color:var(--gold); animation:spin .9s linear infinite; flex-shrink:0; }
+    .sk-line, .sk-fill { border-radius:8px; background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.1),rgba(255,255,255,.05)); background-size:200% 100%; animation:shimmer 1.6s linear infinite; }
+    .sk-line { height:14px; margin-bottom:10px; }
+    .sk-fill { margin-top:14px; }
+    @keyframes shimmer { to { background-position:-200% 0; } }
+    #root > .card { animation:none; }
+    @media (prefers-reduced-motion:reduce) { .mini-spin, .sk-line, .sk-fill { animation:none; } }
+
     .steps { margin-top:30px; display:flex; flex-direction:column; gap:8px; text-align:left; }
     .step { display:flex; align-items:center; gap:12px; padding:11px 16px; border-radius:10px; font-size:13px; color:var(--faint); border:1px solid transparent; transition:all .5s; }
     .step i { width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.5; }
@@ -577,6 +586,7 @@ async function load() {
     const r = await fetch('/api/dashboard', { headers: { 'x-audit-token': token } });
     if (!r.ok) throw new Error();
     _data = await r.json();
+    if (IS_DEMO && /[?&]laddar/.test(location.search)) { showAnalyzing(_data.audit.companyName); setTimeout(() => { clearInterval(window._anim); render(); }, 8000); return; }
     const research = _data?.audit?.companyResearch;
     if (!research || !research.found) {
       showAnalyzing(_data?.audit?.companyName || 'ditt företag');
@@ -590,19 +600,21 @@ async function load() {
 function showAnalyzing(name) {
   document.body.classList.add('locked');
   const steps = ['Söker information om ' + name, 'Analyserar omdömen och betyg', 'Beräknar intäktsförluster', 'Bygger din personliga dashboard'];
+  const wait = (label, h) => `<div class="sk-wait"><i class="mini-spin"></i><span>${label}</span></div><div class="sk-line" style="width:70%"></div><div class="sk-line" style="width:45%"></div>${h ? `<div class="sk-fill" style="height:${h}px"></div>` : ''}`;
+  const stat = l => `<div class="card stat c3 sk"><div class="stat-l">${l}</div>${wait('Granskar dina siffror…')}</div>`;
   document.getElementById('root').innerHTML = `
-    <div class="center">
-      <div class="spin"></div>
-      <h2>Vi analyserar ${esc(name)}</h2>
-      <p>Det tar oftast under en minut. Sidan uppdateras av sig själv.</p>
-      <div class="steps">${steps.map((s, i) => `<div class="step ${i === 0 ? 'on' : ''}" id="as${i}"><i></i>${esc(s)}</div>`).join('')}</div>
-    </div>`;
+    <div class="card c12 sk-banner" role="status" aria-live="polite">
+      <div class="sk-wait"><i class="mini-spin"></i><span id="skStep">${esc(steps[0])}</span></div>
+      <div class="ins-s" style="margin-top:6px">Vi granskar ${esc(name)} just nu. Siffrorna läggs in här så fort granskningen är klar, oftast på under en minut.</div>
+    </div>
+    ${stat('Outnyttjad potential')}${stat('No-show-kostnad')}${stat('Bokningar per vecka')}${stat('Manuell tid')}
+    <div class="card c7 sk"><div class="card-h"><div class="card-t">Uppskattad förlust under veckan</div></div>${wait('Granskar dina siffror…', 180)}</div>
+    <div class="card c5 sk"><div class="card-h"><div class="card-t">Var går du miste om pengar?</div></div>${wait('Granskar dina siffror…', 180)}</div>`;
   let n = 0;
   clearInterval(window._anim);
   window._anim = setInterval(() => {
-    document.getElementById('as' + n)?.classList.replace('on', 'done');
     n = Math.min(n + 1, steps.length - 1);
-    document.getElementById('as' + n)?.classList.add('on');
+    const el = document.getElementById('skStep'); if (el) el.textContent = steps[n];
   }, 5000);
 }
 
