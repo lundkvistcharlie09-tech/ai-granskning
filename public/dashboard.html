@@ -582,11 +582,12 @@ document.querySelectorAll('#nav a').forEach(a => {
 let _polling = false;
 async function load() {
   if (!token) { showError('Åtkomst saknas', 'Öppna länken du fick från din konsult.'); return; }
+  showSkeleton('ditt företag');
   try {
     const r = await fetch('/api/dashboard', { headers: { 'x-audit-token': token } });
     if (!r.ok) throw new Error();
     _data = await r.json();
-    if (IS_DEMO && /[?&]laddar/.test(location.search)) { showAnalyzing(_data.audit.companyName); setTimeout(() => { clearInterval(window._anim); render(); }, 8000); return; }
+    if (IS_DEMO && /[?&]laddar/.test(location.search)) { showAnalyzing(_data.audit.companyName); setTimeout(() => { clearInterval(window._anim); showSkeleton(_data.audit.companyName); setTimeout(() => { clearInterval(window._anim); render(); }, 4000); }, 6000); return; }
     const research = _data?.audit?.companyResearch;
     if (!research || !research.found) {
       showAnalyzing(_data?.audit?.companyName || 'ditt företag');
@@ -600,12 +601,31 @@ async function load() {
 function showAnalyzing(name) {
   document.body.classList.add('locked');
   const steps = ['Söker information om ' + name, 'Analyserar omdömen och betyg', 'Beräknar intäktsförluster', 'Bygger din personliga dashboard'];
+  document.getElementById('root').innerHTML = `
+    <div class="center">
+      <div class="spin"></div>
+      <h2>Vi analyserar ${esc(name)}</h2>
+      <p>Det tar oftast under en minut. Sidan uppdateras av sig själv.</p>
+      <div class="steps">${steps.map((s, i) => `<div class="step ${i === 0 ? 'on' : ''}" id="as${i}"><i></i>${esc(s)}</div>`).join('')}</div>
+    </div>`;
+  let n = 0;
+  clearInterval(window._anim);
+  window._anim = setInterval(() => {
+    document.getElementById('as' + n)?.classList.replace('on', 'done');
+    n = Math.min(n + 1, steps.length - 1);
+    document.getElementById('as' + n)?.classList.add('on');
+  }, 5000);
+}
+
+function showSkeleton(name) {
+  document.body.classList.add('locked');
+  const steps = ['Hämtar bokningar, mejl och besök', 'Räknar ihop siffrorna', 'Gör klart din dashboard'];
   const wait = (label, h) => `<div class="sk-wait"><i class="mini-spin"></i><span>${label}</span></div><div class="sk-line" style="width:70%"></div><div class="sk-line" style="width:45%"></div>${h ? `<div class="sk-fill" style="height:${h}px"></div>` : ''}`;
   const stat = l => `<div class="card stat c3 sk"><div class="stat-l">${l}</div>${wait('Granskar dina siffror…')}</div>`;
   document.getElementById('root').innerHTML = `
     <div class="card c12 sk-banner" role="status" aria-live="polite">
       <div class="sk-wait"><i class="mini-spin"></i><span id="skStep">${esc(steps[0])}</span></div>
-      <div class="ins-s" style="margin-top:6px">Vi granskar ${esc(name)} just nu. Siffrorna läggs in här så fort granskningen är klar, oftast på under en minut.</div>
+      <div class="ins-s" style="margin-top:6px">Vi hämtar in statistiken för ${esc(name)}. Siffrorna läggs in här om en stund.</div>
     </div>
     ${stat('Outnyttjad potential')}${stat('No-show-kostnad')}${stat('Bokningar per vecka')}${stat('Manuell tid')}
     <div class="card c7 sk"><div class="card-h"><div class="card-t">Uppskattad förlust under veckan</div></div>${wait('Granskar dina siffror…', 180)}</div>
