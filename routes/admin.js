@@ -81,6 +81,42 @@ router.get('/overview', adminAuth, async (req, res) => {
       company: byId[h.audit_id].company_name, token: byId[h.audit_id].access_token
     }));
 
+    // Företagets ekonomi (manuellt inmatad). Tabellen kan saknas tills migrationen körts.
+    let finance = { available: false };
+    try {
+      const { data: fe, error: feErr } = await supabase
+        .from('finance_entries').select('id,kind,amount,description,audit_id,entry_date')
+        .order('entry_date', { ascending: false }).limit(5000);
+      if (!feErr) {
+        const rows = (fe || []).map(r => ({ ...r, amount: Number(r.amount) || 0 }));
+        const mk = d => String(d).slice(0, 7);
+        const d0 = new Date(now);
+        const months = Array.from({ length: 12 }, (_, i) => {
+          const d = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() - (11 - i), 1));
+          return d.toISOString().slice(0, 7);
+        });
+        const sum = (kind, pred) => rows.filter(r => r.kind === kind && pred(r)).reduce((s, r) => s + r.amount, 0);
+        const cur = months[11], prev = months[10], year = cur.slice(0, 4);
+        const incomeByCustomer = {};
+        rows.filter(r => r.kind === 'income' && r.audit_id).forEach(r => { incomeByCustomer[r.audit_id] = (incomeByCustomer[r.audit_id] || 0) + r.amount; });
+        const nameOf = Object.fromEntries(audits.map(a => [a.id, a.company_name]));
+        const payingCustomers = Object.keys(incomeByCustomer).length;
+        const incomeTotal = sum('income', () => true);
+        finance = {
+          available: true,
+          month: { income: sum('income', r => mk(r.entry_date) === cur), cost: sum('cost', r => mk(r.entry_date) === cur) },
+          prevMonth: { income: sum('income', r => mk(r.entry_date) === prev), cost: sum('cost', r => mk(r.entry_date) === prev) },
+          year: { income: sum('income', r => mk(r.entry_date).startsWith(year)), cost: sum('cost', r => mk(r.entry_date).startsWith(year)) },
+          allTime: { income: incomeTotal, cost: sum('cost', () => true) },
+          avgPerCustomer: payingCustomers ? Math.round(incomeTotal / payingCustomers) : 0,
+          payingCustomers,
+          byMonth: months.map(m => ({ month: m, income: sum('income', r => mk(r.entry_date) === m), cost: sum('cost', r => mk(r.entry_date) === m) })),
+          topCustomers: Object.entries(incomeByCustomer).map(([id, v]) => ({ name: nameOf[id] || 'Okänd kund', income: v })).sort((x, y) => y.income - x.income).slice(0, 6),
+          entries: rows.slice(0, 40).map(r => ({ id: r.id, kind: r.kind, amount: r.amount, description: r.description, date: r.entry_date, customer: nameOf[r.audit_id] || null }))
+        };
+      }
+    } catch (e) { /* ignorera */ }
+
     const list = audits.map(a => {
       const start = new Date(a.start_date || a.created_at).getTime();
       const dayNumber = Math.min(7, Math.max(1, Math.floor((now - start) / DAY) + 1));
@@ -153,12 +189,35 @@ router.get('/overview', adminAuth, async (req, res) => {
       byIndustry,
       attention,
       helpRequests,
+      finance,
       audits: list
     });
   } catch (e) {
     console.error('admin overview error:', e);
     res.status(500).json({ error: 'Kunde inte hämta översikten' });
   }
+});
+
+// POST /api/admin/finance – lägg till intäkt eller kostnad
+router.post('/finance', adminAuth, async (req, res) => {
+  const { kind, amount, description, auditId, date } = req.body || {};
+  const amt = Number(amount);
+  if (!['income', 'cost'].includes(kind)) return res.status(400).json({ error: 'Ogiltig typ' });
+  if (!Number.isFinite(amt) || amt <= 0 || amt > 1e9) return res.status(400).json({ error: 'Ange ett belopp större än 0' });
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : new Date().toISOString().slice(0, 10);
+  const { error } = await supabase.from('finance_entries').insert({
+    kind, amount: amt, description: String(description || '').trim().slice(0, 200) || null,
+    audit_id: auditId || null, entry_date: day
+  });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ success: true });
+});
+
+// DELETE /api/admin/finance/:id
+router.delete('/finance/:id', adminAuth, async (req, res) => {
+  const { error } = await supabase.from('finance_entries').delete().eq('id', req.params.id);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ success: true });
 });
 
 // POST /api/admin/help/:id/resolve – markera hjälpbegäran som hanterad

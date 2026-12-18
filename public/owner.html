@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .tag.ok{color:var(--green);border-color:rgba(155,192,138,.4)}
 .empty{color:var(--muted);padding:8px 0}
 .tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-input[type=search],input[type=password]{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:10px;font:inherit;min-width:240px}
+select,input[type=text],input[type=number],input[type=date],input[type=search],input[type=password]{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:10px;font:inherit;min-width:240px}
 .tw{overflow-x:auto}
 .combo{position:relative;min-width:300px}
 .combo input{width:100%;padding-right:32px}
@@ -80,7 +80,7 @@ td a{color:var(--gold);text-decoration:none}
 <div class="wrap" id="app" hidden>
   <header>
     <div>
-      <h1 class="serif">Hela företaget.</h1>
+      <h1 class="serif">Mitt företag.</h1>
       <p class="sub" id="stamp">Hämtar…</p>
     </div>
     <div style="display:flex;gap:8px">
@@ -92,6 +92,31 @@ td a{color:var(--gold);text-decoration:none}
 
   <section class="card" id="helpCard" hidden style="margin-bottom:16px;border-color:rgba(217,130,107,.45)"><h2 class="serif">Brådskande hjälp</h2><div class="attn" id="helpList"></div></section>
 
+  <section class="grid kpis" id="finKpis"></section>
+
+  <section class="grid two">
+    <div class="card"><h2 class="serif">Intäkter och kostnader, 12 månader</h2><div id="finChart"></div>
+      <div class="note"><span style="color:var(--gold)">■</span> Intäkter &nbsp; <span style="color:#7a6f60">■</span> Kostnader</div></div>
+    <div class="card"><h2 class="serif">Största kunder</h2><div class="fun" id="topCust"></div></div>
+  </section>
+
+  <section class="card" style="margin-bottom:28px">
+    <h2 class="serif">Bokföring</h2>
+    <div id="finSetup" class="empty" hidden>Ekonomitabellen saknas. Kör <code>supabase/migration_finance.sql</code> i Supabase, så fungerar den här delen.</div>
+    <form id="finForm" class="tools" onsubmit="return addFin(event)" style="align-items:flex-end">
+      <select id="fKind" aria-label="Typ"><option value="income">Intäkt</option><option value="cost">Kostnad</option></select>
+      <input type="number" id="fAmt" min="1" step="any" placeholder="Belopp i kr" aria-label="Belopp i kr" style="min-width:140px" required>
+      <input type="text" id="fDesc" maxlength="200" placeholder="Vad gäller det? (t.ex. Granskning Stadium)" aria-label="Beskrivning" style="min-width:260px">
+      <select id="fCust" aria-label="Kund"><option value="">Ingen kund</option></select>
+      <input type="date" id="fDate" aria-label="Datum">
+      <button type="submit">Lägg till</button>
+      <span id="fErr" style="color:var(--red)" role="alert"></span>
+    </form>
+    <div class="tw"><table style="min-width:620px"><thead><tr><th>Datum</th><th>Typ</th><th>Beskrivning</th><th class="r">Belopp</th><th></th></tr></thead><tbody id="finRows"></tbody></table></div>
+    <p class="note">Beloppen skriver du in själv. Inget är kopplat till bank eller betalsystem ännu.</p>
+  </section>
+
+  <h2 class="serif" style="font-size:26px;margin-bottom:14px">Kunder och aktivitet</h2>
   <section class="grid kpis" id="kpis"></section>
 
   <section class="grid two">
@@ -172,6 +197,8 @@ function render(){
     k('Upptäckt potential', kr(p.total), '<span class="d">Snitt ' + kr(p.average) + ' per kund</span>') +
     k('Besök på kunders sidor', fmt(D.activity.pageviews), '<span class="d">' + fmt(D.activity.emails) + ' mejl, ' + fmt(D.activity.bookings) + ' bokningar, 30 dagar' + (D.activity.truncated ? ' (avkortat)' : '') + '</span>');
 
+  renderFinance();
+
   // signups bar chart
   const s = D.signupsByDay, max = Math.max(1, ...s.map(x => x.count)), w = 600, h = 130, bw = w / s.length;
   $('signups').innerHTML = '<svg class="chart" viewBox="0 0 ' + w + ' ' + (h + 20) + '" preserveAspectRatio="none" role="img" aria-label="Nya kunder per dag">' +
@@ -204,6 +231,63 @@ function render(){
     '<button onclick="resolveHelp(\'' + esc(h.id) + '\')">Klar</button></div></div>').join('');
 
   drawTable();
+}
+
+function renderFinance(){
+  const f = D.finance || { available: false };
+  $('finSetup').hidden = f.available; $('finForm').hidden = !f.available;
+  $('fCust').innerHTML = '<option value="">Ingen kund</option>' + D.audits.map(a => '<option value="' + esc(a.id) + '">' + esc(a.name) + '</option>').join('');
+  if (!$('fDate').value) $('fDate').value = new Date().toISOString().slice(0, 10);
+  const k = (l, v, d) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div>' + d + '</div>';
+  if (!f.available) {
+    $('finKpis').innerHTML = k('Omsättning denna månad', '–', '<span class="d">Ingen ekonomidata än</span>') + k('Resultat denna månad', '–', '') + k('Omsättning i år', '–', '') + k('Snitt per betalande kund', '–', '');
+    $('finChart').innerHTML = '<div class="empty">Ingen data än.</div>'; $('topCust').innerHTML = '<div class="empty">Ingen data än.</div>'; $('finRows').innerHTML = '';
+    return;
+  }
+  const m = f.month, pm = f.prevMonth, res = m.income - m.cost, pres = pm.income - pm.cost;
+  const dl = (a, b) => !b ? (a ? '<span class="d up">Ny intäkt, 0 kr månaden innan</span>' : '<span class="d">Inget än</span>') :
+    '<span class="d ' + (a >= b ? 'up' : 'down') + '">' + (a >= b ? '+' : '') + Math.round((a - b) / b * 100) + ' % mot förra månaden</span>';
+  $('finKpis').innerHTML =
+    k('Omsättning denna månad', kr(m.income), dl(m.income, pm.income)) +
+    k('Resultat denna månad', '<span class="' + (res < 0 ? 'down' : '') + '">' + kr(res) + '</span>', '<span class="d">Kostnader ' + kr(m.cost) + (pres ? ' · förra månaden ' + kr(pres) : '') + '</span>') +
+    k('Omsättning i år', kr(f.year.income), '<span class="d">Resultat ' + kr(f.year.income - f.year.cost) + '</span>') +
+    k('Snitt per betalande kund', kr(f.avgPerCustomer), '<span class="d">' + f.payingCustomers + ' betalande kunder</span>');
+
+  const bm = f.byMonth, mx = Math.max(1, ...bm.map(x => Math.max(x.income, x.cost))), W = 600, H = 130, gw = W / bm.length;
+  const mn = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+  $('finChart').innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + (H + 22) + '" preserveAspectRatio="none" role="img" aria-label="Intäkter och kostnader per månad">' +
+    bm.map((x, i) => { const ih = x.income / mx * H, ch = x.cost / mx * H, bx = i * gw + 4, bw = (gw - 8) / 2;
+      return '<rect x="' + bx + '" y="' + (H - ih) + '" width="' + bw + '" height="' + Math.max(ih, x.income ? 2 : 0) + '" rx="2" fill="#d8b98a"><title>' + x.month + ' intäkter: ' + kr(x.income) + '</title></rect>' +
+        '<rect x="' + (bx + bw) + '" y="' + (H - ch) + '" width="' + bw + '" height="' + Math.max(ch, x.cost ? 2 : 0) + '" rx="2" fill="#7a6f60"><title>' + x.month + ' kostnader: ' + kr(x.cost) + '</title></rect>' +
+        '<text x="' + (i * gw + gw / 2) + '" y="' + (H + 16) + '" fill="#8d857a" font-size="10" text-anchor="middle">' + mn[Number(x.month.slice(5)) - 1] + '</text>'; }).join('') + '</svg>';
+
+  const mt = Math.max(1, ...f.topCustomers.map(c => c.income));
+  $('topCust').innerHTML = f.topCustomers.length ? f.topCustomers.map(c => '<div class="row" style="grid-template-columns:130px 1fr auto"><span>' + esc(c.name) + '</span><div class="bar slim"><i style="width:' + c.income / mt * 100 + '%"></i></div><span class="n" style="width:auto;white-space:nowrap">' + kr(c.income) + '</span></div>').join('')
+    : '<div class="empty">Koppla intäkter till en kund i bokföringen så syns de här.</div>';
+
+  $('finRows').innerHTML = f.entries.length ? f.entries.map(e =>
+    '<tr><td>' + esc(e.date) + '</td><td><span class="tag ' + (e.kind === 'income' ? 'ok' : '') + '">' + (e.kind === 'income' ? 'Intäkt' : 'Kostnad') + '</span></td>' +
+    '<td>' + esc(e.description || '') + (e.customer ? ' <small style="color:var(--muted)">· ' + esc(e.customer) + '</small>' : '') + '</td>' +
+    '<td class="r">' + (e.kind === 'income' ? '' : '−') + kr(e.amount) + '</td>' +
+    '<td class="r"><button onclick="delFin(\'' + esc(e.id) + '\')" aria-label="Ta bort">Ta bort</button></td></tr>').join('')
+    : '<tr><td colspan="5" class="empty">Inga poster ännu. Lägg till din första intäkt ovan.</td></tr>';
+}
+
+async function addFin(e){
+  e.preventDefault(); $('fErr').textContent = '';
+  try {
+    const r = await fetch('/api/admin/finance', { method: 'POST', headers: { 'x-admin-password': pw, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: $('fKind').value, amount: $('fAmt').value, description: $('fDesc').value, auditId: $('fCust').value || null, date: $('fDate').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { $('fErr').textContent = d.error || 'Kunde inte spara.'; return false; }
+    $('fAmt').value = ''; $('fDesc').value = ''; await load();
+  } catch (x) { $('fErr').textContent = 'Ingen kontakt med servern.'; }
+  return false;
+}
+async function delFin(id){
+  if (!confirm('Ta bort posten? Det går inte att ångra.')) return;
+  try { await fetch('/api/admin/finance/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': pw } }); } catch(e){}
+  load();
 }
 
 async function resolveHelp(id){
