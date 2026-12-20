@@ -44,7 +44,9 @@ app.use('/api/help', require('./routes/help'));
 app.use('/track', require('./routes/tracking'));
 
 // Serve dashboard HTML
-app.use(express.static('public'));
+// HTML-sidor får aldrig sparas i webbläsarens cache, så att ändringar syns direkt efter en deploy
+app.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+app.use(express.static('public', { etag: false, lastModified: false }));
 
 // Dashboard route – serves dashboard.html for /dashboard/:token
 app.get('/dashboard/:token', (req, res) => {
