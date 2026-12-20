@@ -300,6 +300,44 @@
     #ai-goals-text:hover, #ai-challenges-text:hover, #ai-expectations-text:hover { background: rgba(216,185,138,.14) !important; }
     #modal-bg { background: rgba(0,0,0,.65) !important; }
     #modal-bg > div { background: #14110e !important; color: var(--text); border: 1px solid var(--border); }
+
+    /* ── Kundvy: ny layout ── */
+    .main { max-width: 1200px; }
+    .main > * { flex-shrink: 0; }
+    .cm-hero { padding: 28px 30px; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(216,185,138,.09), rgba(255,255,255,.02) 55%); }
+    .cm-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+    .cm-chip { display: inline-block; font-size: 12px; padding: 4px 11px; border: 1px solid var(--border); border-radius: 20px; color: var(--gold); margin-bottom: 12px; }
+    .cm-name { font-family: 'Newsreader', Georgia, serif; font-size: 40px; line-height: 1.08; font-weight: 400; }
+    .cm-meta { display: flex; gap: 10px; align-items: center; margin-top: 10px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+    .cm-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 20px; font-size: 12px; background: rgba(155,192,138,.1); color: var(--green); }
+    .cm-pill.off { background: rgba(255,255,255,.06); color: var(--muted); }
+    .cm-pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .cm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cm-prog { margin-top: 22px; }
+    .cm-prog-top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    .cm-bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
+    .cm-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #a8895c, #e3c79b); }
+    .cm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+    .cm-stat { padding: 18px 20px; }
+    .cm-stat .l { font-size: 12px; color: var(--muted); }
+    .cm-stat .v { font-family: 'Newsreader', Georgia, serif; font-size: 30px; margin: 4px 0 2px; }
+    .cm-stat .d { font-size: 11.5px; color: var(--label); }
+    .cm-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .cm-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    @media (max-width: 1000px) { .cm-grid { grid-template-columns: 1fr; } .cm-name { font-size: 32px; } }
+    .cl { display: flex; flex-direction: column; }
+    .cl-row { display: flex; gap: 14px; padding: 13px 0; align-items: flex-start; }
+    .cl-row + .cl-row { border-top: 1px solid var(--border); }
+    .cl-dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--label); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-top: 1px; }
+    .cl-row.done .cl-dot { background: var(--green); border-color: var(--green); color: #14110e; }
+    .cl-row.next .cl-dot { border-color: var(--gold); color: var(--gold); }
+    .cl-t { font-size: 14px; }
+    .cl-s { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+    .cl-row.done .cl-t { color: var(--muted); }
+    .cl-tag { margin-left: auto; font-size: 11.5px; color: var(--gold); white-space: nowrap; padding-top: 3px; }
+    .help-alert { border-color: rgba(217,130,107,.45); }
+    .help-alert .hq { padding: 10px 0; font-size: 13.5px; }
+    .help-alert .hq + .hq { border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -438,8 +476,8 @@ function renderSidebar() {
   }
   list.innerHTML = _audits.map(a => {
     const hasProfile = a.ai_modules && a.ai_modules.length > 0;
-    const dotClass = a.status === 'active' ? (hasProfile ? '' : 'setup') : 'inactive';
-    const sub = hasProfile ? (a.status === 'active' ? 'Aktiv' : 'Avslutad') : 'Ej konfigurerad';
+    const dotClass = a.status === 'active' ? '' : 'inactive';
+    const sub = a.status === 'active' ? 'Aktiv granskning' : 'Avslutad';
     return `<div class="co-item${_current?.id === a.id ? ' active' : ''}" id="co-${a.id}" onclick="selectCompany('${a.id}')">
       <span class="co-dot ${dotClass}"></span>
       <div class="co-info">
@@ -461,58 +499,121 @@ async function selectCompany(id) {
   document.getElementById('topbar-company').textContent = _current.company_name;
   document.getElementById('topbar-company').style.display = '';
   renderCompanyMain();
+  fetchOverview();
 }
+
+let _ov = null;
+async function fetchOverview() {
+  try {
+    const r = await fetch(`${API}/api/admin/overview`, { headers: { 'x-admin-password': _pw } });
+    if (r.ok) { _ov = await r.json(); if (_current) renderCompanyMain(); }
+  } catch (e) {}
+}
+
+function kr(n) { return new Intl.NumberFormat('sv-SE').format(Math.round(n || 0)) + ' kr'; }
 
 function renderCompanyMain() {
   const a = _current;
-  const hasProfile = a.ai_modules && a.ai_modules.length > 0;
+  const e = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const reportUrl = `${location.origin}/dashboard/${a.access_token}/report`;
   const dashUrl = `${location.origin}/dashboard/${a.access_token}`;
+  const ov = _ov?.audits?.find(x => x.id === a.id) || null;
+  const helps = (_ov?.helpRequests || []).filter(h => h.status === 'open' && h.token === a.access_token);
+  const research = a.company_research || null;
+  const researched = !!(research && research.found);
+  const isSandbox = String(a.company_email || '').toLowerCase().endsWith('@sandbox.test');
+
+  // Dag X av 7
+  const DAY = 86400000, start = new Date(a.start_date || a.created_at).getTime();
+  const day = Math.min(7, Math.max(1, Math.floor((Date.now() - start) / DAY) + 1));
+  const active = a.status === 'active';
+
+  const potential = Number(a.lost_revenue_data?.totalYear) || 0;
+  const stat = (l, v, d) => `<div class="card cm-stat"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  const dash = ov ? '' : '…';
+  const stats =
+    stat('Uppskattad potential', potential ? kr(potential) : '–', potential ? 'per år, uppskattning' : 'Väntar på research') +
+    stat('Besök på hemsidan', ov ? ov.pageviews : dash, ov ? (ov.tracking ? 'Spårning igång' : 'Ingen spårning än') : 'Hämtar') +
+    stat('Bokningar', ov ? ov.bookings : dash, '30 dagar') +
+    stat('Mejl', ov ? ov.emails : dash, '30 dagar') +
+    stat('Google-betyg', researched && research.googleRating ? String(research.googleRating).replace('.', ',') : '–', researched && research.reviewCount ? `${research.reviewCount} omdömen` : 'Saknas');
+
+  // Checklista: vad är gjort och vad är nästa steg
+  const steps = [
+    { done: true, t: 'Kund skapad', s: 'Kunden finns och har en egen dashboardlänk.' },
+    { done: researched, t: 'Research klar', s: researched ? 'Företaget är genomsökt efter offentliga uppgifter.' : 'Körs automatiskt. Kan ta en minut.' },
+    { done: !!a.welcome_goals || !!a.welcome_challenges || !!a.welcome_expectations, t: 'Mål inlagda', s: 'Fyll i vad kunden berättade så syns det på deras dashboard.' },
+    { done: !!ov?.tracking, t: 'Spårning installerad', s: 'Snippeten ska ligga i hemsidans &lt;head&gt;. Därefter syns besök här.' },
+    { done: !!(ov && (ov.bookings || ov.emails)), t: 'Data har kommit in', s: 'Bokningar eller mejl har importerats.' },
+    { done: !!ov?.reported, t: 'Rapport klar', s: 'Slutrapporten skapas när granskningen är klar.' }
+  ];
+  const nextIdx = steps.findIndex(x => !x.done);
+  const doneCount = steps.filter(x => x.done).length;
+  const checklist = steps.map((x, i) => `<div class="cl-row ${x.done ? 'done' : (i === nextIdx ? 'next' : '')}">
+      <div class="cl-dot">${x.done ? '✓' : ''}</div>
+      <div><div class="cl-t">${x.t}</div><div class="cl-s">${x.s}</div></div>
+      ${i === nextIdx ? '<div class="cl-tag">Nästa steg</div>' : ''}</div>`).join('');
 
   document.getElementById('main').innerHTML = `
-    <!-- HEADER -->
-    <div class="page-header">
-      <div>
-        <div style="font-size:10px;font-weight:700;color:var(--label);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">${a.industry || 'Bransch ej angiven'}</div>
-        <div class="page-title">${a.company_name}</div>
-        <div class="page-sub" style="margin-top:4px">${a.status === 'active' ? '🟢 Aktiv granskning' : '⚪ Avslutad'} · Skapad ${new Date(a.created_at).toLocaleDateString('sv-SE')}</div>
+    <div class="card cm-hero">
+      <div class="cm-top">
+        <div>
+          <span class="cm-chip">${e(a.industry || 'Bransch ej angiven')}${a.company_city ? ' · ' + e(a.company_city) : ''}</span>
+          <div class="cm-name">${e(a.company_name)}</div>
+          <div class="cm-meta">
+            <span class="cm-pill ${active ? '' : 'off'}"><i></i>${active ? 'Aktiv granskning' : 'Avslutad'}</span>
+            <span>Skapad ${new Date(a.created_at).toLocaleDateString('sv-SE')}</span>
+            ${a.company_email ? `<span>${e(a.company_email)}</span>` : ''}
+          </div>
+        </div>
+        <div class="cm-actions">
+          <a href="${dashUrl}" target="_blank" rel="noopener" class="report-link">Öppna dashboard</a>
+          <a href="${reportUrl}" target="_blank" rel="noopener" class="report-link">Rapport</a>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-shrink:0">
-        <a href="${dashUrl}" target="_blank" class="report-link">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Dashboard
-        </a>
-        <a href="${reportUrl}" target="_blank" class="report-link">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          Rapport
-        </a>
-      </div>
+      ${active ? `<div class="cm-prog">
+        <div class="cm-prog-top"><span>Dag ${day} av 7</span><span>${7 - day === 0 ? 'Sista dagen' : (7 - day) + ' dagar kvar'}</span></div>
+        <div class="cm-bar"><i style="width:${Math.round(day / 7 * 100)}%"></i></div>
+      </div>` : ''}
     </div>
 
-    <!-- CUSTOMER LINK -->
-    <div class="card" style="padding:18px 24px">
-      <div style="font-size:11px;font-weight:700;color:var(--label);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px">Länk till kundens dashboard</div>
-      <div class="copy-field">
-        <input type="text" value="${location.origin}/dashboard/${a.access_token}" readonly id="dash-link-input">
-        <button class="copy-btn" onclick="copyLink('${location.origin}/dashboard/${a.access_token}')">Kopiera</button>
-      </div>
-    </div>
+    ${helps.length ? `<div class="card help-alert">
+      <div class="card-title">Brådskande hjälp</div>
+      ${helps.map(h => `<div class="hq"><b>${new Date(h.createdAt).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</b> · ${h.message ? e(h.message) : '<em style="color:var(--muted)">Inget meddelande</em>'}</div>`).join('')}
+    </div>` : ''}
 
-    <!-- INSTALLATION -->
-    <div class="card" style="padding:18px 24px">
-      <div style="font-size:11px;font-weight:700;color:var(--label);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px">Installation på kundens hemsida</div>
-      <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px">Klistra in spårningssnippeten i &lt;head&gt; på kundens hemsida. Den läser bara besök och klick, den ändrar inget.</p>
-      <div class="gap-8">
-        <button class="btn btn-ghost btn-sm" onclick="showSnippet()">Visa spårningssnippet</button>
-        ${String(a.company_email || '').toLowerCase().endsWith('@sandbox.test') ? '<button class="btn btn-ghost btn-sm" onclick="seedSandbox()">Fyll med övningsdata</button>' : ''}
-      </div>
-      <textarea id="snippet-box" readonly style="display:none;margin-top:12px;min-height:150px;font-family:monospace;font-size:11px"></textarea>
-      <div id="snippet-msg" class="note-hint" style="margin-top:10px;margin-bottom:0"></div>
-    </div>
+    <div class="cm-stats">${stats}</div>
 
-    <!-- SETUP FORM ONLY -->
-    <div id="panel-setup">
-      ${renderSetupForm(a)}
+    <div class="cm-grid">
+      <div class="cm-col">
+        <div id="panel-setup">${renderSetupForm(a)}</div>
+      </div>
+      <div class="cm-col">
+        <div class="card">
+          <div class="card-title">Kom igång <span style="float:right;color:var(--muted);font-weight:400">${doneCount} av ${steps.length}</span></div>
+          <div class="cl">${checklist}</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Länk till kunden</div>
+          <div class="copy-field">
+            <input type="text" value="${dashUrl}" readonly id="dash-link-input">
+            <button class="copy-btn" onclick="copyLink('${dashUrl}')">Kopiera</button>
+          </div>
+          <div class="note-hint" style="margin:10px 0 0">Kunden öppnar den här länken för sin personliga dashboard.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Installation på hemsidan</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px">Klistra in snippeten i &lt;head&gt; på kundens hemsida. Den läser bara besök och klick och ändrar inget.</p>
+          <div class="gap-8" style="flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="showSnippet()">Visa spårningssnippet</button>
+            ${isSandbox ? '<button class="btn btn-ghost btn-sm" onclick="seedSandbox()">Fyll med övningsdata</button>' : ''}
+          </div>
+          <textarea id="snippet-box" readonly style="display:none;margin-top:12px;min-height:150px;font-family:monospace;font-size:11px"></textarea>
+          <div id="snippet-msg" class="note-hint" style="margin-top:10px;margin-bottom:0"></div>
+        </div>
+      </div>
     </div>
   `;
 }
@@ -576,14 +677,6 @@ function renderSetupForm(a) {
       <div id="welcome-result" style="margin-top:12px"></div>
     </div>
 
-    ${hasWelcome ? `<div class="card">
-      <div class="card-title">Kundens länk</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Skicka denna länk till kunden – de ser sin personliga välkomstsida.</div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <input style="font-size:12px;background:var(--bg)" value="${welcomeUrl}" readonly>
-        <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText('${welcomeUrl}').then(()=>this.textContent='Kopierat!')">Kopiera</button>
-      </div>
-    </div>` : ''}
   `;
 }
 
