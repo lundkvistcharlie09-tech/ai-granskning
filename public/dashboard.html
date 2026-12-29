@@ -4,6 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Din dashboard – AI-granskning</title>
+  <script>
+(function(){var D={theme:'dark',lang:'sv',size:'normal',motion:'full',intro:true,home:'dashboard'},P=D;
+try{P=Object.assign({},D,JSON.parse(localStorage.getItem('prefs:v1')||'{}'))}catch(e){}
+window.PREFS=P;
+window.resolveTheme=function(){var t=P.theme;if(t==='auto')return matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if(t==='time'){var h=new Date().getHours();return(h>=7&&h<19)?'light':'dark'}return t==='light'?'light':'dark'};
+window.applyPrefs=function(){var r=document.documentElement;r.dataset.theme=window.resolveTheme();r.lang=P.lang;r.classList.toggle('big',P.size==='large');r.classList.toggle('calm',P.motion==='reduced')};
+window.savePrefs=function(){try{localStorage.setItem('prefs:v1',JSON.stringify(P))}catch(e){}};
+applyPrefs();})();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap" rel="stylesheet">
@@ -417,6 +427,28 @@
     .b.mt { align-self:center; max-width:90%; background:rgba(216,185,138,.08); border:1px dashed var(--line2); color:var(--text); border-radius:14px; }
     .b.mt b { display:flex; align-items:center; gap:8px; color:var(--gold); font-weight:500; margin-bottom:3px; }
     .b.mt svg { width:16px; height:16px; stroke-width:1.6; }
+    html { color-scheme:dark; }
+    html.big { zoom:1.12; }
+    html.calm *, html.calm *::before, html.calm *::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+    html[data-theme=light] { color-scheme:light; --bg:#f7f3ec; --panel:linear-gradient(160deg, rgba(255,255,255,.95), rgba(255,255,255,.65)); --line:rgba(110,80,35,.16); --line2:rgba(110,80,35,.34);
+      --gold:#8a6a3a; --gold2:#6f5530; --text:#21190f; --sub:#6e6455; --faint:#9a8f7e; --pos:#2f7a46; --neg:#b0503c; }
+    html[data-theme=light] body::before { background:radial-gradient(ellipse 55% 38% at 88% -8%, rgba(190,150,90,.2), transparent 62%), radial-gradient(ellipse 40% 50% at 0% 100%, rgba(190,150,90,.1), transparent 70%); }
+    html[data-theme=light] .side { background:linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,0) 60%); }
+    html[data-theme=light] .tmenu, html[data-theme=light] .drop, html[data-theme=light] .modal, html[data-theme=light] .sres { background:#fffdf9; box-shadow:0 12px 30px rgba(60,40,10,.18); }
+    html[data-theme=light] input, html[data-theme=light] textarea, html[data-theme=light] .search { background:rgba(110,80,35,.05); color:var(--text); }
+    html[data-theme=light] .tmenu button, html[data-theme=light] .sres button { color:var(--text); }
+    /* inställningar */
+    .set { max-width:680px; padding:8px 0 40px; }
+    .set h3 { font:400 22px var(--serif); margin:30px 0 4px; } .set h3:first-child { margin-top:0; }
+    .srow { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:18px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+    .srow .sl { flex:1; min-width:200px; font-size:15px; } .srow .sl small { display:block; font-size:13px; color:var(--sub); margin-top:3px; line-height:1.5; }
+    .seg { display:inline-flex; padding:3px; border-radius:999px; border:1px solid var(--line2); gap:2px; flex-wrap:wrap; }
+    .seg button { background:none; border:none; color:var(--sub); padding:7px 15px; border-radius:999px; font:400 13px var(--sans); cursor:pointer; white-space:nowrap; }
+    .seg button:hover { color:var(--text); } .seg button.on { background:linear-gradient(180deg,#e6cb9f,#bd9868); color:#1a140c; font-weight:500; }
+    .seg button:focus-visible, .sreset:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+    .sval { font-size:14px; color:var(--sub); }
+    .sreset { margin-top:26px; background:none; border:1px solid var(--line2); color:var(--text); border-radius:999px; padding:9px 20px; font:300 13px var(--sans); cursor:pointer; } .sreset:hover { border-color:var(--gold); color:var(--gold); }
+    .snote { margin-top:14px; font-size:12.5px; color:var(--sub); line-height:1.6; }
     /* team: medarbetare med åtkomst */
     .team { max-width:600px; padding:8px 0 40px; }
     .tinv { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--line2); margin-bottom:6px; }
@@ -525,7 +557,7 @@
 (function(){try{
   var d=location.pathname==='/demo'||location.pathname.indexOf('/demo/')===0;
   var t=d?'demo':location.pathname.split('/')[2];
-  var skip=window.matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]nointro/.test(location.search)||(!d&&sessionStorage.getItem('intro:'+t));
+  var skip=window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.PREFS.motion==='reduced'||window.PREFS.intro===false||/[?&]nointro/.test(location.search)||(!d&&sessionStorage.getItem('intro:'+t));
   if(!skip)document.documentElement.classList.add('intro-on');
 }catch(e){}})();
 </script>
@@ -539,24 +571,24 @@
       <div class="brand-txt"><div class="brand-name" id="brandName">AI-granskning</div><div class="brand-sub" id="brandSub">Din granskning</div></div>
     </div>
     <nav class="nav" id="nav">
-      <div class="nav-g">Översikt</div>
+      <div class="nav-g" data-t>Översikt</div>
       <a class="active" data-view="dashboard" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Dashboard</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span data-t>Dashboard</span></a>
       <a data-view="statistik" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 20v-7M12 20V4M18 20v-10"/></svg>Statistik</a>
-      <div class="nav-g">Granskning</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 20v-7M12 20V4M18 20v-10"/></svg><span data-t>Statistik</span></a>
+      <div class="nav-g" data-t>Granskning</div>
       <a data-view="rapport" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Rapport</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span data-t>Rapport</span></a>
       <a data-view="dokument" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Dokument</a>
-      <div class="nav-g">Kontakt</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-t>Dokument</span></a>
+      <div class="nav-g" data-t>Kontakt</div>
       <a data-view="chatt" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.5-4.7A8 8 0 1121 12z"/></svg>Chatt<span class="nav-badge" id="chatBadge"></span></a>
-      <div class="nav-g">Konto</div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.5-4.7A8 8 0 1121 12z"/></svg><span data-t>Chatt</span><span class="nav-badge" id="chatBadge"></span></a>
+      <div class="nav-g" data-t>Konto</div>
       <a data-view="team" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M18 14.5a6 6 0 013.5 5.5"/></svg>Team</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M18 14.5a6 6 0 013.5 5.5"/></svg><span data-t>Team</span></a>
       <a data-view="installningar" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Inställningar</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span data-t>Inställningar</span></a>
     </nav>
     <div class="plan" id="plan" hidden></div>
     <div class="me"><div class="avatar" id="avatar">–</div><div><div class="me-n" id="meName">Ditt konto</div><div class="me-s" id="meSub">Kundkonto</div></div></div>
@@ -567,7 +599,7 @@
     <div class="top">
       <div class="search-w">
         <svg class="search-i" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input class="search" id="search" type="text" autocomplete="off" spellcheck="false" placeholder="Sök sidor och förklaringar" aria-label="Sök i dashboarden">
+        <input class="search" id="search" type="text" autocomplete="off" spellcheck="false" placeholder="Sök sidor och förklaringar" data-tp="Sök sidor och förklaringar" aria-label="Sök i dashboarden">
         <span class="kbd" id="kbd">Ctrl K</span>
         <div class="sres" id="sres" role="listbox"></div>
       </div>
@@ -580,7 +612,7 @@
           </button>
           <div class="drop" id="drop"></div>
         </div>
-        <button class="btn-p" id="topHelp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Brådskande hjälp</button>
+        <button class="btn-p" id="topHelp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span data-t>Brådskande hjälp</span></button>
       </div>
     </div>
 
@@ -609,13 +641,7 @@
 
     <div class="view" id="view-team"><div class="team" id="teamRoot"></div></div>
 
-    <div class="view" id="view-installningar">
-      <div class="empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
-        <h3>Inställningar</h3>
-        <p>Notiser, språk och kontoinställningar.<br>Kontakta din konsult för ändringar.</p>
-      </div>
-    </div>
+    <div class="view" id="view-installningar"><div class="set" id="setRoot"></div></div>
   </main>
 </div>
 
@@ -647,6 +673,45 @@ const fmt = n => Math.round(n || 0).toLocaleString('sv-SE');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const short = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.',',') + ' M' : n >= 1e3 ? Math.round(n/1e3) + ' k' : String(Math.round(n));
 
+// ── SPRÅK ──
+const EN = {
+  'Dashboard':'Dashboard','Statistik':'Statistics','Rapport':'Report','Dokument':'Documents','Chatt':'Chat','Team':'Team','Inställningar':'Settings',
+  'Översikt':'Overview','Granskning':'Audit','Kontakt':'Contact','Konto':'Account','Brådskande hjälp':'Urgent help','Sök sidor och förklaringar':'Search pages and explanations',
+  'Kundkonto':'Customer account','Medarbetare':'Team member','Ägare':'Owner',
+  'Din verksamhet i fokus.':'Your business in focus.','Följ prestationen, upptäck möjligheter och minimera förluster – i realtid.':'Follow performance, spot opportunities and minimise losses, in real time.',
+  'Vad det kostar er.':'What it costs you.','Uppskattad outnyttjad potential, uppdelad per område.':'Estimated untapped potential, split by area.',
+  'Slutrapporten.':'The final report.','Din fullständiga granskning genereras dag 7.':'Your full audit is generated on day 7.',
+  'Dokument.':'Documents.','Allt material från din granskning på ett ställe.':'All material from your audit in one place.',
+  'Chatta med oss.':'Chat with us.','Skriv till VD eller försäljningsansvarig, eller boka ett möte.':'Write to the CEO or head of sales, or book a meeting.',
+  'Team.':'Team.','Dela åtkomsten med dem du arbetar med.':'Share access with the people you work with.',
+  'Inställningar.':'Settings.','Anpassa utseende, språk och hur dashboarden beter sig.':'Adjust the look, language and how the dashboard behaves.',
+  'Välkommen tillbaka, ':'Welcome back, ',
+  'Hämtar teamet…':'Loading the team…','Har inte öppnat än':'Has not opened yet','Aktiv nu':'Active now','Senast aktiv ':'Last active ','idag ':'today ','i går':'yesterday','Fler val':'More options',
+  'Inbjudan skickad':'Invitation sent','Dyker upp här när personen gått med':'Shows up here once they have joined','Kopiera länk':'Copy link','Länk kopierad':'Link copied','Kopierad':'Copied',
+  'Du är medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något.':'You are a team member and see the same dashboard as the owner. You can read everything but change nothing.',
+  'Skicka en länk till den du vill bjuda in.':'Send a link to the person you want to invite.','Personen kan läsa, inget mer.':'They can read, nothing more.','Bjud in':'Invite',
+  'Ingen har fått åtkomst än.':'No one has access yet.','Ta bort åtkomst':'Remove access','Säker? Länken slutar fungera':'Sure? The link stops working',
+  'Välkommen till ':'Welcome to ','Du har blivit inbjuden att följa företagets dashboard. Du kan läsa allt men inte ändra något.':'You have been invited to follow the company dashboard. You can read everything but change nothing.',
+  'Ditt namn':'Your name','Gå med':'Join','Skriv ditt namn.':'Enter your name.',
+  'Utseende':'Appearance','Tema':'Theme','Mörkt':'Dark','Ljust':'Light','Automatiskt':'Automatic','Efter tid':'By time',
+  'Följer din enhet, mörkt eller ljust som den.':'Follows your device, dark or light like it.','Ljust 07–19, mörkt på kvällen och natten.':'Light 07–19, dark in the evening and night.',
+  'Textstorlek':'Text size','Normal':'Normal','Stor':'Large','Gör allt lite större.':'Makes everything a little larger.',
+  'Animationer':'Animations','Full':'Full','Minskad':'Reduced','Stänger av rörelser och övergångar.':'Turns off motion and transitions.',
+  'Välkomstanimation':'Welcome animation','På':'On','Av':'Off','Företagsnamnet som flyger in när du öppnar dashboarden.':'The company name that flies in when you open the dashboard.',
+  'Allmänt':'General','Språk':'Language','Svenska':'Swedish','English':'English','Gäller menyer och inställningar. Analysens egna texter är på svenska tills vidare.':'Applies to menus and settings. The analysis texts themselves are in Swedish for now.',
+  'Startsida':'Start page','Sidan som öppnas först.':'The page that opens first.',
+  'Företag':'Company','Åtkomst':'Access','Återställ inställningar':'Reset settings','Dina val sparas i den här webbläsaren.':'Your choices are saved in this browser.'
+};
+const t = s => (PREFS.lang === 'en' && EN[s]) || s;
+function applyLang() {
+  document.querySelectorAll('[data-t]').forEach(el => { if (!el.dataset.sv) el.dataset.sv = el.textContent.trim(); el.textContent = t(el.dataset.sv); });
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+  const ms = document.getElementById('meSub'); if (ms) ms.textContent = t(_data && _data.me && _data.me.role === 'member' ? 'Medarbetare' : 'Kundkonto');
+}
+// automatiskt tema: följ enheten och klockan
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (PREFS.theme === 'auto') applyPrefs(); });
+setInterval(() => { if (PREFS.theme === 'time') applyPrefs(); }, 60000);
+
 const VIEW_TEXT = {
   dashboard:    ['Din verksamhet i fokus.', 'Följ prestationen, upptäck möjligheter och minimera förluster – i realtid.'],
   statistik:    ['Vad det kostar er.', 'Uppskattad outnyttjad potential, uppdelad per område.'],
@@ -654,11 +719,11 @@ const VIEW_TEXT = {
   dokument:     ['Dokument.', 'Allt material från din granskning på ett ställe.'],
   chatt:        ['Chatta med oss.', 'Skriv till VD eller försäljningsansvarig, eller boka ett möte.'],
   team:         ['Team.', 'Dela åtkomsten med dem du arbetar med.'],
-  installningar:['Inställningar.', 'Notiser, språk och kontoinställningar.']
+  installningar:['Inställningar.', 'Anpassa utseende, språk och hur dashboarden beter sig.']
 };
 
 // ── COUNT-UP ──
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || PREFS.motion === 'reduced';
 function animateCountUp(el) {
   const target = parseFloat(el.dataset.target) || 0;
   const suffix = el.dataset.suffix || '';
@@ -680,17 +745,17 @@ let _prev = 'dashboard', _detailKey = null, _booted = false, _pushed = false;
 // Webbläsarhistorik är bara en bonus: i isolerade miljöer (t.ex. inbäddad förhandsvisning) kastar den fel
 const safeHist = (kind, state, url) => { try { history[kind](state, '', url); return true; } catch (e) { return false; } };
 function setHead() {
-  let [t, sub] = VIEW_TEXT[_view] || VIEW_TEXT.dashboard;
+  let [ti, sub] = VIEW_TEXT[_view] || VIEW_TEXT.dashboard; ti = t(ti); sub = t(sub);
   const name = _data?.audit?.companyName;
   if (_view === 'dashboard' && name) {
-    const d = new Date().toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
-    t = 'Välkommen tillbaka, ' + name; sub = d.charAt(0).toUpperCase() + d.slice(1);
+    const d = new Date().toLocaleDateString(PREFS.lang === 'en' ? 'en-GB' : 'sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
+    ti = t('Välkommen tillbaka, ') + name; sub = d.charAt(0).toUpperCase() + d.slice(1);
   }
   if (_view === 'detail' && _data) {
     const e = model().explain[_detailKey];
-    if (e) { t = e.title + '.'; sub = 'Så räknade vi, varför, och vad siffran betyder.'; }
+    if (e) { ti = e.title + '.'; sub = 'Så räknade vi, varför, och vad siffran betyder.'; }
   }
-  document.getElementById('title').textContent = t;
+  document.getElementById('title').textContent = ti;
   document.getElementById('subtitle').textContent = sub;
 }
 function switchView(name) {
@@ -705,6 +770,7 @@ function switchView(name) {
   if (name === 'statistik') renderStatsView();
   if (name === 'dokument') renderDocsView();
   if (name === 'team') renderTeam();
+  if (name === 'installningar') renderSettings();
   clearInterval(_chatTimer);
   if (name === 'chatt') { renderChat(); _chatTimer = setInterval(() => loadThread(false), 5000); }
   window.scrollTo({ top: 0 });
@@ -811,7 +877,7 @@ function applyBrand(audit) {
   document.getElementById('brandSub').textContent = audit.industry || 'Din granskning';
   const mem = _data && _data.me && _data.me.role === 'member' ? _data.me.name : null;
   document.getElementById('meName').textContent = mem || name;
-  document.getElementById('meSub').textContent = mem ? 'Medarbetare' : 'Kundkonto';
+  document.getElementById('meSub').textContent = t(mem ? 'Medarbetare' : 'Kundkonto');
   document.getElementById('avatar').textContent = initialsOf(mem || name);
   fitInline(bn, 150, 15, 11);
 }
@@ -1773,41 +1839,41 @@ async function teamApi(method, path, body) {
   return d;
 }
 function seenText(iso) {
-  if (!iso) return ['Har inte öppnat än', false];
+  if (!iso) return [t('Har inte öppnat än'), false];
   const mins = (Date.now() - new Date(iso).getTime()) / 6e4;
-  if (mins < 5) return ['Aktiv nu', true];
+  if (mins < 5) return [t('Aktiv nu'), true];
   const d = new Date(iso), days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
-  const t = d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
-  return ['Senast aktiv ' + (days <= 0 ? 'idag ' + t : days === 1 ? 'i går' : d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })), false];
+  const tm = d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+  return [t('Senast aktiv ') + (days <= 0 ? t('idag ') + tm : days === 1 ? t('i går') : d.toLocaleDateString(PREFS.lang === 'en' ? 'en-GB' : 'sv-SE', { day: 'numeric', month: 'short' })), false];
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch (_) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); } catch (__) {} x.remove(); } }
 let _team = null;
 async function renderTeam() {
   const root = document.getElementById('teamRoot');
-  if (!_team) root.innerHTML = '<div class="tnone">Hämtar teamet…</div>';
+  if (!_team) root.innerHTML = `<div class="tnone">${t('Hämtar teamet…')}</div>`;
   try { _team = await teamApi('GET', ''); } catch (e) { root.innerHTML = `<div class="tnone">${esc(e.message)}</div>`; return; }
   const owner = _team.me.role === 'owner';
-  const menu = id => `<button class="tdots" type="button" aria-label="Fler val" aria-haspopup="true" data-menu="${esc(id)}">⋯</button>`;
+  const menu = id => `<button class="tdots" type="button" aria-label="${t('Fler val')}" aria-haspopup="true" data-menu="${esc(id)}">⋯</button>`;
   const people = _team.members.map(m => { const [st, on] = seenText(m.lastSeenAt); return `<div class="trow"><div class="ta">${esc(initialsOf(m.name))}</div><div class="tn">${esc(m.name)}<small class="${on ? 'on' : ''}">${esc(st)}</small></div>${owner ? menu(m.id) : ''}</div>`; }).join('');
-  const pend = _team.pending.map(m => `<div class="trow pend"><div class="ta">?</div><div class="tn">Inbjudan skickad<small>Dyker upp här när personen gått med</small></div><button class="tc" type="button" data-copy="${esc(m.id)}">Kopiera länk</button>${menu(m.id)}</div>`).join('');
-  root.innerHTML = (owner ? '' : `<div class="tbanner">Du är medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något.</div>`) +
-    (owner ? `<div class="tinv"><p>Skicka en länk till den du vill bjuda in.<br>Personen kan läsa, inget mer.</p><button class="btn-p" type="button" id="tGo">Bjud in</button></div><div class="terr" id="tErr" role="alert"></div>` : '') +
-    pend + people + ((people || pend) ? '' : '<div class="tnone">Ingen har fått åtkomst än.</div>');
+  const pend = _team.pending.map(m => `<div class="trow pend"><div class="ta">?</div><div class="tn">${t('Inbjudan skickad')}<small>${t('Dyker upp här när personen gått med')}</small></div><button class="tc" type="button" data-copy="${esc(m.id)}">${t('Kopiera länk')}</button>${menu(m.id)}</div>`).join('');
+  root.innerHTML = (owner ? '' : `<div class="tbanner">${t('Du är medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något.')}</div>`) +
+    (owner ? `<div class="tinv"><p>${t('Skicka en länk till den du vill bjuda in.')}<br>${t('Personen kan läsa, inget mer.')}</p><button class="btn-p" type="button" id="tGo">${t('Bjud in')}</button></div><div class="terr" id="tErr" role="alert"></div>` : '') +
+    pend + people + ((people || pend) ? '' : `<div class="tnone">${t('Ingen har fått åtkomst än.')}</div>`);
   if (!owner) return;
   const err = document.getElementById('tErr'), byId = id => _team.pending.find(m => m.id === id);
   document.getElementById('tGo').onclick = async e => {
     e.target.disabled = true; err.textContent = '';
-    try { const d = await teamApi('POST', ''); await copyText(d.invite.link); await renderTeam(); const b = document.querySelector('[data-copy]'); if (b) { b.textContent = 'Länk kopierad'; } }
+    try { const d = await teamApi('POST', ''); await copyText(d.invite.link); await renderTeam(); const b = document.querySelector('[data-copy]'); if (b) { b.textContent = t('Länk kopierad'); } }
     catch (x) { err.textContent = x.message; e.target.disabled = false; }
   };
-  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { await copyText(byId(b.dataset.copy).link); b.textContent = 'Kopierad'; setTimeout(() => { if (b.isConnected) b.textContent = 'Kopiera länk'; }, 1800); });
+  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { await copyText(byId(b.dataset.copy).link); b.textContent = t('Kopierad'); setTimeout(() => { if (b.isConnected) b.textContent = t('Kopiera länk'); }, 1800); });
   root.querySelectorAll('[data-menu]').forEach(b => b.onclick = e => {
     e.stopPropagation(); const had = b.parentElement.querySelector('.tmenu'); root.querySelectorAll('.tmenu').forEach(x => x.remove()); if (had) return;
-    const m = document.createElement('div'); m.className = 'tmenu'; m.innerHTML = '<button type="button">Ta bort åtkomst</button>'; b.parentElement.appendChild(m);
+    const m = document.createElement('div'); m.className = 'tmenu'; m.innerHTML = `<button type="button">${t('Ta bort åtkomst')}</button>`; b.parentElement.appendChild(m);
     const rm = m.firstChild; rm.focus();
     rm.onclick = async ev => {
       ev.stopPropagation();
-      if (!rm.dataset.armed) { rm.dataset.armed = '1'; rm.textContent = 'Säker? Länken slutar fungera'; return; }
+      if (!rm.dataset.armed) { rm.dataset.armed = '1'; rm.textContent = t('Säker? Länken slutar fungera'); return; }
       rm.disabled = true; try { await teamApi('POST', `/${b.dataset.menu}/revoke`); await renderTeam(); } catch (x) { rm.textContent = x.message; }
     };
   });
@@ -1818,11 +1884,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 // Den inbjudne ser den här sidan tills hen godkänt
 function showInvite(company) {
   document.body.classList.add('locked');
-  document.getElementById('root').innerHTML = `<div class="center"><div class="join"><h2>Välkommen till ${esc(company)}</h2><p>Du har blivit inbjuden att följa företagets dashboard. Du kan läsa allt men inte ändra något.</p>
-    <input id="jName" maxlength="60" placeholder="Ditt namn" aria-label="Ditt namn" autocomplete="name"><button class="btn-p" type="button" id="jGo">Gå med</button><div class="terr" id="jErr" role="alert" style="text-align:center"></div></div></div>`;
+  document.getElementById('root').innerHTML = `<div class="center"><div class="join"><h2>${t('Välkommen till ')}${esc(company)}</h2><p>${t('Du har blivit inbjuden att följa företagets dashboard. Du kan läsa allt men inte ändra något.')}</p>
+    <input id="jName" maxlength="60" placeholder="${t('Ditt namn')}" aria-label="${t('Ditt namn')}" autocomplete="name"><button class="btn-p" type="button" id="jGo">${t('Gå med')}</button><div class="terr" id="jErr" role="alert" style="text-align:center"></div></div></div>`;
   const go = async () => {
     const name = document.getElementById('jName').value.trim(), err = document.getElementById('jErr'), btn = document.getElementById('jGo');
-    if (!name) { err.textContent = 'Skriv ditt namn.'; return; }
+    if (!name) { err.textContent = t('Skriv ditt namn.'); return; }
     btn.disabled = true; err.textContent = '';
     try {
       const r = await fetch('/api/team/accept', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-audit-token': token }, body: JSON.stringify({ name }) });
@@ -1834,6 +1900,45 @@ function showInvite(company) {
   document.getElementById('jName').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   document.getElementById('jName').focus();
 }
+
+// ── INSTÄLLNINGAR (sparas i webbläsaren) ──
+function seg(key, opts) {
+  return `<div class="seg" role="radiogroup" aria-label="${esc(key)}">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${String(PREFS[key]) === String(v)}" class="${String(PREFS[key]) === String(v) ? 'on' : ''}" data-k="${key}" data-v="${v}">${esc(t(l))}</button>`).join('')}</div>`;
+}
+function renderSettings() {
+  const root = document.getElementById('setRoot'); if (!root) return;
+  const row = (l, d, c) => `<div class="srow"><div class="sl">${esc(t(l))}${d ? `<small>${esc(t(d))}</small>` : ''}</div>${c}</div>`;
+  const themeDesc = PREFS.theme === 'auto' ? 'Följer din enhet, mörkt eller ljust som den.' : PREFS.theme === 'time' ? 'Ljust 07–19, mörkt på kvällen och natten.' : '';
+  const member = _data && _data.me && _data.me.role === 'member';
+  root.innerHTML = `<h3>${t('Utseende')}</h3>` +
+    row('Tema', themeDesc, seg('theme', [['dark', 'Mörkt'], ['light', 'Ljust'], ['auto', 'Automatiskt'], ['time', 'Efter tid']])) +
+    row('Textstorlek', '', seg('size', [['normal', 'Normal'], ['large', 'Stor']])) +
+    row('Animationer', PREFS.motion === 'reduced' ? 'Stänger av rörelser och övergångar.' : '', seg('motion', [['full', 'Full'], ['reduced', 'Minskad']])) +
+    row('Välkomstanimation', 'Företagsnamnet som flyger in när du öppnar dashboarden.', seg('intro', [[true, 'På'], [false, 'Av']])) +
+    `<h3>${t('Allmänt')}</h3>` +
+    row('Språk', 'Gäller menyer och inställningar. Analysens egna texter är på svenska tills vidare.', seg('lang', [['sv', 'Svenska'], ['en', 'English']])) +
+    row('Startsida', 'Sidan som öppnas först.', seg('home', [['dashboard', 'Dashboard'], ['statistik', 'Statistik'], ['chatt', 'Chatt']])) +
+    `<h3>${t('Konto')}</h3>` +
+    row('Företag', '', `<span class="sval">${esc(_data?.audit?.companyName || '–')}</span>`) +
+    row('Åtkomst', '', `<span class="sval">${t(member ? 'Medarbetare' : 'Ägare')}</span>`) +
+    `<button class="sreset" type="button" id="sReset">${t('Återställ inställningar')}</button><p class="snote">${t('Dina val sparas i den här webbläsaren.')}</p>`;
+  root.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; let v = b.dataset.v; if (v === 'true') v = true; else if (v === 'false') v = false;
+    PREFS[k] = v; savePrefs(); applyPrefs();
+    if (k === 'motion') reduceMotion = v === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (k === 'lang') { applyLang(); setHead(); _team = null; }
+    renderSettings();
+  });
+  document.getElementById('sReset').onclick = () => {
+    Object.assign(PREFS, { theme: 'dark', lang: 'sv', size: 'normal', motion: 'full', intro: true, home: 'dashboard' });
+    savePrefs(); applyPrefs(); reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches; applyLang(); setHead(); _team = null; renderSettings();
+  };
+}
+// startsidan öppnas första gången dashboarden är ritad
+let _homed = false;
+const _renderOrig = render;
+render = function () { _renderOrig.apply(this, arguments); applyLang(); if (!_homed) { _homed = true; if (PREFS.home && PREFS.home !== 'dashboard' && !IS_DEMO_HASH()) switchView(PREFS.home); } };
+const IS_DEMO_HASH = () => /[?&]start=dashboard/.test(location.search);
 
 // ── SÖK (Ctrl K): hoppa till sidor och förklaringar ──
 (function () {
