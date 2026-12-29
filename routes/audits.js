@@ -19,10 +19,12 @@ async function auditAuth(req, res, next) {
   const { data, error } = await supabase.from('audits').select(AUDIT_COLS).eq('access_token', token).single();
   if (data && !error) { req.audit = data; req.member = null; return next(); }
 
-  const { data: m } = await supabase.from('team_members').select('id, audit_id, name, last_seen_at').eq('access_token', token).eq('revoked', false).single();
+  const { data: m } = await supabase.from('team_members').select('id, audit_id, name, accepted, last_seen_at').eq('access_token', token).eq('revoked', false).single();
   if (!m) return res.status(401).json({ error: 'Invalid audit token' });
   const { data: a } = await supabase.from('audits').select(AUDIT_COLS).eq('id', m.audit_id).single();
   if (!a) return res.status(401).json({ error: 'Invalid audit token' });
+  // inbjudan som inte godkänts än: ingen åtkomst, bara besked så sidan kan visa "Gå med"
+  if (!m.accepted) return res.status(403).json({ pending: true, company: a.company_name });
 
   // senast aktiv: uppdateras högst var 2:a minut
   if (!m.last_seen_at || Date.now() - new Date(m.last_seen_at).getTime() > 120000) {

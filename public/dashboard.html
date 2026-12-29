@@ -418,26 +418,27 @@
     .b.mt b { display:flex; align-items:center; gap:8px; color:var(--gold); font-weight:500; margin-bottom:3px; }
     .b.mt svg { width:16px; height:16px; stroke-width:1.6; }
     /* team: medarbetare med åtkomst */
-    .team { display:grid; gap:18px; max-width:860px; }
-    .tcard { border-radius:14px; border:1px solid var(--line); background:linear-gradient(160deg, rgba(255,236,208,.06), rgba(255,236,208,.015)); }
-    .tcard h3 { font-family:var(--serif); font-weight:400; font-size:19px; padding:16px 18px 4px; }
-    .tcard > p { padding:0 18px 14px; font-size:13px; color:var(--sub); line-height:1.6; }
-    .tinv { display:grid; grid-template-columns:1fr 1fr auto; gap:10px; padding:0 18px 16px; align-items:center; }
-    .tinv input { min-width:0; height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:rgba(255,236,208,.05); color:var(--text); font:300 14px var(--sans); }
-    .tinv input:focus { outline:none; border-color:var(--line2); }
-    .tinv input:focus-visible, .trow button:focus-visible, .tinv button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
-    .tinv .btn-p { height:44px; padding:0 18px; white-space:nowrap; }
-    .terr { padding:0 18px 14px; font-size:12.5px; color:#e39a86; } .terr:empty { display:none; }
-    .trow { display:flex; align-items:center; gap:14px; padding:13px 18px; border-top:1px solid var(--line); flex-wrap:wrap; }
-    .trow .ta { width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center; font:500 13px var(--sans); color:#1a140c; background:linear-gradient(180deg,#e6cb9f,#bd9868); }
-    .trow .tn { flex:1; min-width:150px; font-size:14px; } .trow .tn small { display:block; font-size:12.5px; color:var(--sub); margin-top:2px; overflow-wrap:anywhere; }
-    .tst { font-size:12px; color:var(--sub); white-space:nowrap; } .tst.on { color:#9cc7a4; }
-    .tact { display:flex; gap:8px; flex-wrap:wrap; }
-    .trow button { background:none; border:1px solid var(--line2); color:var(--text); border-radius:8px; padding:6px 12px; font:300 12.5px var(--sans); cursor:pointer; white-space:nowrap; }
-    .trow button:hover { border-color:var(--gold); color:var(--gold); } .trow button.rm:hover { border-color:#e39a86; color:#e39a86; }
-    .tnote { padding:14px 18px; font-size:13px; line-height:1.6; color:var(--sub); border-top:1px solid var(--line); }
-    .tbanner { padding:12px 16px; border-radius:12px; border:1px solid var(--line2); background:rgba(216,185,138,.08); font-size:13px; line-height:1.55; }
-    @media (max-width:720px) { .tinv { grid-template-columns:1fr; } }
+    .team { max-width:600px; padding:8px 0 40px; }
+    .tinv { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--line2); margin-bottom:6px; }
+    .tinv p { font-size:14px; color:var(--sub); line-height:1.6; }
+    .tinv .btn-p { height:40px; padding:0 22px; border-radius:999px; white-space:nowrap; }
+    .terr { padding:10px 0 0; font-size:12.5px; color:#e39a86; } .terr:empty { display:none; }
+    .trow { display:flex; align-items:center; gap:16px; padding:20px 0; border-bottom:1px solid var(--line); position:relative; }
+    .trow .ta { width:44px; height:44px; flex:none; border-radius:50%; display:grid; place-items:center; font:400 16px var(--serif); color:var(--gold); border:1px solid var(--gold); }
+    .trow.pend .ta { border-style:dashed; color:var(--sub); border-color:var(--line2); }
+    .trow .tn { flex:1; min-width:0; font:400 19px var(--serif); } .trow .tn small { display:block; font:300 13px var(--sans); color:var(--sub); margin-top:3px; }
+    .tn small.on { color:#9cc7a4; } .tn small.on::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:#9cc7a4; margin-right:7px; vertical-align:1px; }
+    .trow > button.tc { background:none; border:1px solid var(--line2); color:var(--gold); border-radius:999px; padding:0 18px; height:34px; font:300 13px var(--sans); cursor:pointer; white-space:nowrap; }
+    .trow > button.tc:hover { border-color:var(--gold); }
+    .tdots { background:none; border:none; color:var(--sub); font-size:22px; line-height:1; cursor:pointer; padding:4px 6px; border-radius:8px; } .tdots:hover { color:var(--text); }
+    .tmenu { position:absolute; right:0; top:62px; z-index:5; min-width:190px; border-radius:12px; border:1px solid var(--line2); background:#16130f; padding:6px; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+    .tmenu button { display:block; width:100%; text-align:left; background:none; border:none; color:var(--text); padding:10px 12px; border-radius:8px; font:300 13.5px var(--sans); cursor:pointer; } .tmenu button:hover { background:rgba(216,185,138,.1); color:#e39a86; }
+    .tdots:focus-visible, .tc:focus-visible, .tmenu button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+    .tnone { padding:26px 0; font-size:14px; color:var(--sub); line-height:1.6; }
+    .tbanner { padding:12px 16px; border-radius:12px; border:1px solid var(--line2); background:rgba(216,185,138,.08); font-size:13px; line-height:1.55; margin-bottom:20px; }
+    .join { max-width:380px; margin:0 auto; text-align:center; } .join h2 { font:400 30px var(--serif); margin-bottom:10px; } .join p { color:var(--sub); font-size:14px; line-height:1.6; margin-bottom:22px; }
+    .join input { width:100%; height:46px; padding:0 16px; border-radius:12px; border:1px solid var(--line2); background:rgba(255,236,208,.05); color:var(--text); font:300 15px var(--sans); margin-bottom:12px; text-align:center; }
+    .join .btn-p { width:100%; height:46px; border-radius:999px; }
     .upc { align-self:stretch; display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:12px; border:1px solid var(--line2); background:rgba(216,185,138,.07); font-size:13px; }
     .upc div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .upc span { color:var(--sub); }
@@ -780,6 +781,7 @@ async function load() {
   showSkeleton('ditt företag');
   try {
     const r = await fetch('/api/dashboard', { headers: { 'x-audit-token': token } });
+    if (r.status === 403) { const j = await r.json().catch(() => ({})); if (j.pending) { endIntro(); showInvite(j.company || 'företaget'); return; } }
     if (!r.ok) throw new Error();
     _data = await r.json();
     await playIntro(_data.audit);
@@ -1756,15 +1758,14 @@ document.getElementById('bkX').onclick = closeBooking;
 document.getElementById('bookOv').addEventListener('click', e => { if (e.target.id === 'bookOv') closeBooking(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBooking(); });
 
-// ── TEAM: ägaren bjuder in anställda, de får en egen länk med läsåtkomst ──
-const DEMO_TEAM = { members: [{ id: 'd1', name: 'Maja Berg', email: 'maja@nordlund.se', link: location.origin + '/demo', createdAt: new Date(Date.now() - 6 * 864e5).toISOString(), lastSeenAt: new Date(Date.now() - 4 * 6e4).toISOString() },
-  { id: 'd2', name: 'Erik Sand', email: '', link: location.origin + '/demo', createdAt: new Date(Date.now() - 2 * 864e5).toISOString(), lastSeenAt: null }] };
+// ── TEAM: ägaren skickar en inbjudningslänk, den anställde godkänner och dyker då upp i listan ──
+const DEMO_TEAM = { members: [{ id: 'd1', name: 'Maja Berg', createdAt: '', lastSeenAt: new Date(Date.now() - 4 * 6e4).toISOString() }, { id: 'd2', name: 'Erik Sand', createdAt: '', lastSeenAt: new Date(Date.now() - 30 * 36e5).toISOString() }], pending: [] };
 async function teamApi(method, path, body) {
   if (IS_DEMO) {
     await new Promise(r => setTimeout(r, 200));
-    if (method === 'GET') return { me: { role: 'owner' }, max: 10, members: DEMO_TEAM.members };
-    if (path === '') { if (!body.name.trim()) throw new Error('Skriv namnet på den du vill ge åtkomst.'); const m = { id: 'd' + Date.now(), name: body.name.trim(), email: body.email || '', link: location.origin + '/demo', createdAt: new Date().toISOString(), lastSeenAt: null }; DEMO_TEAM.members.push(m); return { member: m }; }
-    DEMO_TEAM.members = DEMO_TEAM.members.filter(m => '/' + m.id + '/revoke' !== path); return { ok: true };
+    if (method === 'GET') return { me: { role: 'owner' }, max: 10, members: DEMO_TEAM.members, pending: DEMO_TEAM.pending };
+    if (path === '') { const m = { id: 'p' + Date.now(), createdAt: new Date().toISOString(), link: location.origin + '/demo' }; DEMO_TEAM.pending.push(m); return { invite: m }; }
+    DEMO_TEAM.members = DEMO_TEAM.members.filter(m => '/' + m.id + '/revoke' !== path); DEMO_TEAM.pending = DEMO_TEAM.pending.filter(m => '/' + m.id + '/revoke' !== path); return { ok: true };
   }
   const r = await fetch('/api/team' + path, { method, headers: { 'Content-Type': 'application/json', 'x-audit-token': token }, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json().catch(() => ({}));
@@ -1775,49 +1776,63 @@ function seenText(iso) {
   if (!iso) return ['Har inte öppnat än', false];
   const mins = (Date.now() - new Date(iso).getTime()) / 6e4;
   if (mins < 5) return ['Aktiv nu', true];
-  const d = new Date(iso), same = d.toDateString() === new Date().toDateString();
+  const d = new Date(iso), days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
   const t = d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
-  return ['Senast aktiv ' + (same ? 'idag ' + t : d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })), false];
+  return ['Senast aktiv ' + (days <= 0 ? 'idag ' + t : days === 1 ? 'i går' : d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })), false];
 }
+async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch (_) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); } catch (__) {} x.remove(); } }
 let _team = null;
-async function renderTeam(keepMsg) {
+async function renderTeam() {
   const root = document.getElementById('teamRoot');
-  if (!_team) root.innerHTML = '<div class="tcard"><p style="padding:18px">Hämtar teamet…</p></div>';
-  try { _team = await teamApi('GET', ''); } catch (e) { root.innerHTML = `<div class="tcard"><p style="padding:18px">${esc(e.message)}</p></div>`; return; }
-  const owner = _team.me.role === 'owner', list = _team.members;
-  const rows = list.map(m => { const [st, on] = seenText(m.lastSeenAt); return `<div class="trow"><div class="ta">${esc(initialsOf(m.name))}</div>
-      <div class="tn">${esc(m.name)}<small>${esc(m.email || 'Medarbetare')}</small></div><span class="tst${on ? ' on' : ''}">${esc(st)}</span>
-      ${owner ? `<div class="tact"><button type="button" data-copy="${esc(m.id)}">Kopiera länk</button><button type="button" data-mail="${esc(m.id)}">Maila länk</button><button type="button" class="rm" data-rm="${esc(m.id)}">Ta bort åtkomst</button></div>` : ''}</div>`; }).join('');
-  root.innerHTML = (owner ? '' : `<div class="tbanner">Du är inloggad som medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något eller bjuda in andra.</div>`) +
-    `<div class="tcard"><h3>${owner ? 'Bjud in anställda' : 'Teamet'}</h3>
-      <p>${owner ? 'Varje person får en egen länk till den här dashboarden. De kan titta på allt men inte ändra något.' : 'De som har åtkomst till dashboarden.'}</p>
-      ${owner ? `<form class="tinv" id="tInv"><input id="tName" maxlength="60" placeholder="Namn" aria-label="Namn" autocomplete="off"><input id="tMail" type="email" maxlength="120" placeholder="E-post (valfritt)" aria-label="E-post (valfritt)" autocomplete="off"><button class="btn-p" type="submit" id="tGo">Skapa åtkomst</button></form><div class="terr" id="tErr" role="alert"></div>` : ''}</div>
-    <div class="tcard"><h3>Med åtkomst${list.length ? ' · ' + list.length + ' av ' + _team.max : ''}</h3>
-      <div class="trow" style="border-top:1px solid var(--line)"><div class="ta">${esc(initialsOf(_data?.audit?.companyName || 'Du'))}</div><div class="tn">${esc(_data?.audit?.companyName || 'Ägare')}<small>Ägare, kan bjuda in och ta bort</small></div></div>
-      ${rows || '<div class="tnote">Ingen har fått åtkomst än.</div>'}
-      ${owner ? '<div class="tnote">Den som har länken kommer in. Ta bort åtkomsten när någon slutar, så slutar länken fungera direkt.</div>' : ''}</div>`;
+  if (!_team) root.innerHTML = '<div class="tnone">Hämtar teamet…</div>';
+  try { _team = await teamApi('GET', ''); } catch (e) { root.innerHTML = `<div class="tnone">${esc(e.message)}</div>`; return; }
+  const owner = _team.me.role === 'owner';
+  const menu = id => `<button class="tdots" type="button" aria-label="Fler val" aria-haspopup="true" data-menu="${esc(id)}">⋯</button>`;
+  const people = _team.members.map(m => { const [st, on] = seenText(m.lastSeenAt); return `<div class="trow"><div class="ta">${esc(initialsOf(m.name))}</div><div class="tn">${esc(m.name)}<small class="${on ? 'on' : ''}">${esc(st)}</small></div>${owner ? menu(m.id) : ''}</div>`; }).join('');
+  const pend = _team.pending.map(m => `<div class="trow pend"><div class="ta">?</div><div class="tn">Inbjudan skickad<small>Dyker upp här när personen gått med</small></div><button class="tc" type="button" data-copy="${esc(m.id)}">Kopiera länk</button>${menu(m.id)}</div>`).join('');
+  root.innerHTML = (owner ? '' : `<div class="tbanner">Du är medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något.</div>`) +
+    (owner ? `<div class="tinv"><p>Skicka en länk till den du vill bjuda in.<br>Personen kan läsa, inget mer.</p><button class="btn-p" type="button" id="tGo">Bjud in</button></div><div class="terr" id="tErr" role="alert"></div>` : '') +
+    pend + people + ((people || pend) ? '' : '<div class="tnone">Ingen har fått åtkomst än.</div>');
   if (!owner) return;
-  const err = document.getElementById('tErr'); if (keepMsg) err.textContent = keepMsg;
-  document.getElementById('tInv').onsubmit = async e => {
-    e.preventDefault(); const btn = document.getElementById('tGo'); btn.disabled = true; err.textContent = '';
-    try { await teamApi('POST', '', { name: document.getElementById('tName').value, email: document.getElementById('tMail').value }); await renderTeam(); }
-    catch (x) { err.textContent = x.message; btn.disabled = false; }
+  const err = document.getElementById('tErr'), byId = id => _team.pending.find(m => m.id === id);
+  document.getElementById('tGo').onclick = async e => {
+    e.target.disabled = true; err.textContent = '';
+    try { const d = await teamApi('POST', ''); await copyText(d.invite.link); await renderTeam(); const b = document.querySelector('[data-copy]'); if (b) { b.textContent = 'Länk kopierad'; } }
+    catch (x) { err.textContent = x.message; e.target.disabled = false; }
   };
-  const byId = id => list.find(m => m.id === id);
-  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
-    const m = byId(b.dataset.copy);
-    try { await navigator.clipboard.writeText(m.link); } catch (_) { const t = document.createElement('textarea'); t.value = m.link; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); }
-    b.textContent = 'Kopierad'; setTimeout(() => { if (b.isConnected) b.textContent = 'Kopiera länk'; }, 1800);
+  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { await copyText(byId(b.dataset.copy).link); b.textContent = 'Kopierad'; setTimeout(() => { if (b.isConnected) b.textContent = 'Kopiera länk'; }, 1800); });
+  root.querySelectorAll('[data-menu]').forEach(b => b.onclick = e => {
+    e.stopPropagation(); const had = b.parentElement.querySelector('.tmenu'); root.querySelectorAll('.tmenu').forEach(x => x.remove()); if (had) return;
+    const m = document.createElement('div'); m.className = 'tmenu'; m.innerHTML = '<button type="button">Ta bort åtkomst</button>'; b.parentElement.appendChild(m);
+    const rm = m.firstChild; rm.focus();
+    rm.onclick = async ev => {
+      ev.stopPropagation();
+      if (!rm.dataset.armed) { rm.dataset.armed = '1'; rm.textContent = 'Säker? Länken slutar fungera'; return; }
+      rm.disabled = true; try { await teamApi('POST', `/${b.dataset.menu}/revoke`); await renderTeam(); } catch (x) { rm.textContent = x.message; }
+    };
   });
-  root.querySelectorAll('[data-mail]').forEach(b => b.onclick = () => {
-    const m = byId(b.dataset.mail), co = _data?.audit?.companyName || 'oss';
-    const body = `Hej ${m.name.split(' ')[0]},\n\nHär är din personliga länk till vår dashboard hos ${co}:\n${m.link}\n\nDu kan titta på allt men inte ändra något. Dela inte länken med andra.`;
-    location.href = `mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent('Din åtkomst till dashboarden')}&body=${encodeURIComponent(body)}`;
-  });
-  root.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
-    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Säker? Länken slutar fungera'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Ta bort åtkomst'; } }, 4000); return; }
-    b.disabled = true; try { await teamApi('POST', `/${b.dataset.rm}/revoke`); await renderTeam(); } catch (x) { b.disabled = false; b.textContent = x.message; }
-  });
+}
+document.addEventListener('click', () => document.querySelectorAll('.tmenu').forEach(x => x.remove()));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.tmenu').forEach(x => x.remove()); });
+
+// Den inbjudne ser den här sidan tills hen godkänt
+function showInvite(company) {
+  document.body.classList.add('locked');
+  document.getElementById('root').innerHTML = `<div class="center"><div class="join"><h2>Välkommen till ${esc(company)}</h2><p>Du har blivit inbjuden att följa företagets dashboard. Du kan läsa allt men inte ändra något.</p>
+    <input id="jName" maxlength="60" placeholder="Ditt namn" aria-label="Ditt namn" autocomplete="name"><button class="btn-p" type="button" id="jGo">Gå med</button><div class="terr" id="jErr" role="alert" style="text-align:center"></div></div></div>`;
+  const go = async () => {
+    const name = document.getElementById('jName').value.trim(), err = document.getElementById('jErr'), btn = document.getElementById('jGo');
+    if (!name) { err.textContent = 'Skriv ditt namn.'; return; }
+    btn.disabled = true; err.textContent = '';
+    try {
+      const r = await fetch('/api/team/accept', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-audit-token': token }, body: JSON.stringify({ name }) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Något gick fel.');
+      document.body.classList.remove('locked'); load();
+    } catch (e) { err.textContent = e.message; btn.disabled = false; }
+  };
+  document.getElementById('jGo').onclick = go;
+  document.getElementById('jName').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  document.getElementById('jName').focus();
 }
 
 // ── SÖK (Ctrl K): hoppa till sidor och förklaringar ──

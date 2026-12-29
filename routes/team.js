@@ -9,34 +9,44 @@ const MAX_MEMBERS = 10;
 const ownerOnly = (req, res, next) => req.member ? res.status(403).json({ error: 'Bara kontots ägare kan hantera teamet.' }) : next();
 const origin = req => process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`;
 
-// Teamet. Länkarna (som ger åtkomst) och e-postadresserna visas bara för ägaren.
+// Teamet. Länkarna (som ger åtkomst) visas bara för ägaren.
 router.get('/', auditAuth, async (req, res) => {
-  const { data, error } = await supabase.from('team_members').select('id, name, email, access_token, created_at, last_seen_at')
+  const { data, error } = await supabase.from('team_members').select('id, name, accepted, access_token, created_at, last_seen_at')
     .eq('audit_id', req.audit.id).eq('revoked', false).order('created_at', { ascending: true });
   if (error) return res.status(500).json({ error: 'Kunde inte hämta teamet.' });
   const owner = !req.member;
+  const rows = data || [];
   res.json({
     me: owner ? { role: 'owner' } : { role: 'member', name: req.member.name },
     max: MAX_MEMBERS,
-    members: (data || []).map(m => ({
-      id: m.id, name: m.name, createdAt: m.created_at, lastSeenAt: m.last_seen_at,
-      ...(owner ? { email: m.email || '', link: `${origin(req)}/dashboard/${m.access_token}` } : {})
-    }))
+    members: rows.filter(m => m.accepted).map(m => ({ id: m.id, name: m.name, createdAt: m.created_at, lastSeenAt: m.last_seen_at })),
+    pending: owner ? rows.filter(m => !m.accepted).map(m => ({ id: m.id, createdAt: m.created_at, link: `${origin(req)}/dashboard/${m.access_token}` })) : []
   });
 });
 
+// Ägaren skapar en inbjudningslänk. Personen får åtkomst först när hen godkänt den.
 router.post('/', auditAuth, ownerOnly, async (req, res) => {
-  const name = String(req.body?.name || '').trim().slice(0, 60);
-  const email = String(req.body?.email || '').trim().slice(0, 120);
-  if (!name) return res.status(400).json({ error: 'Skriv namnet på den du vill ge åtkomst.' });
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'E-postadressen ser inte rätt ut.' });
   const { count } = await supabase.from('team_members').select('id', { count: 'exact', head: true }).eq('audit_id', req.audit.id).eq('revoked', false);
   if ((count || 0) >= MAX_MEMBERS) return res.status(400).json({ error: `Max ${MAX_MEMBERS} personer. Ta bort någon först.` });
   const access_token = crypto.randomBytes(18).toString('hex');
-  const { data, error } = await supabase.from('team_members').insert({ audit_id: req.audit.id, name, email: email || null, access_token }).select().single();
-  if (error) return res.status(500).json({ error: 'Kunde inte skapa åtkomsten. Försök igen.' });
-  pushToOwner({ title: `${req.audit.company_name} bjöd in ${name}`, message: 'Ny medarbetare med åtkomst till dashboarden.', priority: 3, tags: ['busts_in_silhouette'] }).catch(() => {});
-  res.json({ member: { id: data.id, name, email: email || '', createdAt: data.created_at, lastSeenAt: null, link: `${origin(req)}/dashboard/${access_token}` } });
+  const { data, error } = await supabase.from('team_members').insert({ audit_id: req.audit.id, access_token }).select().single();
+  if (error) return res.status(500).json({ error: 'Kunde inte skapa inbjudan. Försök igen.' });
+  res.json({ invite: { id: data.id, createdAt: data.created_at, link: `${origin(req)}/dashboard/${access_token}` } });
+});
+
+// Den inbjudne godkänner och skriver sitt namn. Tokenen är själva inbjudan.
+router.post('/accept', async (req, res) => {
+  const token = req.headers['x-audit-token'];
+  const name = String(req.body?.name || '').trim().slice(0, 60);
+  if (!token) return res.status(401).json({ error: 'Länken saknas.' });
+  if (!name) return res.status(400).json({ error: 'Skriv ditt namn.' });
+  const { data: m } = await supabase.from('team_members').select('id, audit_id, accepted').eq('access_token', token).eq('revoked', false).single();
+  if (!m) return res.status(401).json({ error: 'Inbjudan gäller inte längre. Be om en ny länk.' });
+  if (m.accepted) return res.json({ ok: true });
+  await supabase.from('team_members').update({ accepted: true, name, accepted_at: new Date().toISOString(), last_seen_at: new Date().toISOString() }).eq('id', m.id);
+  const { data: a } = await supabase.from('audits').select('company_name').eq('id', m.audit_id).single();
+  pushToOwner({ title: `${a ? a.company_name : 'En kund'}: ${name} gick med`, message: 'Ny medarbetare med åtkomst till dashboarden.', priority: 3, tags: ['busts_in_silhouette'] }).catch(() => {});
+  res.json({ ok: true });
 });
 
 router.post('/:id/revoke', auditAuth, ownerOnly, async (req, res) => {
