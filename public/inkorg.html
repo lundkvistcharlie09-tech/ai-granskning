@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Inkorg – AI-granskning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  :root { --bg:#0a0908; --panel:linear-gradient(160deg, rgba(255,236,208,.06), rgba(255,236,208,.015)); --line:rgba(216,185,138,.15); --line2:rgba(216,185,138,.32);
+    --gold:#d8b98a; --text:#efe6d6; --sub:#938878; --faint:#5f564b; --pos:#9cc7a4; --warn:#e39a86; --serif:'Newsreader', Georgia, serif; --sans:'Inter', system-ui, sans-serif; }
+  body { font-family:var(--sans); font-weight:300; background:var(--bg); color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased; }
+  body::before { content:''; position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse 55% 38% at 88% -8%, rgba(216,185,138,.22), transparent 62%); }
+  button { font-family:inherit; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  .wrap { position:relative; max-width:1280px; margin:0 auto; padding:26px 28px 40px; }
+  .bar { display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:22px; }
+  h1 { font-family:var(--serif); font-weight:400; font-size:30px; letter-spacing:-.01em; margin-right:6px; }
+  .tabs { display:flex; gap:8px; }
+  .tab { display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:12px; border:1px solid var(--line); background:none; color:var(--sub); font-size:13.5px; cursor:pointer; }
+  .tab.on { color:#1a140c; border-color:transparent; background:linear-gradient(180deg,#e6cb9f,#bd9868); font-weight:500; }
+  .nb { min-width:19px; height:19px; padding:0 6px; border-radius:20px; background:var(--warn); color:#1a0f0b; font-size:11px; font-weight:600; display:none; align-items:center; justify-content:center; }
+  .nb.on { display:inline-flex; }
+  .links { margin-left:auto; display:flex; gap:16px; font-size:13px; }
+  .links a { color:var(--sub); text-decoration:none; } .links a:hover { color:var(--gold); }
+  .grid { display:grid; grid-template-columns:340px minmax(0,1fr); gap:20px; align-items:start; }
+  .card { border-radius:14px; border:1px solid var(--line); background:var(--panel); overflow:hidden; }
+  .card h2 { font-family:var(--serif); font-weight:400; font-size:19px; padding:16px 18px 10px; }
+  .th { display:block; width:100%; text-align:left; padding:13px 18px; border:none; border-top:1px solid var(--line); background:none; color:var(--text); cursor:pointer; font:inherit; }
+  .th:hover { background:rgba(216,185,138,.06); }
+  .th.on { background:linear-gradient(90deg, rgba(216,185,138,.16), rgba(216,185,138,.03)); }
+  .th-t { display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:14px; margin-bottom:3px; }
+  .th-s { font-size:12.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .empty { padding:22px 18px; font-size:13px; color:var(--sub); line-height:1.6; border-top:1px solid var(--line); }
+  .mt { padding:13px 18px; border-top:1px solid var(--line); font-size:13px; }
+  .mt b { font-weight:500; display:block; }
+  .mt span { color:var(--sub); display:block; margin-top:2px; line-height:1.5; }
+  .mt button { margin-top:8px; background:none; border:1px solid var(--line2); color:var(--text); border-radius:8px; padding:5px 11px; font:300 12px var(--sans); cursor:pointer; }
+  .mt button:hover { border-color:var(--warn); color:var(--warn); }
+  .conv { display:flex; flex-direction:column; height:min(760px, calc(100vh - 160px)); min-height:460px; }
+  .ch { padding:15px 20px; border-bottom:1px solid var(--line); font-family:var(--serif); font-size:21px; }
+  .ch small { display:block; font:300 12.5px var(--sans); color:var(--sub); margin-top:2px; }
+  .cm { flex:1; overflow-y:auto; padding:18px 20px; display:flex; flex-direction:column; gap:10px; }
+  .b { max-width:76%; padding:11px 15px; border-radius:16px; font-size:14px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .b small { display:block; font-size:11px; margin-top:5px; opacity:.6; }
+  .b.staff { align-self:flex-end; background:linear-gradient(180deg,#e6cb9f,#bd9868); color:#1a140c; border-bottom-right-radius:5px; }
+  .b.cust { align-self:flex-start; background:rgba(255,236,208,.07); border:1px solid var(--line); border-bottom-left-radius:5px; }
+  .b.meet { align-self:center; max-width:90%; border:1px dashed var(--line2); background:rgba(216,185,138,.08); border-radius:14px; }
+  .b.meet b { color:var(--gold); font-weight:500; display:block; margin-bottom:3px; }
+  .reply { display:flex; gap:10px; padding:14px 16px 12px; border-top:1px solid var(--line); align-items:flex-end; flex-wrap:wrap; }
+  textarea { flex:1; resize:none; min-height:44px; max-height:140px; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:rgba(255,236,208,.05); color:var(--text); font:300 14px/1.45 var(--sans); }
+  textarea:focus { outline:none; border-color:var(--line2); }
+  .send { height:44px; padding:0 20px; border-radius:12px; border:1px solid rgba(216,185,138,.55); background:linear-gradient(180deg,#e6cb9f,#bd9868); color:#1a140c; font:500 13.5px var(--sans); cursor:pointer; }
+  .send:disabled { opacity:.5; cursor:default; }
+  .err { flex-basis:100%; font-size:12.5px; color:var(--warn); } .err:empty { display:none; }
+  .none { margin:auto; text-align:center; color:var(--sub); font-size:14px; line-height:1.6; padding:30px; }
+  .login { max-width:360px; margin:16vh auto 0; padding:28px; text-align:center; }
+  .login input { width:100%; margin:16px 0 12px; padding:12px 14px; border-radius:10px; border:1px solid var(--line2); background:rgba(255,255,255,.04); color:var(--text); font:300 15px var(--sans); }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } .conv { height:70vh; } .links { margin-left:0; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PEOPLE = [{ id: 'charlie', name: 'Charlie', role: 'VD' }, { id: 'felix', name: 'Felix', role: 'Försäljningsansvarig' }];
+const TZ = 'Europe/Stockholm';
+const params = new URLSearchParams(location.search);
+let pw = ''; try { pw = sessionStorage.getItem('inkorgPw') || ''; } catch (e) {}
+let person = PEOPLE.some(p => p.id === params.get('person')) ? params.get('person') : 'charlie';
+let audit = params.get('audit') || null;
+let threads = [], unreadBy = { charlie: 0, felix: 0 }, meetings = [], sig = '';
+let timers = [];
+
+const stamp = iso => {
+  const d = new Date(iso), k = x => x.toLocaleDateString('sv-SE', { timeZone: TZ });
+  const t = d.toLocaleTimeString('sv-SE', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+  return k(d) === k(new Date()) ? t : d.toLocaleDateString('sv-SE', { timeZone: TZ, day: 'numeric', month: 'short' }) + ' ' + t;
+};
+async function api(method, path, body) {
+  const r = await fetch('/api/chat' + path, { method, headers: { 'Content-Type': 'application/json', 'x-admin-password': pw }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { const e = new Error('Fel lösenord'); e.auth = true; throw e; }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Något gick fel');
+  return d;
+}
+
+function showLogin(msg) {
+  timers.forEach(clearInterval); timers = [];
+  document.getElementById('app').innerHTML = `<div class="card login"><h1>Inkorg</h1><div style="color:var(--sub);font-size:13.5px;margin-top:6px">Skriv lösenordet för att svara kunderna.</div>
+    <input id="pw" type="password" autocomplete="current-password" aria-label="Lösenord"><button class="send" id="go" style="width:100%">Logga in</button><div class="err" id="le" style="margin-top:10px">${esc(msg || '')}</div></div>`;
+  const go = async () => { pw = document.getElementById('pw').value; try { sessionStorage.setItem('inkorgPw', pw); } catch (e) {} start(); };
+  document.getElementById('go').onclick = go;
+  document.getElementById('pw').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  document.getElementById('pw').focus();
+}
+
+function frame() {
+  document.getElementById('app').innerHTML = `
+    <div class="bar"><h1>Inkorg</h1><div class="tabs" id="tabs"></div>
+      <div class="links"><a href="/oversikt">Översikt</a><a href="/admin">Kunder</a></div></div>
+    <div class="grid"><div><div class="card"><h2>Samtal</h2><div id="threads"></div></div>
+      <div class="card" style="margin-top:20px"><h2>Bokade möten</h2><div id="meets"></div></div></div>
+      <div class="card conv" id="conv"></div></div>`;
+}
+function paintTabs() {
+  document.getElementById('tabs').innerHTML = PEOPLE.map(p => `<button class="tab${p.id === person ? ' on' : ''}" data-p="${p.id}" type="button">${esc(p.name)} · ${esc(p.role)}<span class="nb${unreadBy[p.id] ? ' on' : ''}">${unreadBy[p.id] || ''}</span></button>`).join('');
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { person = b.dataset.p; audit = null; sig = ''; history.replaceState(null, '', '/inkorg'); refreshAll(); });
+  const tot = unreadBy.charlie + unreadBy.felix; document.title = (tot ? `(${tot}) ` : '') + 'Inkorg – AI-granskning';
+}
+function paintThreads() {
+  const el = document.getElementById('threads');
+  el.innerHTML = threads.length ? threads.map(t => `<button class="th${t.auditId === audit ? ' on' : ''}" data-a="${esc(t.auditId)}" type="button">
+      <div class="th-t"><span>${esc(t.company)}</span><span class="nb${t.unread ? ' on' : ''}">${t.unread || ''}</span></div>
+      <div class="th-s">${t.last.sender === 'staff' ? 'Du: ' : ''}${esc(t.last.kind === 'meeting' ? 'Bokade ett möte' : t.last.body)}</div></button>`).join('')
+    : '<div class="empty">Inga samtal än. När en kund skriver till ' + esc(PEOPLE.find(p => p.id === person).name) + ' dyker det upp här.</div>';
+  el.querySelectorAll('.th').forEach(b => b.onclick = () => { audit = b.dataset.a; sig = ''; history.replaceState(null, '', `/inkorg?person=${person}&audit=${audit}`); paintThreads(); loadConv(true); });
+}
+function paintMeets() {
+  const el = document.getElementById('meets');
+  el.innerHTML = meetings.length ? meetings.map(m => `<div class="mt"><b>${esc(m.when)}</b><span>${esc(m.company)} · ${esc(m.reason)}</span><button type="button" data-c="${esc(m.id)}">Avboka</button></div>`).join('') : '<div class="empty">Inga kommande möten.</div>';
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Säker? Kunden får ett meddelande'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Avboka'; } }, 4000); return; }
+    b.disabled = true; try { await api('POST', `/staff/meetings/${b.dataset.c}/cancel`); refreshAll(); } catch (e) { b.textContent = e.message; }
+  });
+}
+
+async function loadLists() {
+  const [a, b, m] = await Promise.all([api('GET', '/staff/threads?person=' + person), api('GET', '/staff/threads?person=' + (person === 'charlie' ? 'felix' : 'charlie')), api('GET', '/staff/meetings?person=' + person)]);
+  threads = a.threads; meetings = m.meetings;
+  unreadBy[person] = a.threads.reduce((n, t) => n + t.unread, 0);
+  unreadBy[person === 'charlie' ? 'felix' : 'charlie'] = b.threads.reduce((n, t) => n + t.unread, 0);
+  paintTabs(); paintThreads(); paintMeets();
+}
+async function loadConv(force) {
+  const box = document.getElementById('conv');
+  if (!audit) { box.innerHTML = '<div class="none">Välj ett samtal till vänster.</div>'; return; }
+  const th = threads.find(t => t.auditId === audit);
+  const d = await api('GET', `/staff/${encodeURIComponent(audit)}/${person}`);
+  const last = d.messages[d.messages.length - 1], s = audit + person + d.messages.length + (last ? last.id : '');
+  if (!force && s === sig) return; sig = s;
+  const p = PEOPLE.find(x => x.id === person);
+  let cm = document.getElementById('cm');
+  if (!cm || box.dataset.k !== audit + person) {
+    box.dataset.k = audit + person;
+    box.innerHTML = `<div class="ch">${esc(th ? th.company : 'Kund')}<small>${esc(th ? th.industry : '')} · du svarar som ${esc(p.name)} (${esc(p.role)})</small></div><div class="cm" id="cm"></div>
+      <div class="reply"><textarea id="rIn" rows="1" maxlength="1000" placeholder="Svara som ${esc(p.name)}…" aria-label="Svar"></textarea><button class="send" id="rGo" type="button">Skicka</button><div class="err" id="rErr" role="alert"></div></div>`;
+    const inp = document.getElementById('rIn');
+    inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight) + 'px'; });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reply(); } });
+    document.getElementById('rGo').onclick = reply;
+    cm = document.getElementById('cm');
+  }
+  const near = cm.scrollHeight - cm.scrollTop - cm.clientHeight < 80;
+  cm.innerHTML = d.messages.map(m => m.kind === 'meeting'
+    ? `<div class="b meet"><b>Möte bokat</b>${esc(m.body.replace(/^Möte bokat: /, ''))}<small>${esc(stamp(m.createdAt))}</small></div>`
+    : `<div class="b ${m.sender === 'staff' ? 'staff' : 'cust'}">${esc(m.body)}<small>${esc(stamp(m.createdAt))}</small></div>`).join('') || '<div class="none">Inga meddelanden än.</div>';
+  if (force || near) cm.scrollTop = cm.scrollHeight;
+  loadLists().catch(() => {});   // läst-markeringen syns direkt i listan
+}
+async function reply() {
+  const inp = document.getElementById('rIn'), btn = document.getElementById('rGo'), err = document.getElementById('rErr');
+  const body = inp.value.trim(); if (!body || !audit) return;
+  btn.disabled = true; err.textContent = '';
+  try { await api('POST', `/staff/${encodeURIComponent(audit)}/${person}`, { body }); inp.value = ''; inp.style.height = 'auto'; await loadConv(true); }
+  catch (e) { err.textContent = e.message; }
+  btn.disabled = false; inp.focus();
+}
+async function refreshAll() { await loadLists(); await loadConv(true); }
+
+async function start() {
+  try {
+    frame(); await loadLists();
+    if (audit && !threads.some(t => t.auditId === audit)) { /* kund utan samtal än: öppna ändå */ }
+    await loadConv(true);
+    timers.forEach(clearInterval);
+    timers = [setInterval(() => { if (!document.hidden) loadLists().catch(() => {}); }, 8000), setInterval(() => { if (!document.hidden) loadConv(false).catch(() => {}); }, 5000)];
+  } catch (e) { if (e.auth) { try { sessionStorage.removeItem('inkorgPw'); } catch (_) {} showLogin(pw ? 'Fel lösenord' : ''); } else { document.getElementById('app').innerHTML = `<div class="none">${esc(e.message)}</div>`; } }
+}
+pw ? start() : showLogin('');
+</script>
+</body>
+</html>

@@ -41,6 +41,7 @@ app.use('/api/report', require('./routes/report'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/notes', require('./routes/notes'));
 app.use('/api/help', require('./routes/help'));
+app.use('/api/chat', require('./routes/chat'));
 app.use('/track', require('./routes/tracking'));
 
 // Serve dashboard HTML
@@ -56,6 +57,11 @@ app.get('/dashboard/:token', (req, res) => {
 // Report route – serves report.html for /dashboard/:token/report
 app.get('/dashboard/:token/report', (req, res) => {
   res.sendFile(__dirname + '/public/report.html');
+});
+
+// Inkorg för Charlie och Felix: svara kunder och se bokade möten
+app.get('/inkorg', (req, res) => {
+  res.sendFile(__dirname + '/public/inkorg.html');
 });
 
 // Admin panel
