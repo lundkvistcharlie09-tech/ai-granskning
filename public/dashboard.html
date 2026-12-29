@@ -417,6 +417,27 @@
     .b.mt { align-self:center; max-width:90%; background:rgba(216,185,138,.08); border:1px dashed var(--line2); color:var(--text); border-radius:14px; }
     .b.mt b { display:flex; align-items:center; gap:8px; color:var(--gold); font-weight:500; margin-bottom:3px; }
     .b.mt svg { width:16px; height:16px; stroke-width:1.6; }
+    /* team: medarbetare med åtkomst */
+    .team { display:grid; gap:18px; max-width:860px; }
+    .tcard { border-radius:14px; border:1px solid var(--line); background:linear-gradient(160deg, rgba(255,236,208,.06), rgba(255,236,208,.015)); }
+    .tcard h3 { font-family:var(--serif); font-weight:400; font-size:19px; padding:16px 18px 4px; }
+    .tcard > p { padding:0 18px 14px; font-size:13px; color:var(--sub); line-height:1.6; }
+    .tinv { display:grid; grid-template-columns:1fr 1fr auto; gap:10px; padding:0 18px 16px; align-items:center; }
+    .tinv input { min-width:0; height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:rgba(255,236,208,.05); color:var(--text); font:300 14px var(--sans); }
+    .tinv input:focus { outline:none; border-color:var(--line2); }
+    .tinv input:focus-visible, .trow button:focus-visible, .tinv button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+    .tinv .btn-p { height:44px; padding:0 18px; white-space:nowrap; }
+    .terr { padding:0 18px 14px; font-size:12.5px; color:#e39a86; } .terr:empty { display:none; }
+    .trow { display:flex; align-items:center; gap:14px; padding:13px 18px; border-top:1px solid var(--line); flex-wrap:wrap; }
+    .trow .ta { width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center; font:500 13px var(--sans); color:#1a140c; background:linear-gradient(180deg,#e6cb9f,#bd9868); }
+    .trow .tn { flex:1; min-width:150px; font-size:14px; } .trow .tn small { display:block; font-size:12.5px; color:var(--sub); margin-top:2px; overflow-wrap:anywhere; }
+    .tst { font-size:12px; color:var(--sub); white-space:nowrap; } .tst.on { color:#9cc7a4; }
+    .tact { display:flex; gap:8px; flex-wrap:wrap; }
+    .trow button { background:none; border:1px solid var(--line2); color:var(--text); border-radius:8px; padding:6px 12px; font:300 12.5px var(--sans); cursor:pointer; white-space:nowrap; }
+    .trow button:hover { border-color:var(--gold); color:var(--gold); } .trow button.rm:hover { border-color:#e39a86; color:#e39a86; }
+    .tnote { padding:14px 18px; font-size:13px; line-height:1.6; color:var(--sub); border-top:1px solid var(--line); }
+    .tbanner { padding:12px 16px; border-radius:12px; border:1px solid var(--line2); background:rgba(216,185,138,.08); font-size:13px; line-height:1.55; }
+    @media (max-width:720px) { .tinv { grid-template-columns:1fr; } }
     .upc { align-self:stretch; display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:12px; border:1px solid var(--line2); background:rgba(216,185,138,.07); font-size:13px; }
     .upc div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .upc span { color:var(--sub); }
@@ -537,7 +558,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Inställningar</a>
     </nav>
     <div class="plan" id="plan" hidden></div>
-    <div class="me"><div class="avatar" id="avatar">–</div><div><div class="me-n" id="meName">Ditt konto</div><div class="me-s">Kundkonto</div></div></div>
+    <div class="me"><div class="avatar" id="avatar">–</div><div><div class="me-n" id="meName">Ditt konto</div><div class="me-s" id="meSub">Kundkonto</div></div></div>
   </aside>
 
   <!-- MAIN -->
@@ -585,13 +606,7 @@
 
     <div class="view" id="view-chatt"><div class="chat" id="chatRoot"></div></div>
 
-    <div class="view" id="view-team">
-      <div class="empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M18 14.5a6 6 0 013.5 5.5"/></svg>
-        <h3>Team</h3>
-        <p>Bjud in teammedlemmar för att dela granskningstillgången.<br>Kontakta din konsult för att aktivera den här funktionen.</p>
-      </div>
-    </div>
+    <div class="view" id="view-team"><div class="team" id="teamRoot"></div></div>
 
     <div class="view" id="view-installningar">
       <div class="empty">
@@ -688,6 +703,7 @@ function switchView(name) {
   setHead();
   if (name === 'statistik') renderStatsView();
   if (name === 'dokument') renderDocsView();
+  if (name === 'team') renderTeam();
   clearInterval(_chatTimer);
   if (name === 'chatt') { renderChat(); _chatTimer = setInterval(() => loadThread(false), 5000); }
   window.scrollTo({ top: 0 });
@@ -791,8 +807,10 @@ function applyBrand(audit) {
   const bn = document.getElementById('brandName');
   bn.textContent = name;
   document.getElementById('brandSub').textContent = audit.industry || 'Din granskning';
-  document.getElementById('meName').textContent = name;
-  document.getElementById('avatar').textContent = initialsOf(name);
+  const mem = _data && _data.me && _data.me.role === 'member' ? _data.me.name : null;
+  document.getElementById('meName').textContent = mem || name;
+  document.getElementById('meSub').textContent = mem ? 'Medarbetare' : 'Kundkonto';
+  document.getElementById('avatar').textContent = initialsOf(mem || name);
   fitInline(bn, 150, 15, 11);
 }
 function endIntro() {
@@ -1737,6 +1755,70 @@ function paintBooking() {
 document.getElementById('bkX').onclick = closeBooking;
 document.getElementById('bookOv').addEventListener('click', e => { if (e.target.id === 'bookOv') closeBooking(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBooking(); });
+
+// ── TEAM: ägaren bjuder in anställda, de får en egen länk med läsåtkomst ──
+const DEMO_TEAM = { members: [{ id: 'd1', name: 'Maja Berg', email: 'maja@nordlund.se', link: location.origin + '/demo', createdAt: new Date(Date.now() - 6 * 864e5).toISOString(), lastSeenAt: new Date(Date.now() - 4 * 6e4).toISOString() },
+  { id: 'd2', name: 'Erik Sand', email: '', link: location.origin + '/demo', createdAt: new Date(Date.now() - 2 * 864e5).toISOString(), lastSeenAt: null }] };
+async function teamApi(method, path, body) {
+  if (IS_DEMO) {
+    await new Promise(r => setTimeout(r, 200));
+    if (method === 'GET') return { me: { role: 'owner' }, max: 10, members: DEMO_TEAM.members };
+    if (path === '') { if (!body.name.trim()) throw new Error('Skriv namnet på den du vill ge åtkomst.'); const m = { id: 'd' + Date.now(), name: body.name.trim(), email: body.email || '', link: location.origin + '/demo', createdAt: new Date().toISOString(), lastSeenAt: null }; DEMO_TEAM.members.push(m); return { member: m }; }
+    DEMO_TEAM.members = DEMO_TEAM.members.filter(m => '/' + m.id + '/revoke' !== path); return { ok: true };
+  }
+  const r = await fetch('/api/team' + path, { method, headers: { 'Content-Type': 'application/json', 'x-audit-token': token }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Något gick fel. Försök igen.');
+  return d;
+}
+function seenText(iso) {
+  if (!iso) return ['Har inte öppnat än', false];
+  const mins = (Date.now() - new Date(iso).getTime()) / 6e4;
+  if (mins < 5) return ['Aktiv nu', true];
+  const d = new Date(iso), same = d.toDateString() === new Date().toDateString();
+  const t = d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+  return ['Senast aktiv ' + (same ? 'idag ' + t : d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })), false];
+}
+let _team = null;
+async function renderTeam(keepMsg) {
+  const root = document.getElementById('teamRoot');
+  if (!_team) root.innerHTML = '<div class="tcard"><p style="padding:18px">Hämtar teamet…</p></div>';
+  try { _team = await teamApi('GET', ''); } catch (e) { root.innerHTML = `<div class="tcard"><p style="padding:18px">${esc(e.message)}</p></div>`; return; }
+  const owner = _team.me.role === 'owner', list = _team.members;
+  const rows = list.map(m => { const [st, on] = seenText(m.lastSeenAt); return `<div class="trow"><div class="ta">${esc(initialsOf(m.name))}</div>
+      <div class="tn">${esc(m.name)}<small>${esc(m.email || 'Medarbetare')}</small></div><span class="tst${on ? ' on' : ''}">${esc(st)}</span>
+      ${owner ? `<div class="tact"><button type="button" data-copy="${esc(m.id)}">Kopiera länk</button><button type="button" data-mail="${esc(m.id)}">Maila länk</button><button type="button" class="rm" data-rm="${esc(m.id)}">Ta bort åtkomst</button></div>` : ''}</div>`; }).join('');
+  root.innerHTML = (owner ? '' : `<div class="tbanner">Du är inloggad som medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något eller bjuda in andra.</div>`) +
+    `<div class="tcard"><h3>${owner ? 'Bjud in anställda' : 'Teamet'}</h3>
+      <p>${owner ? 'Varje person får en egen länk till den här dashboarden. De kan titta på allt men inte ändra något.' : 'De som har åtkomst till dashboarden.'}</p>
+      ${owner ? `<form class="tinv" id="tInv"><input id="tName" maxlength="60" placeholder="Namn" aria-label="Namn" autocomplete="off"><input id="tMail" type="email" maxlength="120" placeholder="E-post (valfritt)" aria-label="E-post (valfritt)" autocomplete="off"><button class="btn-p" type="submit" id="tGo">Skapa åtkomst</button></form><div class="terr" id="tErr" role="alert"></div>` : ''}</div>
+    <div class="tcard"><h3>Med åtkomst${list.length ? ' · ' + list.length + ' av ' + _team.max : ''}</h3>
+      <div class="trow" style="border-top:1px solid var(--line)"><div class="ta">${esc(initialsOf(_data?.audit?.companyName || 'Du'))}</div><div class="tn">${esc(_data?.audit?.companyName || 'Ägare')}<small>Ägare, kan bjuda in och ta bort</small></div></div>
+      ${rows || '<div class="tnote">Ingen har fått åtkomst än.</div>'}
+      ${owner ? '<div class="tnote">Den som har länken kommer in. Ta bort åtkomsten när någon slutar, så slutar länken fungera direkt.</div>' : ''}</div>`;
+  if (!owner) return;
+  const err = document.getElementById('tErr'); if (keepMsg) err.textContent = keepMsg;
+  document.getElementById('tInv').onsubmit = async e => {
+    e.preventDefault(); const btn = document.getElementById('tGo'); btn.disabled = true; err.textContent = '';
+    try { await teamApi('POST', '', { name: document.getElementById('tName').value, email: document.getElementById('tMail').value }); await renderTeam(); }
+    catch (x) { err.textContent = x.message; btn.disabled = false; }
+  };
+  const byId = id => list.find(m => m.id === id);
+  root.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const m = byId(b.dataset.copy);
+    try { await navigator.clipboard.writeText(m.link); } catch (_) { const t = document.createElement('textarea'); t.value = m.link; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); }
+    b.textContent = 'Kopierad'; setTimeout(() => { if (b.isConnected) b.textContent = 'Kopiera länk'; }, 1800);
+  });
+  root.querySelectorAll('[data-mail]').forEach(b => b.onclick = () => {
+    const m = byId(b.dataset.mail), co = _data?.audit?.companyName || 'oss';
+    const body = `Hej ${m.name.split(' ')[0]},\n\nHär är din personliga länk till vår dashboard hos ${co}:\n${m.link}\n\nDu kan titta på allt men inte ändra något. Dela inte länken med andra.`;
+    location.href = `mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent('Din åtkomst till dashboarden')}&body=${encodeURIComponent(body)}`;
+  });
+  root.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Säker? Länken slutar fungera'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Ta bort åtkomst'; } }, 4000); return; }
+    b.disabled = true; try { await teamApi('POST', `/${b.dataset.rm}/revoke`); await renderTeam(); } catch (x) { b.disabled = false; b.textContent = x.message; }
+  });
+}
 
 // ── SÖK (Ctrl K): hoppa till sidor och förklaringar ──
 (function () {

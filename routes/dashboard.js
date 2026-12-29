@@ -39,6 +39,7 @@ router.get('/', (req, res, next) => {
     const dayNumber = Math.min(7, Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1));
 
     res.json({
+      me: req.member ? { role: 'member', name: req.member.name } : { role: 'owner' },
       audit: {
         id: req.audit.id,
         companyName: req.audit.company_name,
