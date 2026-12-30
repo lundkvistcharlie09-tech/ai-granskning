@@ -288,7 +288,7 @@ REGLER FÖR kpi_cards:
 - Skapa ETT kort per unikt mål kunden har (max 5 kort)
 - Om kunden bara har ett mål → ett kort
 - Välj color baserat på ämne: "blue" för trafik/synlighet, "green" för lojalitet/återköp, "amber" för problem/fel, "yellow" för konvertering/intäkt, "purple" för tid/admin
-- Värdena ska vara REALISTISKA estimat baserade på bransch och kundens beskrivning – inte påhittade siffror. Om du inte kan estimera, sätt value till "–" och note till "samlas in under granskning"
+- Uppskatta ALDRIG. Sätt value alltid till "–" och note till "samlas in under granskning". Inga siffror får hittas på. Sätt trend alltid till null
 - Trend ska bara sättas om det finns en rimlig riktning att visa, annars null`;
 
     const response = await openai.chat.completions.create({

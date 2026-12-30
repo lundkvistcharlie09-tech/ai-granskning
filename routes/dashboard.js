@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const supabase = require('../lib/supabase');
 const { auditAuth } = require('./audits');
-const { calculateFunnel, findDropoffStep, estimateManualTime, calculateHealthScore } = require('../lib/tracker');
+const { calculateFunnel, findDropoffStep } = require('../lib/tracker');
 
 // GET /api/dashboard – Returns all data for the live dashboard
 // Requires x-audit-token header
@@ -21,17 +21,6 @@ router.get('/', (req, res, next) => {
     ]);
 
     const funnel = calculateFunnel(pageviews.events);
-    const manualTime = estimateManualTime(emails, bookings);
-
-    const metrics = {
-      noShowRate: bookings.noShowRate,
-      avgEmailResponseHours: emails.avgResponseHours,
-      conversionRate: pageviews.conversionRate,
-      unansweredEmailPct: emails.unansweredPct,
-      manualHoursPerWeek: manualTime.total
-    };
-
-    const healthScore = calculateHealthScore(metrics);
 
     // Day number
     const now = new Date();
@@ -57,22 +46,16 @@ router.get('/', (req, res, next) => {
         welcomeGoals: req.audit.welcome_goals || '',
         welcomeChallenges: req.audit.welcome_challenges || '',
         welcomeExpectations: req.audit.welcome_expectations || '',
-        companyResearch: req.audit.company_research || null,
-        lostRevenueData: req.audit.lost_revenue_data || null
+        companyResearch: { found: !!(req.audit.company_research && req.audit.company_research.found) }
       },
-      kpis: {
-        visitors: pageviews.uniqueVisitors,
-        conversionRate: pageviews.conversionRate,
-        noShowRate: bookings.noShowRate,
-        unansweredEmails: emails.unansweredCount
+      // Bara det som faktiskt registrerats. Saknas underlag är värdet null, aldrig en uppskattning.
+      facts: {
+        bookings: { total: bookings.total, noShows: bookings.noShows, noShowRate: bookings.total > 0 ? bookings.noShowRate : null, perDay: bookings.perDay },
+        emails: { total: emails.total, unanswered: emails.unansweredCount, avgResponseHours: emails.avgResponseMinutes > 0 ? Math.round(emails.avgResponseMinutes / 60 * 10) / 10 : null, categories: emails.categories },
+        site: { visitors: pageviews.uniqueVisitors, pageviews: pageviews.totalPageviews, conversions: pageviews.convertedSessions, conversionRate: pageviews.uniqueVisitors > 0 ? pageviews.conversionRate : null }
       },
       funnel,
       dropoffStep: findDropoffStep(funnel),
-      bookingsPerDay: bookings.perDay,
-      emailCategories: emails.categories,
-      manualTime,
-      healthScore,
-      insights: await getInsights(auditId),
       reportReady: dayNumber >= 7 && req.audit.report_url != null
     });
 
@@ -108,7 +91,8 @@ async function getPageviewData(auditId) {
     events: allEvents,
     uniqueVisitors: uniqueSessions,
     totalPageviews: pageviews.length,
-    conversionRate
+    conversionRate,
+    convertedSessions
   };
 }
 
