@@ -283,6 +283,25 @@ applyPrefs();})();
     .doc-n { font-family:var(--serif); font-size:17px; margin-bottom:2px; }
     .doc-m { font-size:12px; color:var(--sub); }
     .doc .badge { margin:0 0 0 auto; }
+    .doc.lock { opacity:.55; }
+    .dact { margin-left:auto; display:flex; gap:8px; }
+    .dact button, .dback { background:none; border:1px solid var(--line2); color:var(--text); border-radius:999px; padding:0 18px; height:34px; font:300 13px var(--sans); cursor:pointer; display:inline-flex; align-items:center; gap:7px; white-space:nowrap; }
+    .dact button:hover, .dback:hover { border-color:var(--gold); color:var(--gold); }
+    .dact .dopen { background:linear-gradient(180deg,#e6cb9f,#bd9868); color:#1a140c; border-color:transparent; font-weight:500; } .dact .dopen:hover { color:#1a140c; filter:brightness(1.05); }
+    .dact svg { width:15px; height:15px; margin:0; color:currentColor; }
+    .dact button:focus-visible, .dback:focus-visible, .dbar .btn-p:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+    .dbar { display:flex; justify-content:space-between; align-items:center; gap:12px; max-width:820px; margin:0 auto 18px; flex-wrap:wrap; }
+    .dbar .btn-p { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 20px; border-radius:999px; } .dbar .btn-p svg { width:16px; height:16px; }
+    .paper { max-width:820px; margin:0 auto 40px; background:#fffdf9; color:#21190f; border-radius:8px; padding:56px 64px 60px; border-top:6px solid #a8895c; box-shadow:0 18px 50px rgba(0,0,0,.35); font-family:var(--sans); font-weight:400; }
+    .paper .pco { font-size:13px; color:#8a6a3a; } .paper h1 { font:400 36px/1.15 var(--serif); margin:6px 0 8px; }
+    .paper .psub { font-size:16px; color:#6e6455; } .paper .pmeta { font-size:12.5px; color:#6e6455; margin:8px 0 6px; padding-bottom:22px; border-bottom:1px solid #a8895c; }
+    .paper h2 { font:500 21px var(--serif); margin:34px 0 12px; } .paper h2::after { content:''; display:block; width:28px; height:2px; background:#a8895c; margin-top:8px; }
+    .paper p { font-size:14.5px; line-height:1.75; margin:0 0 12px; } .paper ul { margin:0 0 14px 22px; } .paper li { font-size:14.5px; line-height:1.7; margin-bottom:5px; }
+    .pcall { background:#f6efe2; border-left:3px solid #a8895c; padding:16px 20px; font-size:15px; line-height:1.7; margin:0 0 14px; }
+    .pkv > div { display:flex; justify-content:space-between; gap:24px; padding:10px 0; border-bottom:1px solid #e3d9c6; font-size:14px; line-height:1.55; } .pkv small { display:block; font-size:12px; color:#6e6455; margin-top:2px; } .pkv b { font-weight:500; text-align:right; max-width:50%; }
+    .ptw { overflow-x:auto; margin:0 0 14px; } .paper table { width:100%; border-collapse:collapse; font-size:13.5px; } .paper th { background:#f6efe2; text-align:left; font-weight:500; padding:9px 10px; } .paper td { padding:10px; border-bottom:1px solid #e3d9c6; } .paper td+td, .paper th+th { text-align:right; } .paper td:last-child, .paper th:last-child { text-align:left; }
+    .ptl > div { display:flex; gap:22px; padding:14px 0; border-bottom:1px solid #e3d9c6; } .ptl em { font-style:normal; font-weight:500; color:#8a6a3a; width:70px; flex:none; font-size:13.5px; } .ptl strong { display:block; font-weight:500; font-size:14.5px; } .ptl span { display:block; font-size:13.5px; color:#6e6455; line-height:1.6; margin-top:3px; }
+    @media (max-width:720px) { .paper { padding:32px 22px 36px; } .paper h1 { font-size:28px; } .doc { flex-wrap:wrap; } .dact { margin-left:0; } .pkv > div { flex-direction:column; gap:4px; } .pkv b { text-align:left; max-width:none; } }
     .empty { text-align:center; padding:70px 20px; }
     .empty svg { width:44px; height:44px; color:var(--faint); stroke-width:1.2; margin-bottom:16px; }
     .empty h3 { font-family:var(--serif); font-weight:400; font-size:24px; margin-bottom:8px; }
@@ -1482,7 +1501,7 @@ function render() {
   if (first && !reduceMotion) document.querySelectorAll('#root .card').forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: i * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
   setTimeout(runCountUps, 80);
   if (_view === 'statistik') renderStatsView();
-  if (_view === 'dokument') renderDocsView();
+  if (_view === 'dokument') renderDocsView(_openDoc);
   refreshPeople();
   if (_view === 'detail') { const e = m.explain[_detailKey]; if (e) renderDetail(e); }
   if (!_booted) {
@@ -1600,20 +1619,160 @@ function renderStatsView() {
 }
 
 // ── DOKUMENT-VY ──
-function renderDocsView() {
-  const name = _data?.audit?.companyName || 'Företag';
-  const day = _data?.audit?.dayNumber || 1;
-  const docs = [
-    { n: `Välkomstanalys – ${name}`, m: 'Skapad dag 1', b: 'Klar' },
-    { n: `Daglig rapport – dag ${day}`, m: 'Uppdateras varje dag', b: 'Aktiv' },
-    { n: 'Slutrapport', m: 'Genereras dag 7', b: day >= 7 ? 'Klar' : 'Väntar' }
-  ];
-  document.getElementById('docList').innerHTML = docs.map(d => `
-    <div class="doc">
+// ── DOKUMENT: byggs av granskningens egna data, kan öppnas här och laddas ner som PDF ──
+const DOC_DEFS = [
+  { key: 'start', title: 'Välkomstanalys', from: 1, sub: 'Era mål, vår första bedömning och planen för veckan.' },
+  { key: 'dag5', title: 'Delrapport dag 5', from: 5, sub: 'Vad som hänt hittills, vad vi hittat och vad som är säkert.' },
+  { key: 'slut', title: 'Slutrapport', from: 7, sub: 'Sammanfattning av hela veckan, slutsatser och rekommendationer.' }
+];
+const srcLabel = s => s === 'measured' ? 'Uppmätt' : s === 'research' ? 'Research' : 'Uppskattat';
+function docDay() {
+  const m = IS_DEMO && /[?&]dag=(\d)/.exec(location.search);
+  return m ? Math.min(7, +m[1]) : (_data?.audit?.dayNumber || 1);
+}
+function docDate(n) {
+  const s = _data?.audit?.startDate ? new Date(_data.audit.startDate) : new Date();
+  return new Date(s.getTime() + (n - 1) * 864e5).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' });
+}
+function confidenceCount(M) {
+  let used = 0, est = 0;
+  Object.values(M.explain).forEach(e => (e.inputs || []).forEach(i => { if (i.src !== 'calc') { used++; if (i.src === 'assumption') est++; } }));
+  return { used, est };
+}
+function planEntries(N) {
+  const plan = _data?.audit?.aiWelcomeAnalysis?.audit_plan;
+  const out = [];
+  (plan || []).forEach(p => {
+    const m = /(\d+)\D+(\d+)?/.exec(p.day || ''); if (!m) return;
+    const a = +m[1], b = m[2] ? +m[2] : a; if (a > N) return;
+    const to = Math.min(b, N), label = a === to ? `Dag ${a}` : `Dag ${a}–${to}`;
+    out.push({ day: label, title: p.focus || 'Granskning', text: (p.ai_will_check || []).slice(0, 4).join(' · ') || p.why || '' });
+  });
+  return out;
+}
+function dayFacts(N) {
+  const a = _data.audit, k = _data.kpis || {}, perDay = (_data.bookingsPerDay || []).filter(b => !b.isFuture);
+  const sum = perDay.reduce((s, b) => s + (b.count || 0), 0), facts = [];
+  if (perDay.length && sum) facts.push(`${fmt(sum)} bokningar registrerade över ${perDay.length} dagar.`);
+  if (k.visitors) facts.push(`${fmt(k.visitors)} besökare på hemsidan.`);
+  if (k.unansweredEmails) facts.push(`${fmt(k.unansweredEmails)} obesvarade mejl.`);
+  return facts;
+}
+function timelineBlock(N) {
+  const items = [{ day: 'Dag 1', title: 'Granskningen startar', text: `${docDate(1)}. Välkomstanalys gjord utifrån era mål och er bransch. ${_data.audit.setupComplete ? 'Mätningen är kopplad med läsåtkomst.' : 'Mätningen väntar på koppling.'}` }];
+  const pe = planEntries(N).filter(e => e.day !== 'Dag 1' || true);
+  if (pe.length) pe.forEach(e => { if (e.day === 'Dag 1') { items[0].text += ' ' + e.text; } else items.push(e); });
+  else if (N > 1) items.push({ day: `Dag 2–${N}`, title: 'Insamling och analys', text: 'Vi har samlat in data och räknat på den.' });
+  const facts = dayFacts(N); if (facts.length) items.push({ day: `Dag 1–${N}`, title: 'Det vi har mätt', text: facts.join(' ') });
+  return { t: 'timeline', items };
+}
+function problemsTable(M) {
+  const rows = M.problems.map(p => { const e = M.explain[p.key]; const inp = (e.inputs || []).filter(i => i.src !== 'calc'); const est = inp.some(i => i.src === 'assumption');
+    return [p.label, `~${fmt(p.week)} kr`, `~${fmt(p.year)} kr`, `${p.share} %`, est ? 'Uppskattat' : 'Uppmätt']; });
+  rows.push(['Totalt', `~${fmt(M.totalWeek)} kr`, `~${fmt(M.totalYear)} kr`, '100 %', '']);
+  return { t: 'table', head: ['Område', 'Per vecka', 'Per år', 'Andel', 'Underlag'], rows };
+}
+function certaintyBlocks(M) {
+  const c = confidenceCount(M), out = [];
+  out.push({ t: 'p', text: c.used ? `${c.used - c.est} av ${c.used} värden är uppmätta eller hämtade från offentliga källor. ${c.est} är uppskattningar för er bransch som byts ut mot era egna siffror när vi har dem.` : 'Underlaget samlas in.' });
+  const rows = []; M.problems.forEach(p => (M.explain[p.key].inputs || []).filter(i => i.src !== 'calc').forEach(i => rows.push([`${p.label}: ${i.label}`, i.value, (i.note && /^(Uppskattat|Research|Uppmätt)/.test(i.note) ? i.note : srcLabel(i.src) + (i.note ? ' – ' + i.note : ''))])));
+  if (rows.length) out.push({ t: 'kv', rows });
+  return out;
+}
+const DOC_ACTIONS = {
+  noshow: ['Skicka påminnelse via SMS dagen före och två timmar före besöket.', 'Inför bokningsavgift eller förskott för nya kunder.', 'Låt kunden avboka med ett klick, så tiden kan säljas igen.'],
+  admin: ['Automatisera bokningsbekräftelser och påminnelser.', 'Samla de vanligaste frågorna som färdiga svar.', 'Låt AI sortera inkorgen så ni bara läser det som kräver er.'],
+  inquiry: ['Skicka ett automatiskt första svar inom några minuter.', 'Sätt som mål att svara på alla förfrågningar inom fyra timmar.', 'Lägg en tydlig bokningslänk i varje svar.']
+};
+function buildDoc(key) {
+  const a = _data.audit, M = model(), an = a.aiWelcomeAnalysis || {}, N = docDay(), name = a.companyName || 'Företaget';
+  const def = DOC_DEFS.find(d => d.key === key), B = [];
+  const meta = `Skapad ${docDate(key === 'start' ? 1 : key === 'dag5' ? 5 : 7)}. Granskningen läser bara, den ändrar inget i era system.`;
+  const top = [...M.problems].sort((x, y) => y.year - x.year)[0];
+  if (key === 'start') {
+    B.push({ t: 'h', text: 'Det här vill ni uppnå' });
+    if (a.welcomeGoals) B.push({ t: 'p', text: a.welcomeGoals });
+    if (a.welcomeChallenges) B.push({ t: 'kv', rows: [['Utmaningar ni upplever', a.welcomeChallenges]] });
+    if (a.welcomeExpectations) B.push({ t: 'kv', rows: [['Det ni hoppas få ut av granskningen', a.welcomeExpectations]] });
+    if (!a.welcomeGoals && !a.welcomeChallenges && !a.welcomeExpectations) B.push({ t: 'p', text: 'Inga mål är inskrivna än.' });
+    if (an.real_problem) { B.push({ t: 'h', text: 'Vår första bedömning' }); B.push({ t: 'callout', text: an.real_problem });
+      if (an.customer_thinks) B.push({ t: 'p', text: `Ni tror att problemet är: ${an.customer_thinks}` });
+      if ((an.likely_root_causes || []).length) { B.push({ t: 'p', text: 'Trolig bakomliggande orsak:' }); B.push({ t: 'ul', items: an.likely_root_causes }); } }
+    if ((an.audit_plan || []).length) { B.push({ t: 'h', text: 'Planen för veckan' }); B.push({ t: 'timeline', items: an.audit_plan.map(p => ({ day: p.day || '', title: p.focus || '', text: [p.why, (p.ai_will_check || []).join(' · ')].filter(Boolean).join(' ') })) }); }
+    if ((an.online_checks || []).length) { B.push({ t: 'h', text: 'Det vi kontrollerar öppet på nätet' }); B.push({ t: 'ul', items: an.online_checks }); }
+    if (an.week_goal) { B.push({ t: 'h', text: 'Målet efter sju dagar' }); B.push({ t: 'p', text: an.week_goal }); }
+    if (an.ai_recommendation) B.push({ t: 'p', text: `Preliminär riktning: ${an.ai_recommendation}` });
+    B.push({ t: 'h', text: 'Så arbetar vi' }); B.push({ t: 'p', text: 'AI:n har bara läsåtkomst. Den analyserar och rapporterar, men ändrar eller skickar ingenting i era system. Siffror märks som uppmätta eller uppskattade, så ni ser vad som är säkert.' });
+  } else {
+    const days = key === 'slut' ? 7 : 5, c = confidenceCount(M);
+    B.push({ t: 'h', text: 'Sammanfattning' });
+    B.push({ t: 'callout', text: `${key === 'slut' ? 'Efter sju dagar' : 'Efter fem av sju dagar'} är den uppskattade outnyttjade potentialen för ${name} ungefär ${fmt(M.totalYear)} kr per år.${top ? ` Störst är ${top.label.toLowerCase()}, ${top.share} % av totalen.` : ''} Det är ett tak, inte en vinst ni kan räkna hem.` });
+    B.push({ t: 'p', text: c.used ? `Av de värden vi räknar på är ${c.used - c.est} av ${c.used} uppmätta eller hämtade från offentliga källor. Resten är uppskattningar för ${a.industry || 'er bransch'}.` : '' });
+    B.push({ t: 'h', text: key === 'slut' ? 'Vad som hände under veckan' : 'Vad som hänt hittills' }); B.push(timelineBlock(days));
+    B.push({ t: 'h', text: 'Vad vi hittat' }); B.push(problemsTable(M));
+    if (key === 'slut') {
+      B.push({ t: 'h', text: 'Det vi kom fram till' });
+      M.problems.forEach(p => { const e = M.explain[p.key]; B.push({ t: 'p', text: `${p.label}: ${e.insight || p.sub || ''}` });
+        if ((e.meaning || []).length) B.push({ t: 'p', text: e.meaning[0] });
+        if (e.formula) B.push({ t: 'kv', rows: [['Så räknade vi', e.formula]].concat((e.steps || []).map(s => [s.t, s.r])) }); });
+      if (M.explain.rating) B.push({ t: 'p', text: `Betyg på Google: ${M.explain.rating.value} ${M.explain.rating.unit}.` });
+    }
+    B.push({ t: 'h', text: 'Vad som är säkert och vad som är uppskattat' }); certaintyBlocks(M).forEach(x => B.push(x));
+    if (key === 'slut') {
+      B.push({ t: 'h', text: 'Rekommenderade nästa steg' });
+      M.problems.forEach(p => { if (DOC_ACTIONS[p.key]) { B.push({ t: 'p', text: p.label }); B.push({ t: 'ul', items: DOC_ACTIONS[p.key] }); } });
+      if (an.ai_recommendation) B.push({ t: 'p', text: `Vår preliminära bedömning av vilken sorts AI-lösning som passar: ${an.ai_recommendation}` });
+      B.push({ t: 'p', text: 'Förslagen är utgångspunkter. Vi rangordnar dem tillsammans med er efter vad som ger mest för minst arbete.' });
+    } else {
+      B.push({ t: 'h', text: 'Det som återstår' }); B.push({ t: 'ul', items: ['Fortsätta samla in data och byta uppskattningar mot uppmätta värden där det går.', 'Kontrollera slutsatserna mot era egna siffror.', 'Sammanställa slutrapporten med rekommendationer dag 7.'] });
+    }
+  }
+  return { title: def.title, company: name, subtitle: def.sub, meta, blocks: B.filter(b => !(b.t === 'p' && !b.text)) };
+}
+function blocksHtml(doc) {
+  const e = esc;
+  return doc.blocks.map(b => {
+    if (b.t === 'h') return `<h2>${e(b.text)}</h2>`;
+    if (b.t === 'p') return `<p>${e(b.text)}</p>`;
+    if (b.t === 'callout') return `<div class="pcall">${e(b.text)}</div>`;
+    if (b.t === 'ul') return `<ul>${b.items.map(i => `<li>${e(i)}</li>`).join('')}</ul>`;
+    if (b.t === 'kv') return `<div class="pkv">${b.rows.map(r => `<div><span>${e(r[0])}${r[2] ? `<small>${e(r[2])}</small>` : ''}</span><b>${e(r[1] || '')}</b></div>`).join('')}</div>`;
+    if (b.t === 'table') return `<div class="ptw"><table><thead><tr>${b.head.map(h => `<th>${e(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    if (b.t === 'timeline') return `<div class="ptl">${b.items.map(i => `<div><em>${e(i.day)}</em><div><strong>${e(i.title)}</strong>${i.text ? `<span>${e(i.text)}</span>` : ''}</div></div>`).join('')}</div>`;
+    return '';
+  }).join('');
+}
+async function downloadDoc(key, btn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = 'Skapar PDF…';
+  try {
+    const doc = buildDoc(key);
+    const r = await fetch('/api/documents/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-audit-token': token }, body: JSON.stringify({ doc }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Kunde inte skapa PDF.');
+    const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
+    a.href = url; a.download = `${doc.title} ${doc.company}.pdf`.replace(/[^\w åäöÅÄÖ.-]/g, '').replace(/ +/g, ' '); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    btn.textContent = 'Nedladdad';
+  } catch (e) { btn.textContent = e.message; }
+  setTimeout(() => { if (btn.isConnected) { btn.textContent = label; btn.disabled = false; } }, 2200);
+}
+let _openDoc = null;
+function renderDocsView(openKey) {
+  _openDoc = openKey || null;
+  const root = document.getElementById('docList'); if (!_data) return;
+  const day = docDay(), PDF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+  if (openKey) {
+    const doc = buildDoc(openKey);
+    root.innerHTML = `<div class="dbar"><button class="dback" type="button" id="dBack">← Alla dokument</button><button class="btn-p" type="button" id="dPdf">${PDF_ICON}Ladda ner PDF</button></div>
+      <article class="paper"><div class="pco">${esc(doc.company)}</div><h1>${esc(doc.title)}</h1><div class="psub">${esc(doc.subtitle)}</div><div class="pmeta">${esc(doc.meta)}</div>${blocksHtml(doc)}</article>`;
+    document.getElementById('dBack').onclick = () => { renderDocsView(); window.scrollTo({ top: 0 }); };
+    document.getElementById('dPdf').onclick = e => downloadDoc(openKey, e.currentTarget);
+    window.scrollTo({ top: 0 }); return;
+  }
+  root.innerHTML = DOC_DEFS.map(d => { const open = day >= d.from; return `<div class="doc${open ? '' : ' lock'}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>
-      <div><div class="doc-n">${esc(d.n)}</div><div class="doc-m">${esc(d.m)}</div></div>
-      <span class="badge">${esc(d.b)}</span>
-    </div>`).join('');
+      <div><div class="doc-n">${esc(d.title)}</div><div class="doc-m">${esc(d.sub)}</div></div>
+      ${open ? `<div class="dact"><button type="button" class="dopen" data-o="${d.key}">Öppna</button><button type="button" class="dpdf" data-p="${d.key}">${PDF_ICON}PDF</button></div>` : `<span class="badge">Öppnas dag ${d.from}</span>`}</div>`; }).join('');
+  root.querySelectorAll('[data-o]').forEach(b => b.onclick = () => renderDocsView(b.dataset.o));
+  root.querySelectorAll('[data-p]').forEach(b => b.onclick = () => downloadDoc(b.dataset.p, b));
 }
 
 
