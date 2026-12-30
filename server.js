@@ -159,6 +159,9 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3001;
+process.on('unhandledRejection', e => console.error('unhandledRejection', e));
+process.on('uncaughtException', e => console.error('uncaughtException', e));
+
 app.listen(PORT, () => {
   console.log(`AI-granskning server running on port ${PORT}`);
 });

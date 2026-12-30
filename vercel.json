@@ -4,7 +4,7 @@
     {
       "src": "server.js",
       "use": "@vercel/node",
-      "config": { "includeFiles": ["public/**", "sandbox/**"] }
+      "config": { "includeFiles": ["public/**", "sandbox/**", "node_modules/pdfkit/js/**"] }
     }
   ],
   "routes": [
