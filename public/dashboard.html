@@ -496,6 +496,28 @@ applyPrefs();})();
     .wdot { width:9px; height:9px; border-radius:50%; background:var(--line2); } .wn b, .wv b { font:400 17px var(--serif); } .wv b { font-size:24px; } .ws span { font-size:13.5px; }
     .wnote { margin-top:20px; font-size:12.5px; line-height:1.6; color:var(--sub); }
     @media (max-width:700px) { .wrow { grid-template-columns:14px 1fr; } .wv, .ws { grid-column:2; } }
+    /* ── Rörelse när man klickar runt. Allt stängs av med Minskad animation (html.calm). ── */
+    .view.enter { animation:vIn .34s cubic-bezier(.2,.7,.2,1); }
+    @keyframes vIn { from { opacity:0; transform:translateY(10px); } }
+    .view.enter .card, .view.enter .trow, .view.enter .wrow, .view.enter .dcard { animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards; }
+    .view.enter > :nth-child(1) .card:nth-child(1), .view.enter .card:nth-child(1), .view.enter .trow:nth-child(1), .view.enter .wrow:nth-child(1) { animation-delay:.03s; }
+    .view.enter .card:nth-child(2), .view.enter .trow:nth-child(2), .view.enter .wrow:nth-child(2) { animation-delay:.08s; }
+    .view.enter .card:nth-child(3), .view.enter .trow:nth-child(3), .view.enter .wrow:nth-child(3) { animation-delay:.13s; }
+    .view.enter .card:nth-child(4), .view.enter .trow:nth-child(4), .view.enter .wrow:nth-child(4) { animation-delay:.18s; }
+    .view.enter .card:nth-child(n+5), .view.enter .trow:nth-child(n+5), .view.enter .wrow:nth-child(n+5) { animation-delay:.23s; }
+    @keyframes rise { from { opacity:0; transform:translateY(14px) scale(.985); } }
+    .card.click, .stat.click { transition:border-color .25s, transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
+    .card.click:hover { transform:translateY(-3px); box-shadow:0 14px 34px rgba(0,0,0,.35); }
+    .card.click:active { transform:translateY(-1px) scale(.992); }
+    .nav a svg { transition:transform .25s cubic-bezier(.2,.7,.2,1); } .nav a:hover svg { transform:translateX(2px) scale(1.08); } .nav a:active { transform:scale(.97); }
+    .btn-p, .pp, .cchip, .tdots, .tc, .grp-new { transition:filter .2s, transform .15s, background .2s, border-color .2s; }
+    .btn-p:active, .cchip:active, .tc:active, .grp-new:active { transform:scale(.96); }
+    .pp:active { transform:scale(.985); }
+    .cm .b.new { animation:bIn .32s cubic-bezier(.2,.8,.3,1.2); transform-origin:bottom; } .cm .b.me.new { transform-origin:bottom right; } .cm .b.them.new { transform-origin:bottom left; }
+    @keyframes bIn { from { opacity:0; transform:translateY(8px) scale(.94); } }
+    .tmenu { animation:pop .18s cubic-bezier(.2,.8,.3,1.2); transform-origin:top right; } @keyframes pop { from { opacity:0; transform:scale(.92) translateY(-4px); } }
+    .cbox { animation:vIn .3s cubic-bezier(.2,.7,.2,1); }
+    .gform { animation:vIn .3s cubic-bezier(.2,.7,.2,1); }
     .rbadge { display:inline-block; margin-left:10px; padding:2px 9px; border-radius:20px; border:1px solid var(--gold); color:var(--gold); font:400 11.5px var(--sans); vertical-align:3px; }
     .grp-h { font-size:12px; color:var(--sub); padding:14px 12px 4px; border-top:1px solid var(--line); margin-top:8px; display:flex; align-items:center; }
     .grp-new { margin-left:auto; background:none; border:1px solid var(--line2); color:var(--gold); border-radius:20px; padding:3px 11px; font:400 12px var(--sans); cursor:pointer; }
@@ -796,7 +818,8 @@ function switchView(name) {
   if (name !== 'detail') _pushed = false;
   if (name !== 'detail') _prev = name;
   _view = name;
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.view').forEach(v => { v.classList.toggle('active', v.id === 'view-' + name); v.classList.remove('enter'); });
+  if (!reduceMotion) { const nv = document.getElementById('view-' + name); if (nv) { void nv.offsetWidth; nv.classList.add('enter'); clearTimeout(nv._enT); nv._enT = setTimeout(() => nv.classList.remove('enter'), 900); } }
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === (name === 'detail' ? _prev : name)));
   setHead();
   if (name === 'statistik') renderStatsView();
@@ -1705,7 +1728,8 @@ async function groupForm(g) {
 function paintGroup(d, force) {
   const cm = document.getElementById('cm'); if (!cm) return;
   const nearBottom = cm.scrollHeight - cm.scrollTop - cm.clientHeight < 80;
-  cm.innerHTML = d.messages.length ? d.messages.map(m => `<div class="b ${m.mine ? 'me' : 'them'}">${m.mine ? '' : `<span class="bn">${esc(m.name)}</span>`}${esc(m.body)}<small>${esc(stamp(m.createdAt))}</small></div>`).join('')
+  const seen = cm.querySelectorAll('.b').length;
+  cm.innerHTML = d.messages.length ? d.messages.map((m, i) => `<div class="b ${m.mine ? 'me' : 'them'}${seen && i >= seen ? ' new' : ''}">${m.mine ? '' : `<span class="bn">${esc(m.name)}</span>`}${esc(m.body)}<small>${esc(stamp(m.createdAt))}</small></div>`).join('')
     : '<div class="cempty"><h3>Inga meddelanden än</h3>Skriv det första. Bara de som är med i gruppen ser det.</div>';
   const mem = document.getElementById('gMem'); if (mem) mem.textContent = d.members.map(m => m.name).join(', ');
   const ed = document.getElementById('gEdit');
@@ -1738,9 +1762,10 @@ function paintMessages(msgs, force) {
   const nearBottom = cm.scrollHeight - cm.scrollTop - cm.clientHeight < 80;
   const p = _people.find(x => x.id === _chatPerson);
   const upc = _meets.length ? `<div class="upc">${_meets.map(m => `<div><span><b style="color:var(--text);font-weight:500">${esc(m.when)}</b> · ${esc(m.reason)}</span><button type="button" data-cancel="${esc(m.id)}">Avboka</button></div>`).join('')}</div>` : '';
-  const bubbles = msgs.map(m => m.kind === 'meeting'
+  const nSeen = cm.querySelectorAll('.b').length;
+  const bubbles = msgs.map((m, i) => m.kind === 'meeting'
     ? `<div class="b mt"><b>${CAL_ICON}Möte bokat</b>${esc(m.body.replace(/^Möte bokat: /, ''))}<small>${esc(stamp(m.createdAt))}</small></div>`
-    : `<div class="b ${m.sender === 'customer' ? 'me' : 'them'}">${esc(m.body)}<small>${esc(stamp(m.createdAt))}</small></div>`).join('');
+    : `<div class="b ${m.sender === 'customer' ? 'me' : 'them'}${nSeen && i >= nSeen ? ' new' : ''}">${esc(m.body)}<small>${esc(stamp(m.createdAt))}</small></div>`).join('');
   const empty = msgs.length ? '' : `<div class="cempty"><h3>Skriv till ${esc(p.name)}</h3>${esc(p.bookable ? 'Fråga, ge tips, berätta om något som inte fungerar, eller boka ett möte.' : 'Tipsa om någon som skulle behöva detta, eller fråga om upplägget.')}
     <div class="chips">${['Tipsa om ett företag som behöver detta', 'Jag har märkt ett fel på sidan', 'Jag vill ha tips'].map(t => `<button class="cchip" type="button" data-fill="${esc(t)}">${esc(t)}</button>`).join('')}${p.bookable ? `<button class="cchip" type="button" data-book="1">Jag vill boka ett möte</button>` : ''}</div></div>`;
   cm.innerHTML = upc + bubbles + empty;
