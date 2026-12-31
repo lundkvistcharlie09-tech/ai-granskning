@@ -790,12 +790,30 @@ function animateCountUp(el) {
     if (p < 1) requestAnimationFrame(step);
   })(start);
 }
+// Räknar upp första talet i en text ("6,4 h" -> 0 ... 6,4 h). Behåller decimaler och enhet.
+function countText(el, delay) {
+  if (reduceMotion || !el) return;
+  const txt = el.textContent, m = txt.match(/^(\D*?)(\d[\d\s\u00a0]*(?:,\d+)?)(.*)$/s);
+  if (!m) return;
+  const dec = (m[2].split(',')[1] || '').length, target = parseFloat(m[2].replace(/[\s\u00a0]/g, '').replace(',', '.'));
+  if (!isFinite(target) || target === 0) return;
+  const fmtN = v => v.toLocaleString('sv-SE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  el.textContent = m[1] + fmtN(0) + m[3];
+  setTimeout(() => {
+    const start = performance.now(), dur = 1100;
+    (function step(now) {
+      const p = Math.min((now - start) / dur, 1);
+      el.textContent = m[1] + fmtN(target * (1 - Math.pow(1 - p, 3))) + m[3];
+      if (p < 1) requestAnimationFrame(step); else el.textContent = txt;
+    })(start);
+  }, delay || 0);
+}
 function runCountUps() {
   document.querySelectorAll('.count-up').forEach((el, i) => setTimeout(() => animateCountUp(el), i * 110));
 }
 
 // ── NAVIGERING ──
-let _prev = 'dashboard', _detailKey = null, _booted = false, _pushed = false;
+let _zoomFrom = null, _prev = 'dashboard', _detailKey = null, _booted = false, _pushed = false;
 // Webbläsarhistorik är bara en bonus: i isolerade miljöer (t.ex. inbäddad förhandsvisning) kastar den fel
 const safeHist = (kind, state, url) => { try { history[kind](state, '', url); return true; } catch (e) { return false; } };
 function setHead() {
@@ -812,14 +830,16 @@ function setHead() {
   document.getElementById('title').textContent = ti;
   document.getElementById('subtitle').textContent = sub;
 }
-function switchView(name) {
+function switchView(name, zoomed) {
   if (document.body.classList.contains('locked') && name !== 'dashboard') return; // menyn är låst medan dashboarden byggs
   if (name !== 'detail' && location.hash) safeHist('replaceState', null, location.pathname + location.search);
   if (name !== 'detail') _pushed = false;
   if (name !== 'detail') _prev = name;
+  const leaving = _view === 'detail' && name !== 'detail';
   _view = name;
   document.querySelectorAll('.view').forEach(v => { v.classList.toggle('active', v.id === 'view-' + name); v.classList.remove('enter'); });
-  if (!reduceMotion) { const nv = document.getElementById('view-' + name); if (nv) { void nv.offsetWidth; nv.classList.add('enter'); clearTimeout(nv._enT); nv._enT = setTimeout(() => nv.classList.remove('enter'), 900); } }
+  if (!reduceMotion && leaving) { const nv = document.getElementById('view-' + name); if (nv && nv.animate) nv.animate([{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  else if (!reduceMotion && !(name === 'detail' && zoomed)) { const nv = document.getElementById('view-' + name); if (nv) { void nv.offsetWidth; nv.classList.add('enter'); clearTimeout(nv._enT); nv._enT = setTimeout(() => nv.classList.remove('enter'), 900); } }
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === (name === 'detail' ? _prev : name)));
   setHead();
   if (name === 'statistik') renderStatsView();
@@ -842,8 +862,23 @@ function showDetail(key) {
   const e = model().explain[key];
   if (!e) { switchView(_prev || 'dashboard'); return; }
   _detailKey = key;
-  switchView('detail');
+  const from = _zoomFrom; _zoomFrom = null;
+  switchView('detail', from);
   renderDetail(e);
+  zoomIn(from);
+  countText(document.querySelector('#detailGrid .dnum'), 350);
+  document.querySelectorAll('#detailGrid .irow-v').forEach((el, i) => countText(el, 600 + i * 120));
+}
+// Sidan zoomas upp från kortet man klickade på
+function zoomIn(from) {
+  const v = document.getElementById('view-detail');
+  if (reduceMotion || !from || !v.animate) return;
+  const r = v.getBoundingClientRect();
+  const ox = from.left + from.width / 2 - r.left, oy = from.top + from.height / 2 - r.top;
+  v.style.transformOrigin = ox + 'px ' + oy + 'px';
+  const a = v.animate([{ opacity: 0, transform: 'scale(.4)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  a.onfinish = a.oncancel = () => { v.style.transformOrigin = ''; };
+  const hero = v.querySelector('.dhero'); if (hero) hero.animate([{ borderColor: 'rgba(216,185,138,.9)' }, { borderColor: 'rgba(216,185,138,.2)' }], { duration: 900, easing: 'ease-out' });
 }
 function goBack() {
   if (_pushed) history.back();
@@ -855,10 +890,10 @@ window.addEventListener('popstate', ev => {
 });
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-explain]');
-  if (el) openDetail(el.dataset.explain);
+  if (el) { _zoomFrom = el.getBoundingClientRect(); openDetail(el.dataset.explain); }
 });
 document.addEventListener('keydown', ev => {
-  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('[data-explain]')) { ev.preventDefault(); openDetail(ev.target.dataset.explain); }
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('[data-explain]')) { ev.preventDefault(); _zoomFrom = ev.target.getBoundingClientRect(); openDetail(ev.target.dataset.explain); }
 });
 
 function chip(src) { return `<span class="chip ${src}" title="${esc(SRC[src][1])}">${SRC[src][0]}</span>`; }
@@ -868,7 +903,7 @@ function renderDetail(e) {
   document.getElementById('detailGrid').innerHTML = `
     <div class="c12"><button class="back" id="backBtn">${ICON.arrow} Tillbaka till ${prevLabel}</button></div>
     <div class="card dhero c12">
-      <div><div class="sb-k">${esc(e.title)}</div><div class="dv">${esc(e.value)}<small>${esc(e.unit)}</small></div></div>
+      <div><div class="sb-k">${esc(e.title)}</div><div class="dv"><span class="dnum">${esc(e.value)}</span><small>${esc(e.unit)}</small></div></div>
       <div class="conf"><b>Säkerhet: ${e.confidence.level}</b><small>${esc(e.confidence.note || 'Räknat från registrerade händelser')}</small></div>
     </div>
 
