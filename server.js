@@ -44,6 +44,7 @@ app.use('/api/help', require('./routes/help'));
 app.use('/api/chat', require('./routes/chat'));
 app.use('/api/team', require('./routes/team'));
 app.use('/api/documents', require('./routes/documents'));
+app.use('/api/groups', require('./routes/groups'));
 app.use('/track', require('./routes/tracking'));
 
 // Serve dashboard HTML

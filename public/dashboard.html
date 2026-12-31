@@ -487,6 +487,19 @@ applyPrefs();})();
     .tmenu button { display:block; width:100%; text-align:left; background:none; border:none; color:var(--text); padding:10px 12px; border-radius:8px; font:300 13.5px var(--sans); cursor:pointer; } .tmenu button:hover { background:rgba(216,185,138,.1); color:#e39a86; }
     .tdots:focus-visible, .tc:focus-visible, .tmenu button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
     .tnone { padding:26px 0; font-size:14px; color:var(--sub); line-height:1.6; }
+    #gEdit[hidden] { display:none; }
+    .rbadge { display:inline-block; margin-left:10px; padding:2px 9px; border-radius:20px; border:1px solid var(--gold); color:var(--gold); font:400 11.5px var(--sans); vertical-align:3px; }
+    .grp-h { font-size:12px; color:var(--sub); padding:14px 12px 4px; border-top:1px solid var(--line); margin-top:8px; display:flex; align-items:center; }
+    .grp-new { margin-left:auto; background:none; border:1px solid var(--line2); color:var(--gold); border-radius:20px; padding:3px 11px; font:400 12px var(--sans); cursor:pointer; }
+    .grp-new:hover { background:rgba(216,185,138,.1); } .grp-new:focus-visible, .gf-pick:focus-within { outline:2px solid var(--gold); outline-offset:2px; }
+    .pp-av.g { background:none; border:1px solid var(--gold); color:var(--gold); }
+    .b .bn { display:block; font-size:11.5px; opacity:.7; margin-bottom:3px; }
+    .gform { padding:26px; overflow-y:auto; flex:1; } .gform h3 { font:400 24px var(--serif); margin:0 0 18px; }
+    .gform input[type=text] { width:100%; box-sizing:border-box; padding:12px 14px; border-radius:10px; border:1px solid var(--line2); background:transparent; color:var(--text); font:300 15px var(--sans); }
+    .gform label.l { display:block; font-size:12.5px; color:var(--sub); margin:18px 0 8px; }
+    .gf-pick { display:flex; align-items:center; gap:12px; padding:9px 4px; border-bottom:1px solid var(--line); font-size:14.5px; cursor:pointer; } .gf-pick small { color:var(--sub); font-size:12px; }
+    .gf-pick input { accent-color:#bd9868; width:17px; height:17px; }
+    .gf-act { display:flex; gap:12px; align-items:center; margin-top:22px; } .gf-act .del { margin-left:auto; background:none; border:none; color:#e39a86; cursor:pointer; font:300 13px var(--sans); }
     .tbanner { padding:12px 16px; border-radius:12px; border:1px solid var(--line2); background:rgba(216,185,138,.08); font-size:13px; line-height:1.55; margin-bottom:20px; }
     .join { max-width:380px; margin:0 auto; text-align:center; } .join h2 { font:400 30px var(--serif); margin-bottom:10px; } .join p { color:var(--sub); font-size:14px; line-height:1.6; margin-bottom:22px; }
     .join input { width:100%; height:46px; padding:0 16px; border-radius:12px; border:1px solid var(--line2); background:rgba(255,236,208,.05); color:var(--text); font:300 15px var(--sans); margin-bottom:12px; text-align:center; }
@@ -710,7 +723,7 @@ const EN = {
   'Inbjudan skickad':'Invitation sent','Dyker upp här när personen gått med':'Shows up here once they have joined','Kopiera länk':'Copy link','Länk kopierad':'Link copied','Kopierad':'Copied',
   'Du är medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något.':'You are a team member and see the same dashboard as the owner. You can read everything but change nothing.',
   'Skicka en länk till den du vill bjuda in.':'Send a link to the person you want to invite.','Personen kan läsa, inget mer.':'They can read, nothing more.','Bjud in':'Invite',
-  'Ingen har fått åtkomst än.':'No one has access yet.','Ta bort åtkomst':'Remove access','Säker? Länken slutar fungera':'Sure? The link stops working',
+  'Ingen har fått åtkomst än.':'No one has access yet.','Ta bort åtkomst':'Remove access','Gör till ansvarig':'Make manager','Gör till medarbetare':'Make team member','Ansvarig':'Manager','Du är ansvarig. Du kan bjuda in medarbetare och skapa chattgrupper.':'You are a manager. You can invite team members and create chat groups.','Säker? Länken slutar fungera':'Sure? The link stops working',
   'Välkommen till ':'Welcome to ','Du har blivit inbjuden att följa företagets dashboard. Du kan läsa allt men inte ändra något.':'You have been invited to follow the company dashboard. You can read everything but change nothing.',
   'Ditt namn':'Your name','Gå med':'Join','Skriv ditt namn.':'Enter your name.',
   'Utseende':'Appearance','Tema':'Theme','Mörkt':'Dark','Ljust':'Light','Automatiskt':'Automatic','Efter tid':'By time',
@@ -726,7 +739,7 @@ const t = s => (PREFS.lang === 'en' && EN[s]) || s;
 function applyLang() {
   document.querySelectorAll('[data-t]').forEach(el => { if (!el.dataset.sv) el.dataset.sv = el.textContent.trim(); el.textContent = t(el.dataset.sv); });
   document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
-  const ms = document.getElementById('meSub'); if (ms) ms.textContent = t(_data && _data.me && _data.me.role === 'member' ? 'Medarbetare' : 'Kundkonto');
+  const ms = document.getElementById('meSub'); if (ms) ms.textContent = t(_data && _data.me && _data.me.role !== 'owner' ? (_data.me.role === 'admin' ? 'Ansvarig' : 'Medarbetare') : 'Kundkonto');
 }
 // automatiskt tema: följ enheten och klockan
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (PREFS.theme === 'auto') applyPrefs(); });
@@ -895,9 +908,9 @@ function applyBrand(audit) {
   const bn = document.getElementById('brandName');
   bn.textContent = name;
   document.getElementById('brandSub').textContent = audit.industry || 'Din granskning';
-  const mem = _data && _data.me && _data.me.role === 'member' ? _data.me.name : null;
+  const mem = _data && _data.me && _data.me.role !== 'owner' ? _data.me.name : null;
   document.getElementById('meName').textContent = mem || name;
-  document.getElementById('meSub').textContent = t(mem ? 'Medarbetare' : 'Kundkonto');
+  document.getElementById('meSub').textContent = t(mem ? (_data.me.role === 'admin' ? 'Ansvarig' : 'Medarbetare') : 'Kundkonto');
   document.getElementById('avatar').textContent = initialsOf(mem || name);
   fitInline(bn, 150, 15, 11);
 }
@@ -1483,7 +1496,7 @@ function renderDocsView(openKey) {
 
 // ── CHATT med VD och försäljningsansvarig + mötesbokning ──
 const CHAT_TZ = 'Europe/Stockholm';
-let _people = [], _chatPerson = 'charlie', _chatLast = '', _chatTimer = null, _meets = [];
+let _groups = [], _canGroup = false, _gView = null, _people = [], _chatPerson = 'charlie', _chatLast = '', _chatTimer = null, _meets = [];
 const hhmm = iso => new Date(iso).toLocaleTimeString('sv-SE', { timeZone: CHAT_TZ, hour: '2-digit', minute: '2-digit' });
 const dayKey = iso => new Date(iso).toLocaleDateString('sv-SE', { timeZone: CHAT_TZ });
 const stamp = iso => dayKey(iso) === dayKey(new Date().toISOString()) ? hhmm(iso)
@@ -1541,35 +1554,69 @@ async function chatApi(method, path, body) {
   return d;
 }
 
+const DEMO_GROUPS = { list: [{ id: 'g1', name: 'Butiken', members: 3, unread: 0, last: null, joined: true }], msgs: { g1: [{ id: 'm1', mine: false, name: 'Maja Berg', body: 'Kan någon ta mejlen i morgon bitti?', createdAt: new Date(Date.now() - 36e5).toISOString() }] }, seq: 10 };
+async function groupApi(method, path, body) {
+  if (IS_DEMO) {
+    const dg = DEMO_GROUPS, id = (path.split('/')[1] || '');
+    if (method === 'GET' && path === '') return { groups: dg.list, canCreate: true };
+    if (method === 'GET' && path === '/people') return { people: [{ key: 'owner', name: 'Du', roleLabel: 'Ägare' }, { key: 'd1', name: 'Maja Berg', roleLabel: 'Ansvarig' }, { key: 'd2', name: 'Erik Sand', roleLabel: 'Medarbetare' }] };
+    if (method === 'POST' && path === '') { const g = { id: 'g' + (++dg.seq), name: body.name, members: (body.members || []).length + 1, unread: 0, last: null, joined: true }; dg.list.push(g); dg.msgs[g.id] = []; return { group: g }; }
+    if (/\/messages$/.test(path)) {
+      if (method === 'GET') { const g = dg.list.find(x => x.id === id); return { group: g, canManage: true, joined: true, members: [{ key: 'owner', name: 'Du', roleLabel: 'Ägare' }, { key: 'd1', name: 'Maja Berg', roleLabel: 'Ansvarig' }], messages: dg.msgs[id] || [] }; }
+      (dg.msgs[id] = dg.msgs[id] || []).push({ id: 'm' + (++dg.seq), mine: true, name: 'Du', body: body.body, createdAt: new Date().toISOString() }); return { ok: true };
+    }
+    if (/\/delete$/.test(path)) { dg.list = dg.list.filter(x => x.id !== id); return { ok: true }; }
+    return { ok: true };
+  }
+  const r = await fetch('/api/groups' + path, { method, headers: { 'Content-Type': 'application/json', 'x-audit-token': token }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Något gick fel. Försök igen.');
+  return d;
+}
+const isGroup = id => String(id).startsWith('g:');
 async function refreshPeople() {
   try {
     const d = await chatApi('GET', '/people');
     _people = d.people || [];
-    const total = _people.reduce((n, p) => n + (p.unread || 0), 0);
+    try { const g = await groupApi('GET', ''); _groups = g.groups || []; _canGroup = !!g.canCreate; } catch (_) { _groups = []; }
+    const total = _people.reduce((n, p) => n + (p.unread || 0), 0) + _groups.reduce((n, g) => n + (g.unread || 0), 0);
     const nb = document.getElementById('chatBadge');
     nb.textContent = total || ''; nb.classList.toggle('on', total > 0);
     _people.forEach(p => { const el = document.querySelector(`.pp[data-p="${p.id}"] .nav-badge`); if (el) { el.textContent = p.unread || ''; el.classList.toggle('on', p.unread > 0); } });
+    _groups.forEach(g => { const el = document.querySelector(`.pp[data-p="g:${g.id}"] .nav-badge`); if (el) { const n = g.id === _chatPerson.slice(2) ? 0 : g.unread; el.textContent = n || ''; el.classList.toggle('on', n > 0); } });
   } catch (e) { /* tyst: chatten är en bonus, resten av dashboarden ska aldrig stanna av den */ }
 }
 
+function pplHtml(activeId) {
+  const grp = _groups.length || _canGroup ? `<div class="grp-h"><span>Teamet</span>${_canGroup ? '<button class="grp-new" id="grpNew" type="button">+ Ny grupp</button>' : ''}</div>` +
+    _groups.map(g => `<button class="pp${('g:' + g.id) === activeId ? ' on' : ''}" data-p="g:${esc(g.id)}" type="button"><span class="pp-av g">${esc(g.name[0].toUpperCase())}</span><span><div class="pp-n">${esc(g.name)}</div><div class="pp-r">${g.members} ${g.members === 1 ? 'person' : 'personer'}</div></span><span class="nav-badge${g.unread ? ' on' : ''}">${g.unread || ''}</span></button>`).join('') : '';
+  return _people.map(x => `<button class="pp${x.id === activeId ? ' on' : ''}" data-p="${x.id}" type="button"><span class="pp-av">${esc(x.name[0])}</span><span><div class="pp-n">${esc(x.name)}</div><div class="pp-r">${esc(x.role)}</div></span><span class="nav-badge${x.unread ? ' on' : ''}">${x.unread || ''}</span></button>`).join('') + grp +
+    '<div class="ppl-n">Svaren från oss kommer här i chatten. Är det akut? Använd knappen Brådskande hjälp.</div>';
+}
+function wireChatList(root) {
+  root.querySelectorAll('.pp').forEach(b => b.onclick = () => { _chatPerson = b.dataset.p; _gView = null; renderChat(); });
+  const nb = document.getElementById('grpNew'); if (nb) nb.onclick = () => groupForm(null);
+}
 async function renderChat() {
   const root = document.getElementById('chatRoot');
   if (!_people.length) await refreshPeople();
   if (!_people.length) { root.innerHTML = '<div class="card" style="grid-column:1/-1"><div class="cempty"><h3>Chatten är inte tillgänglig just nu</h3>Försök igen om en stund, eller använd Brådskande hjälp.</div></div>'; return; }
+  if (isGroup(_chatPerson)) {
+    const g = _groups.find(x => 'g:' + x.id === _chatPerson);
+    if (g) return renderGroup(root, g);
+    _chatPerson = _people[0].id;
+  }
   const p = _people.find(x => x.id === _chatPerson) || _people[0];
   _chatPerson = p.id; _chatLast = '';
   root.innerHTML = `
-    <div class="card ppl">
-      ${_people.map(x => `<button class="pp${x.id === p.id ? ' on' : ''}" data-p="${x.id}" type="button"><span class="pp-av">${esc(x.name[0])}</span><span><div class="pp-n">${esc(x.name)}</div><div class="pp-r">${esc(x.role)}</div></span><span class="nav-badge${x.unread ? ' on' : ''}">${x.unread || ''}</span></button>`).join('')}
-      <div class="ppl-n">Svaren kommer här i chatten. Är det akut? Använd knappen Brådskande hjälp.</div>
-    </div>
+    <div class="card ppl">${pplHtml(p.id)}</div>
     <div class="card cbox">
       <div class="ch"><span class="pp-av">${esc(p.name[0])}</span><div><div class="pp-n">${esc(p.name)}</div><div class="pp-r">${esc(p.role)}</div></div>
         ${p.bookable ? `<button class="btn-p" id="bookBtn" type="button">${CAL_ICON}Boka möte</button>` : ''}</div>
       <div class="cm" id="cm" aria-live="polite"></div>
       <div class="cin"><textarea id="cIn" rows="1" maxlength="1000" placeholder="Skriv till ${esc(p.name)}…" aria-label="Meddelande till ${esc(p.name)}"></textarea><button class="btn-p" id="cSend" type="button">Skicka</button><div class="cerr" id="cErr" role="alert"></div></div>
     </div>`;
-  root.querySelectorAll('.pp').forEach(b => b.onclick = () => { _chatPerson = b.dataset.p; renderChat(); });
+  wireChatList(root);
   const inp = document.getElementById('cIn');
   inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(120, inp.scrollHeight) + 'px'; });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
@@ -1578,9 +1625,72 @@ async function renderChat() {
   loadThread(true);
 }
 
+// ── Chattgrupper i teamet ──
+function renderGroup(root, g) {
+  _chatLast = '';
+  root.innerHTML = `
+    <div class="card ppl">${pplHtml('g:' + g.id)}</div>
+    <div class="card cbox">
+      <div class="ch"><span class="pp-av g">${esc(g.name[0].toUpperCase())}</span><div><div class="pp-n">${esc(g.name)}</div><div class="pp-r" id="gMem">${g.members} personer</div></div><button class="btn-p" id="gEdit" type="button" hidden>Hantera</button></div>
+      <div class="cm" id="cm" aria-live="polite"></div>
+      <div class="cin"><textarea id="cIn" rows="1" maxlength="1000" placeholder="Skriv till gruppen…" aria-label="Meddelande till gruppen ${esc(g.name)}"></textarea><button class="btn-p" id="cSend" type="button">Skicka</button><div class="cerr" id="cErr" role="alert"></div></div>
+    </div>`;
+  wireChatList(root);
+  const inp = document.getElementById('cIn');
+  inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = Math.min(120, inp.scrollHeight) + 'px'; });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+  document.getElementById('cSend').onclick = sendChat;
+  loadThread(true);
+}
+async function groupForm(g) {
+  const root = document.getElementById('chatRoot');
+  const box = root.querySelector('.cbox'); if (!box) return;
+  let ppl = []; try { ppl = (await groupApi('GET', '/people')).people || []; } catch (_) {}
+  const have = new Set(g ? (_gView ? _gView.members.map(m => m.key) : []) : []);
+  box.innerHTML = `<div class="gform"><h3>${g ? 'Hantera ' + esc(g.name) : 'Ny chattgrupp'}</h3>
+    ${g ? '' : '<label class="l" for="gName">Gruppens namn</label><input type="text" id="gName" maxlength="60" placeholder="Till exempel Butiken">'}
+    <label class="l">${g ? 'Vilka är med' : 'Vilka ska vara med? Du är alltid med.'}</label>
+    ${ppl.map(x => `<label class="gf-pick"><input type="checkbox" value="${esc(x.key)}"${have.has(x.key) ? ' checked' : ''}><span>${esc(x.name)} <small>${esc(x.roleLabel)}</small></span></label>`).join('') || '<div class="cempty">Ingen mer är med i teamet än. Bjud in någon på Team-sidan först.</div>'}
+    <div class="gf-act"><button class="btn-p" id="gSave" type="button">${g ? 'Spara' : 'Skapa grupp'}</button><button class="btn-s" id="gCancel" type="button" style="background:none;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:10px 16px;cursor:pointer">Avbryt</button>${g ? '<button class="del" id="gDel" type="button">Ta bort gruppen</button>' : ''}</div>
+    <div class="cerr" id="gErr" role="alert"></div></div>`;
+  const err = document.getElementById('gErr'), picked = () => [...box.querySelectorAll('.gf-pick input:checked')].map(i => i.value);
+  document.getElementById('gCancel').onclick = () => renderChat();
+  document.getElementById('gSave').onclick = async e => {
+    e.target.disabled = true; err.textContent = '';
+    try {
+      if (g) { const now = new Set(picked()); await groupApi('POST', `/${g.id}/members`, { add: [...now].filter(k => !have.has(k)), remove: [...have].filter(k => !now.has(k)) }); }
+      else { const d = await groupApi('POST', '', { name: document.getElementById('gName').value, members: picked() }); _chatPerson = 'g:' + d.group.id; }
+      await refreshPeople(); renderChat();
+    } catch (x) { err.textContent = x.message; e.target.disabled = false; }
+  };
+  const del = document.getElementById('gDel');
+  if (del) del.onclick = async () => {
+    if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Säker? Alla meddelanden försvinner'; return; }
+    try { await groupApi('POST', `/${g.id}/delete`); _chatPerson = _people[0].id; await refreshPeople(); renderChat(); } catch (x) { err.textContent = x.message; }
+  };
+  const nm = document.getElementById('gName'); if (nm) nm.focus();
+}
+function paintGroup(d, force) {
+  const cm = document.getElementById('cm'); if (!cm) return;
+  const nearBottom = cm.scrollHeight - cm.scrollTop - cm.clientHeight < 80;
+  cm.innerHTML = d.messages.length ? d.messages.map(m => `<div class="b ${m.mine ? 'me' : 'them'}">${m.mine ? '' : `<span class="bn">${esc(m.name)}</span>`}${esc(m.body)}<small>${esc(stamp(m.createdAt))}</small></div>`).join('')
+    : '<div class="cempty"><h3>Inga meddelanden än</h3>Skriv det första. Bara de som är med i gruppen ser det.</div>';
+  const mem = document.getElementById('gMem'); if (mem) mem.textContent = d.members.map(m => m.name).join(', ');
+  const ed = document.getElementById('gEdit');
+  if (ed) { ed.hidden = !d.canManage; ed.onclick = () => groupForm(_groups.find(x => 'g:' + x.id === _chatPerson)); }
+  if (!d.joined) { const i = document.getElementById('cIn'), sb = document.getElementById('cSend'); if (i) { i.disabled = true; i.placeholder = 'Du är inte med i gruppen'; } if (sb) sb.disabled = true; }
+  if (force || nearBottom) cm.scrollTop = cm.scrollHeight;
+}
+
 async function loadThread(force) {
   if (_view !== 'chatt' || document.hidden) return;
   try {
+    if (isGroup(_chatPerson)) {
+      const gd = await groupApi('GET', `/${_chatPerson.slice(2)}/messages`);
+      const gl = gd.messages[gd.messages.length - 1], gs = gd.messages.length + ':' + (gl ? gl.id : '') + ':' + gd.members.length;
+      _gView = gd; if (!force && gs === _chatLast) return;
+      _chatLast = gs; paintGroup(gd, force); refreshPeople(); return;
+    }
     const d = await chatApi('GET', `/${_chatPerson}/messages`);
     const last = d.messages[d.messages.length - 1];
     const sig = d.messages.length + ':' + (last ? last.id : '') + ':' + d.meetings.map(m => m.id).join(',');
@@ -1616,7 +1726,7 @@ async function sendChat() {
   const inp = document.getElementById('cIn'), btn = document.getElementById('cSend'), err = document.getElementById('cErr');
   const body = inp.value.trim(); if (!body) return;
   btn.disabled = true; err.textContent = '';
-  try { await chatApi('POST', `/${_chatPerson}/messages`, { body }); inp.value = ''; inp.style.height = 'auto'; await loadThread(true); }
+  try { if (isGroup(_chatPerson)) await groupApi('POST', `/${_chatPerson.slice(2)}/messages`, { body }); else await chatApi('POST', `/${_chatPerson}/messages`, { body }); inp.value = ''; inp.style.height = 'auto'; await loadThread(true); }
   catch (e) { err.textContent = e.message; }
   btn.disabled = false; inp.focus();
 }
@@ -1689,11 +1799,12 @@ document.getElementById('bookOv').addEventListener('click', e => { if (e.target.
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBooking(); });
 
 // ── TEAM: ägaren skickar en inbjudningslänk, den anställde godkänner och dyker då upp i listan ──
-const DEMO_TEAM = { members: [{ id: 'd1', name: 'Maja Berg', createdAt: '', lastSeenAt: new Date(Date.now() - 4 * 6e4).toISOString() }, { id: 'd2', name: 'Erik Sand', createdAt: '', lastSeenAt: new Date(Date.now() - 30 * 36e5).toISOString() }], pending: [] };
+const DEMO_TEAM = { members: [{ id: 'd1', name: 'Maja Berg', role: 'admin', createdAt: '', lastSeenAt: new Date(Date.now() - 4 * 6e4).toISOString() }, { id: 'd2', name: 'Erik Sand', role: 'member', createdAt: '', lastSeenAt: new Date(Date.now() - 30 * 36e5).toISOString() }], pending: [] };
 async function teamApi(method, path, body) {
   if (IS_DEMO) {
     await new Promise(r => setTimeout(r, 200));
-    if (method === 'GET') return { me: { role: 'owner' }, max: 10, members: DEMO_TEAM.members, pending: DEMO_TEAM.pending };
+    if (method === 'GET') return { me: { role: 'owner', perms: ['manageTeam', 'manageGroups', 'contactSupport'] }, roles: { admin: 'Ansvarig', member: 'Medarbetare' }, max: 10, members: DEMO_TEAM.members, pending: DEMO_TEAM.pending };
+    if (/\/role$/.test(path)) { const m = DEMO_TEAM.members.find(x => '/' + x.id + '/role' === path); if (m) m.role = body.role; return { ok: true }; }
     if (path === '') { const m = { id: 'p' + Date.now(), createdAt: new Date().toISOString(), link: location.origin + '/demo' }; DEMO_TEAM.pending.push(m); return { invite: m }; }
     DEMO_TEAM.members = DEMO_TEAM.members.filter(m => '/' + m.id + '/revoke' !== path); DEMO_TEAM.pending = DEMO_TEAM.pending.filter(m => '/' + m.id + '/revoke' !== path); return { ok: true };
   }
@@ -1716,14 +1827,17 @@ async function renderTeam() {
   const root = document.getElementById('teamRoot');
   if (!_team) root.innerHTML = `<div class="tnone">${t('Hämtar teamet…')}</div>`;
   try { _team = await teamApi('GET', ''); } catch (e) { root.innerHTML = `<div class="tnone">${esc(e.message)}</div>`; return; }
-  const owner = _team.me.role === 'owner';
+  const isOwner = _team.me.role === 'owner', canInv = (_team.me.perms || []).includes('manageTeam');
+  const RL = _team.roles || {};
   const menu = id => `<button class="tdots" type="button" aria-label="${t('Fler val')}" aria-haspopup="true" data-menu="${esc(id)}">⋯</button>`;
-  const people = _team.members.map(m => { const [st, on] = seenText(m.lastSeenAt); return `<div class="trow"><div class="ta">${esc(initialsOf(m.name))}</div><div class="tn">${esc(m.name)}<small class="${on ? 'on' : ''}">${esc(st)}</small></div>${owner ? menu(m.id) : ''}</div>`; }).join('');
+  const canTouch = m => canInv && (isOwner || m.role === 'member');
+  const people = _team.members.map(m => { const [st, on] = seenText(m.lastSeenAt); return `<div class="trow"><div class="ta">${esc(initialsOf(m.name))}</div><div class="tn">${esc(m.name)}${m.role === 'admin' ? `<span class="rbadge">${esc(RL.admin || 'Ansvarig')}</span>` : ''}<small class="${on ? 'on' : ''}">${esc(st)}</small></div>${canTouch(m) ? menu(m.id) : ''}</div>`; }).join('');
   const pend = _team.pending.map(m => `<div class="trow pend"><div class="ta">?</div><div class="tn">${t('Inbjudan skickad')}<small>${t('Dyker upp här när personen gått med')}</small></div><button class="tc" type="button" data-copy="${esc(m.id)}">${t('Kopiera länk')}</button>${menu(m.id)}</div>`).join('');
-  root.innerHTML = (owner ? '' : `<div class="tbanner">${t('Du är medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något.')}</div>`) +
-    (owner ? `<div class="tinv"><p>${t('Skicka en länk till den du vill bjuda in.')}<br>${t('Personen kan läsa, inget mer.')}</p><button class="btn-p" type="button" id="tGo">${t('Bjud in')}</button></div><div class="terr" id="tErr" role="alert"></div>` : '') +
+  const banner = _team.me.role === 'admin' ? 'Du är ansvarig. Du kan bjuda in medarbetare och skapa chattgrupper.' : 'Du är medarbetare och ser samma dashboard som ägaren. Du kan läsa allt men inte ändra något.';
+  root.innerHTML = (isOwner ? '' : `<div class="tbanner">${t(banner)}</div>`) +
+    (canInv ? `<div class="tinv"><p>${t('Skicka en länk till den du vill bjuda in.')}<br>${t('Personen kan läsa, inget mer.')}</p><button class="btn-p" type="button" id="tGo">${t('Bjud in')}</button></div><div class="terr" id="tErr" role="alert"></div>` : '') +
     pend + people + ((people || pend) ? '' : `<div class="tnone">${t('Ingen har fått åtkomst än.')}</div>`);
-  if (!owner) return;
+  if (!canInv) return;
   const err = document.getElementById('tErr'), byId = id => _team.pending.find(m => m.id === id);
   document.getElementById('tGo').onclick = async e => {
     e.target.disabled = true; err.textContent = '';
@@ -1733,8 +1847,13 @@ async function renderTeam() {
   root.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => { await copyText(byId(b.dataset.copy).link); b.textContent = t('Kopierad'); setTimeout(() => { if (b.isConnected) b.textContent = t('Kopiera länk'); }, 1800); });
   root.querySelectorAll('[data-menu]').forEach(b => b.onclick = e => {
     e.stopPropagation(); const had = b.parentElement.querySelector('.tmenu'); root.querySelectorAll('.tmenu').forEach(x => x.remove()); if (had) return;
-    const m = document.createElement('div'); m.className = 'tmenu'; m.innerHTML = `<button type="button">${t('Ta bort åtkomst')}</button>`; b.parentElement.appendChild(m);
-    const rm = m.firstChild; rm.focus();
+    const person = _team.members.find(x => x.id === b.dataset.menu);
+    const m = document.createElement('div'); m.className = 'tmenu';
+    m.innerHTML = (isOwner && person ? `<button type="button" data-role="${person.role === 'admin' ? 'member' : 'admin'}">${t(person.role === 'admin' ? 'Gör till medarbetare' : 'Gör till ansvarig')}</button>` : '') + `<button type="button" data-rm="1">${t('Ta bort åtkomst')}</button>`;
+    b.parentElement.appendChild(m);
+    const rl = m.querySelector('[data-role]');
+    if (rl) rl.onclick = async ev => { ev.stopPropagation(); rl.disabled = true; try { await teamApi('POST', `/${b.dataset.menu}/role`, { role: rl.dataset.role }); await renderTeam(); } catch (x) { rl.textContent = x.message; } };
+    const rm = m.querySelector('[data-rm]'); (rl || rm).focus();
     rm.onclick = async ev => {
       ev.stopPropagation();
       if (!rm.dataset.armed) { rm.dataset.armed = '1'; rm.textContent = t('Säker? Länken slutar fungera'); return; }
@@ -1773,7 +1892,7 @@ function renderSettings() {
   const root = document.getElementById('setRoot'); if (!root) return;
   const row = (l, d, c) => `<div class="srow"><div class="sl">${esc(t(l))}${d ? `<small>${esc(t(d))}</small>` : ''}</div>${c}</div>`;
   const themeDesc = PREFS.theme === 'auto' ? 'Följer din enhet, mörkt eller ljust som den.' : PREFS.theme === 'time' ? 'Ljust 07–19, mörkt på kvällen och natten.' : '';
-  const member = _data && _data.me && _data.me.role === 'member';
+  const member = _data && _data.me && _data.me.role !== 'owner';
   root.innerHTML = `<h3>${t('Utseende')}</h3>` +
     row('Tema', themeDesc, seg('theme', [['dark', 'Mörkt'], ['light', 'Ljust'], ['auto', 'Automatiskt'], ['time', 'Efter tid']])) +
     row('Textstorlek', '', seg('size', [['normal', 'Normal'], ['large', 'Stor']])) +

@@ -9,6 +9,7 @@ function adminAuth(req, res, next) {
 }
 
 // Audit token auth – check that request belongs to a valid audit
+const { ROLES, permsFor } = require('../lib/permissions');
 const AUDIT_COLS = 'id, company_name, industry, status, start_date, end_date, report_url, ai_modules, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis, welcome_website, welcome_goals, welcome_challenges, welcome_expectations, company_research, lost_revenue_data';
 
 // Token i länken är antingen kundens egen (ägare) eller en medarbetares personliga länk (läsåtkomst)
@@ -17,9 +18,9 @@ async function auditAuth(req, res, next) {
   if (!token) return res.status(401).json({ error: 'Missing audit token' });
 
   const { data, error } = await supabase.from('audits').select(AUDIT_COLS).eq('access_token', token).single();
-  if (data && !error) { req.audit = data; req.member = null; return next(); }
+  if (data && !error) { req.audit = data; req.member = null; req.perms = ROLES.owner.perms; return next(); }
 
-  const { data: m } = await supabase.from('team_members').select('id, audit_id, name, accepted, last_seen_at').eq('access_token', token).eq('revoked', false).single();
+  const { data: m } = await supabase.from('team_members').select('id, audit_id, name, role, accepted, last_seen_at').eq('access_token', token).eq('revoked', false).single();
   if (!m) return res.status(401).json({ error: 'Invalid audit token' });
   const { data: a } = await supabase.from('audits').select(AUDIT_COLS).eq('id', m.audit_id).single();
   if (!a) return res.status(401).json({ error: 'Invalid audit token' });
@@ -31,7 +32,8 @@ async function auditAuth(req, res, next) {
     await supabase.from('team_members').update({ last_seen_at: new Date().toISOString() }).eq('id', m.id);
   }
   req.audit = a;
-  req.member = { id: m.id, name: m.name };
+  req.member = { id: m.id, name: m.name, role: m.role || 'member' };
+  req.perms = permsFor(req.member.role);
   next();
 }
 

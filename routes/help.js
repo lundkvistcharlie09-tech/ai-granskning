@@ -2,15 +2,14 @@ const express = require('express');
 const router = express.Router();
 const supabase = require('../lib/supabase');
 const { pushToOwner } = require('../lib/push');
+const { auditAuth } = require('./audits');
+const { need } = require('../lib/permissions');
+
+const fromWho = req => req.member ? ` (${req.member.name})` : '';
 
 // POST /api/help – kund trycker på "Brådskande hjälp"
-router.post('/', async (req, res) => {
-  const token = req.headers['x-audit-token'];
-  if (!token) return res.status(401).json({ error: 'Ogiltig länk' });
-
-  const { data: audit } = await supabase
-    .from('audits').select('id, company_name, company_email').eq('access_token', token).single();
-  if (!audit) return res.status(401).json({ error: 'Ogiltig länk' });
+router.post('/', auditAuth, need('contactSupport'), async (req, res) => {
+  const audit = req.audit;
 
   // Max 3 begäranden per timme och kund, så knappen inte kan spamma din telefon
   const hourAgo = new Date(Date.now() - 3600 * 1000).toISOString();
@@ -31,7 +30,7 @@ router.post('/', async (req, res) => {
 
   const origin = `${req.protocol}://${req.get('host')}`;
   const pushed = await pushToOwner({
-    title: `Brådskande hjälp: ${audit.company_name}`,
+    title: `Brådskande hjälp: ${audit.company_name}${fromWho(req)}`,
     message: message || 'Kunden bad om hjälp utan meddelande.',
     click: `${origin}/oversikt`
   });

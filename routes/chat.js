@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const supabase = require('../lib/supabase');
 const { auditAuth } = require('./audits');
+const { need } = require('../lib/permissions');
 const { pushToOwner } = require('../lib/push');
 const { PEOPLE, SLOT_MIN, generateSlots, formatWhen } = require('../lib/chat');
 
@@ -94,7 +95,7 @@ router.post('/staff/:auditId/:person', adminAuth, async (req, res) => {
 /* ───────────── KUND – skyddas av kundens egen länk (x-audit-token) ───────────── */
 
 // Vilka kunden kan skriva till + olästa svar
-router.get('/people', auditAuth, async (req, res) => {
+router.get('/people', auditAuth, need('contactSupport'), async (req, res) => {
   const { data } = await supabase.from('chat_messages').select('person')
     .eq('audit_id', req.audit.id).eq('sender', 'staff').eq('read_by_customer', false);
   const unread = {};
@@ -102,7 +103,7 @@ router.get('/people', auditAuth, async (req, res) => {
   res.json({ people: Object.values(PEOPLE).map(p => ({ ...p, unread: unread[p.id] || 0 })) });
 });
 
-router.post('/meetings/:id/cancel', auditAuth, async (req, res) => {
+router.post('/meetings/:id/cancel', auditAuth, need('contactSupport'), async (req, res) => {
   const { data: m } = await supabase.from('meetings').select('id, audit_id, person, starts_at, status').eq('id', req.params.id).single();
   if (!m || m.audit_id !== req.audit.id || m.status !== 'booked') return res.status(404).json({ error: 'Mötet finns inte' });
   await supabase.from('meetings').update({ status: 'cancelled', cancelled_at: new Date().toISOString() }).eq('id', m.id);
@@ -112,7 +113,7 @@ router.post('/meetings/:id/cancel', auditAuth, async (req, res) => {
   res.json({ success: true });
 });
 
-router.get('/:person/messages', auditAuth, async (req, res) => {
+router.get('/:person/messages', auditAuth, need('contactSupport'), async (req, res) => {
   const person = personOr404(req, res); if (!person) return;
   const { data, error } = await supabase.from('chat_messages').select('id, sender, kind, body, created_at')
     .eq('audit_id', req.audit.id).eq('person', person.id).order('created_at', { ascending: true }).limit(300);
@@ -125,7 +126,7 @@ router.get('/:person/messages', auditAuth, async (req, res) => {
   res.json({ messages: (data || []).map(shape), meetings: (meets || []).map(m => ({ id: m.id, startsAt: m.starts_at, reason: m.reason, when: formatWhen(m.starts_at) })) });
 });
 
-router.post('/:person/messages', auditAuth, async (req, res) => {
+router.post('/:person/messages', auditAuth, need('contactSupport'), async (req, res) => {
   const person = personOr404(req, res); if (!person) return;
   const body = cleanBody(req.body?.body);
   if (!body) return res.status(400).json({ error: 'Skriv ett meddelande först' });
@@ -151,13 +152,13 @@ async function freeSlots(personId) {
   return all.filter(s => !taken.has(s));
 }
 
-router.get('/:person/slots', auditAuth, async (req, res) => {
+router.get('/:person/slots', auditAuth, need('contactSupport'), async (req, res) => {
   const person = personOr404(req, res); if (!person) return;
   if (!person.bookable) return res.json({ bookable: false, slots: [] });
   res.json({ bookable: true, minutes: SLOT_MIN, tz: 'Europe/Stockholm', slots: await freeSlots(person.id) });
 });
 
-router.post('/:person/book', auditAuth, async (req, res) => {
+router.post('/:person/book', auditAuth, need('contactSupport'), async (req, res) => {
   const person = personOr404(req, res); if (!person) return;
   if (!person.bookable) return res.status(400).json({ error: `Du kan inte boka möten med ${person.name} här` });
   const reason = String(req.body?.reason ?? '').trim().slice(0, 300);
