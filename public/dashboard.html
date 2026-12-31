@@ -607,11 +607,7 @@ applyPrefs();})();
       <div class="nav-g" data-t>Översikt</div>
       <a class="active" data-view="dashboard" tabindex="0" role="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span data-t>Dashboard</span></a>
-      <a data-view="statistik" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 20v-7M12 20V4M18 20v-10"/></svg><span data-t>Statistik</span></a>
       <div class="nav-g" data-t>Granskning</div>
-      <a data-view="rapport" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span data-t>Rapport</span></a>
       <a data-view="dokument" tabindex="0" role="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-t>Dokument</span></a>
       <div class="nav-g" data-t>Kontakt</div>
@@ -656,17 +652,7 @@ applyPrefs();})();
 
     <div class="view active" id="view-dashboard"><div class="grid" id="root"></div></div>
 
-    <div class="view" id="view-statistik"><div class="grid" id="statsGrid"></div></div>
-
     <div class="view" id="view-detail"><div class="grid" id="detailGrid"></div></div>
-
-    <div class="view" id="view-rapport">
-      <div class="empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
-        <h3>Slutrapport</h3>
-        <p>Din rapport genereras automatiskt dag 7 av granskningen.<br>Du kan förhandsgranska vad som ingår från menyn till vänster.</p>
-      </div>
-    </div>
 
     <div class="view" id="view-dokument"><div id="docList"></div></div>
 
@@ -1244,7 +1230,7 @@ function render() {
     ${kpi('visitors', 'Besökare', ICON.up, cu(m.S.visitors || 0, ''),null, m.S.visitors ? `${fmt(m.S.pageviews)} sidvisningar` : '')}
 
     <div class="card c8">
-      <div class="card-h"><div class="card-t">Det vi har mätt</div><button class="link" data-go="statistik">Se detaljer ${ICON.arrow}</button></div>
+      <div class="card-h"><div class="card-t">Det vi har mätt</div></div>
       ${rows || '<div class="leak-s" style="padding:18px 0">Ingen data än. Siffrorna visas här så fort mätningen får in händelser.</div>'}
     </div>
 
@@ -1900,7 +1886,7 @@ function renderSettings() {
     row('Välkomstanimation', 'Företagsnamnet som flyger in när du öppnar dashboarden.', seg('intro', [[true, 'På'], [false, 'Av']])) +
     `<h3>${t('Allmänt')}</h3>` +
     row('Språk', 'Gäller menyer och inställningar. Analysens egna texter är på svenska tills vidare.', seg('lang', [['sv', 'Svenska'], ['en', 'English']])) +
-    row('Startsida', 'Sidan som öppnas först.', seg('home', [['dashboard', 'Dashboard'], ['statistik', 'Statistik'], ['chatt', 'Chatt']])) +
+    row('Startsida', 'Sidan som öppnas först.', seg('home', [['dashboard', 'Dashboard'], ['chatt', 'Chatt']])) +
     `<h3>${t('Konto')}</h3>` +
     row('Företag', '', `<span class="sval">${esc(_data?.audit?.companyName || '–')}</span>`) +
     row('Åtkomst', '', `<span class="sval">${t(member ? 'Medarbetare' : 'Ägare')}</span>`) +
@@ -1920,14 +1906,14 @@ function renderSettings() {
 // startsidan öppnas första gången dashboarden är ritad
 let _homed = false;
 const _renderOrig = render;
-render = function () { _renderOrig.apply(this, arguments); applyLang(); if (!_homed) { _homed = true; if (PREFS.home && PREFS.home !== 'dashboard' && !IS_DEMO_HASH()) switchView(PREFS.home); } };
+render = function () { _renderOrig.apply(this, arguments); applyLang(); if (!_homed) { _homed = true; if (PREFS.home && PREFS.home !== 'dashboard' && document.getElementById('view-' + PREFS.home) && !IS_DEMO_HASH()) switchView(PREFS.home); } };
 const IS_DEMO_HASH = () => /[?&]start=dashboard/.test(location.search);
 
 // ── SÖK (Ctrl K): hoppa till sidor och förklaringar ──
 (function () {
   const inp = document.getElementById('search'), box = document.getElementById('sres');
   let items = [], sel = 0;
-  const VIEWS = [['dashboard', 'Dashboard'], ['statistik', 'Statistik'], ['rapport', 'Rapport'], ['dokument', 'Dokument'], ['chatt', 'Chatt'], ['team', 'Team'], ['installningar', 'Inställningar']];
+  const VIEWS = [['dashboard', 'Dashboard'], ['dokument', 'Dokument'], ['chatt', 'Chatt'], ['team', 'Team'], ['installningar', 'Inställningar']];
   function build(q) {
     q = q.trim().toLowerCase();
     const locked = document.body.classList.contains('locked');
