@@ -54,6 +54,12 @@ router.get('/', (req, res, next) => {
         emails: { total: emails.total, unanswered: emails.unansweredCount, avgResponseHours: emails.avgResponseMinutes > 0 ? Math.round(emails.avgResponseMinutes / 60 * 10) / 10 : null, categories: emails.categories },
         site: { visitors: pageviews.uniqueVisitors, pageviews: pageviews.totalPageviews, conversions: pageviews.convertedSessions, conversionRate: pageviews.uniqueVisitors > 0 ? pageviews.conversionRate : null }
       },
+      // Vad som bevakas: per källa antal registrerade händelser, när den senaste kom och hur många de senaste 24 timmarna.
+      watch: [
+        watchOf('bookings', 'Bokningar', bookings.times),
+        watchOf('emails', 'Mejl', emails.times),
+        watchOf('site', 'Webbplats', pageviews.times)
+      ],
       funnel,
       dropoffStep: findDropoffStep(funnel),
       reportReady: dayNumber >= 7 && req.audit.report_url != null
@@ -64,6 +70,12 @@ router.get('/', (req, res, next) => {
     res.status(500).json({ error: 'Failed to load dashboard data' });
   }
 });
+
+function watchOf(key, label, times) {
+  const ts = (times || []).filter(Boolean).map(t => new Date(t).getTime()).filter(n => !isNaN(n));
+  const day = Date.now() - 864e5;
+  return { key, label, total: ts.length, last24h: ts.filter(n => n >= day).length, lastAt: ts.length ? new Date(Math.max(...ts)).toISOString() : null };
+}
 
 async function getPageviewData(auditId) {
   const { data: events } = await supabase
@@ -89,6 +101,7 @@ async function getPageviewData(auditId) {
 
   return {
     events: allEvents,
+    times: allEvents.map(e => e.created_at),
     uniqueVisitors: uniqueSessions,
     totalPageviews: pageviews.length,
     conversionRate,
@@ -122,6 +135,7 @@ async function getEmailData(auditId) {
   const categories = Object.entries(categoryMap).map(([name, count]) => ({ name, count }));
 
   return {
+    times: allEmails.map(e => e.created_at),
     total,
     unansweredCount,
     unansweredPct,
@@ -160,6 +174,7 @@ async function getBookingData(auditId) {
   }
 
   return {
+    times: allBookings.map(b => b.created_at),
     total,
     noShows,
     noShowRate,

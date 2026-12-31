@@ -488,6 +488,14 @@ applyPrefs();})();
     .tdots:focus-visible, .tc:focus-visible, .tmenu button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
     .tnone { padding:26px 0; font-size:14px; color:var(--sub); line-height:1.6; }
     #gEdit[hidden] { display:none; }
+    .wbox { padding:8px 26px 22px; max-width:860px; }
+    .wtop { display:flex; align-items:center; gap:14px; padding:22px 0 18px; border-bottom:1px solid var(--line); } .wt { font:400 22px var(--serif); } .wtop small, .wn small, .wv small, .ws small { display:block; color:var(--sub); font-size:12.5px; margin-top:3px; }
+    .wlive { width:11px; height:11px; border-radius:50%; background:var(--line2); flex:none; } .wlive.on, .wrow.on .wdot { background:#9cc7a4; box-shadow:0 0 0 0 rgba(156,199,164,.5); animation:wpulse 2.4s infinite; }
+    @keyframes wpulse { 70% { box-shadow:0 0 0 9px rgba(156,199,164,0); } 100% { box-shadow:0 0 0 0 rgba(156,199,164,0); } }
+    .wrow { display:grid; grid-template-columns:14px 1.4fr .8fr 1.2fr; gap:18px; align-items:center; padding:18px 0; border-bottom:1px solid var(--line); }
+    .wdot { width:9px; height:9px; border-radius:50%; background:var(--line2); } .wn b, .wv b { font:400 17px var(--serif); } .wv b { font-size:24px; } .ws span { font-size:13.5px; }
+    .wnote { margin-top:20px; font-size:12.5px; line-height:1.6; color:var(--sub); }
+    @media (max-width:700px) { .wrow { grid-template-columns:14px 1fr; } .wv, .ws { grid-column:2; } }
     .rbadge { display:inline-block; margin-left:10px; padding:2px 9px; border-radius:20px; border:1px solid var(--gold); color:var(--gold); font:400 11.5px var(--sans); vertical-align:3px; }
     .grp-h { font-size:12px; color:var(--sub); padding:14px 12px 4px; border-top:1px solid var(--line); margin-top:8px; display:flex; align-items:center; }
     .grp-new { margin-left:auto; background:none; border:1px solid var(--line2); color:var(--gold); border-radius:20px; padding:3px 11px; font:400 12px var(--sans); cursor:pointer; }
@@ -607,6 +615,8 @@ applyPrefs();})();
       <div class="nav-g" data-t>Översikt</div>
       <a class="active" data-view="dashboard" tabindex="0" role="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span data-t>Dashboard</span></a>
+      <a data-view="bevakning" tabindex="0" role="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8"/></svg><span data-t>Bevakning</span></a>
       <div class="nav-g" data-t>Granskning</div>
       <a data-view="dokument" tabindex="0" role="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-t>Dokument</span></a>
@@ -654,6 +664,8 @@ applyPrefs();})();
 
     <div class="view" id="view-detail"><div class="grid" id="detailGrid"></div></div>
 
+    <div class="view" id="view-bevakning"><div id="watchRoot"></div></div>
+
     <div class="view" id="view-dokument"><div id="docList"></div></div>
 
     <div class="view" id="view-chatt"><div class="chat" id="chatRoot"></div></div>
@@ -694,7 +706,7 @@ const short = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.',',')
 
 // ── SPRÅK ──
 const EN = {
-  'Dashboard':'Dashboard','Statistik':'Statistics','Rapport':'Report','Dokument':'Documents','Chatt':'Chat','Team':'Team','Inställningar':'Settings',
+  'Dashboard':'Dashboard','Bevakning':'Monitoring','Statistik':'Statistics','Rapport':'Report','Dokument':'Documents','Chatt':'Chat','Team':'Team','Inställningar':'Settings',
   'Översikt':'Overview','Granskning':'Audit','Kontakt':'Contact','Konto':'Account','Brådskande hjälp':'Urgent help','Sök sidor och förklaringar':'Search pages and explanations',
   'Kundkonto':'Customer account','Medarbetare':'Team member','Ägare':'Owner',
   'Din verksamhet i fokus.':'Your business in focus.','Följ prestationen, upptäck möjligheter och minimera förluster – i realtid.':'Follow performance, spot opportunities and minimise losses, in real time.',
@@ -735,6 +747,7 @@ const VIEW_TEXT = {
   dashboard:    ['Din verksamhet i fokus.', 'Följ prestationen, upptäck möjligheter och minimera förluster – i realtid.'],
   statistik:    ['Vad vi har mätt.', 'Räknat direkt från registrerade händelser. Inga uppskattningar.'],
   rapport:      ['Slutrapporten.', 'Din fullständiga granskning genereras dag 7.'],
+  bevakning:    ['Bevakas just nu.', 'Det AI:n läser av dygnet runt. Den ändrar ingenting hos er.'],
   dokument:     ['Dokument.', 'Allt material från din granskning på ett ställe.'],
   chatt:        ['Chatta med oss.', 'Skriv till VD eller försäljningsansvarig, eller boka ett möte.'],
   team:         ['Team.', 'Dela åtkomsten med dem du arbetar med.'],
@@ -787,6 +800,7 @@ function switchView(name) {
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === (name === 'detail' ? _prev : name)));
   setHead();
   if (name === 'statistik') renderStatsView();
+  if (name === 'bevakning') renderWatch();
   if (name === 'dokument') renderDocsView();
   if (name === 'team') renderTeam();
   if (name === 'installningar') renderSettings();
@@ -1017,6 +1031,38 @@ setInterval(async () => {
   } catch (e) {}
   refreshPeople();
 }, 30000);
+
+// ── BEVAKNING: vad AI:n läser av just nu ──
+function agoText(iso) {
+  if (!iso) return null;
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 6e4));
+  if (m < 1) return 'nyss';
+  if (m < 60) return m + ' min sedan';
+  const h = Math.floor(m / 60); if (h < 24) return h + ' h sedan';
+  const d = Math.floor(h / 24); return d + (d === 1 ? ' dag sedan' : ' dagar sedan');
+}
+const WATCH_INFO = {
+  bookings: ['Bokningar', 'Läser registrerade bokningar och uteblivna besök.'],
+  emails: ['Mejl', 'Läser inkommande mejl och hur snabbt de besvaras.'],
+  site: ['Webbplats', 'Läser besökare och sidvisningar.']
+};
+function renderWatch() {
+  const root = document.getElementById('watchRoot'); if (!root || !_data) return;
+  const w = _data.watch || [];
+  const live = w.filter(x => x.total > 0).length;
+  const rows = w.map(x => {
+    const on = x.total > 0, info = WATCH_INFO[x.key] || [x.label, ''];
+    return `<div class="wrow${on ? ' on' : ''}"><span class="wdot" aria-hidden="true"></span>
+      <div class="wn"><b>${esc(info[0])}</b><small>${esc(info[1])}</small></div>
+      <div class="wv">${on ? `<b>${x.last24h}</b><small>senaste dygnet</small>` : '<b>–</b><small>ingen data än</small>'}</div>
+      <div class="ws">${on ? `<span>Senast: ${esc(agoText(x.lastAt))}</span><small>${x.total} registrerade totalt</small>` : '<span>Väntar på koppling</span><small>Visas här när första händelsen registrerats</small>'}</div></div>`;
+  }).join('');
+  root.innerHTML = `<div class="card wbox">
+      <div class="wtop"><span class="wlive${live ? ' on' : ''}"></span><div><div class="wt">${live ? 'Bevakningen pågår' : 'Väntar på första data'}</div><small>${live ? live + ' av ' + w.length + ' källor skickar data' : 'Ingen källa har skickat något ännu.'}</small></div></div>
+      ${rows}
+      <div class="wnote">AI:n bara läser och rapporterar. Den ändrar, skickar och raderar ingenting hos er. Alla siffror är uppmätta, aldrig uppskattade.</div></div>`;
+}
+setInterval(() => { if (_view === 'bevakning') renderWatch(); }, 20000);
 
 // ── MODELL: alla siffror och deras förklaringar räknas på ett ställe ──
 const SRC = {
@@ -1258,7 +1304,7 @@ function render() {
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => switchView(b.dataset.go));
   if (first && !reduceMotion) document.querySelectorAll('#root .card').forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: i * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
   setTimeout(runCountUps, 80);
-  if (_view === 'statistik') renderStatsView();
+  if (_view === 'bevakning') renderWatch();
   if (_view === 'dokument') renderDocsView(_openDoc);
   refreshPeople();
   if (_view === 'detail') { const e = m.explain[_detailKey]; if (e) renderDetail(e); }
@@ -1913,7 +1959,7 @@ const IS_DEMO_HASH = () => /[?&]start=dashboard/.test(location.search);
 (function () {
   const inp = document.getElementById('search'), box = document.getElementById('sres');
   let items = [], sel = 0;
-  const VIEWS = [['dashboard', 'Dashboard'], ['dokument', 'Dokument'], ['chatt', 'Chatt'], ['team', 'Team'], ['installningar', 'Inställningar']];
+  const VIEWS = [['dashboard', 'Dashboard'], ['bevakning', 'Bevakning'], ['dokument', 'Dokument'], ['chatt', 'Chatt'], ['team', 'Team'], ['installningar', 'Inställningar']];
   function build(q) {
     q = q.trim().toLowerCase();
     const locked = document.body.classList.contains('locked');
