@@ -497,14 +497,15 @@ applyPrefs();})();
     .wnote { margin-top:20px; font-size:12.5px; line-height:1.6; color:var(--sub); }
     @media (max-width:700px) { .wrow { grid-template-columns:14px 1fr; } .wv, .ws { grid-column:2; } }
     /* ── Rörelse när man klickar runt. Allt stängs av med Minskad animation (html.calm). ── */
-    .view.enter { animation:vIn .34s cubic-bezier(.2,.7,.2,1); }
+    .view.enter { animation:vZoom 1.8s cubic-bezier(.25,.6,.2,1); transform-origin:50% 30%; }
+    @keyframes vZoom { from { opacity:0; transform:scale(.9) translateY(14px); filter:blur(5px); } 60% { filter:blur(0); } }
     @keyframes vIn { from { opacity:0; transform:translateY(10px); } }
-    .view.enter .card, .view.enter .trow, .view.enter .wrow, .view.enter .dcard { animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards; }
-    .view.enter > :nth-child(1) .card:nth-child(1), .view.enter .card:nth-child(1), .view.enter .trow:nth-child(1), .view.enter .wrow:nth-child(1) { animation-delay:.03s; }
-    .view.enter .card:nth-child(2), .view.enter .trow:nth-child(2), .view.enter .wrow:nth-child(2) { animation-delay:.08s; }
-    .view.enter .card:nth-child(3), .view.enter .trow:nth-child(3), .view.enter .wrow:nth-child(3) { animation-delay:.13s; }
-    .view.enter .card:nth-child(4), .view.enter .trow:nth-child(4), .view.enter .wrow:nth-child(4) { animation-delay:.18s; }
-    .view.enter .card:nth-child(n+5), .view.enter .trow:nth-child(n+5), .view.enter .wrow:nth-child(n+5) { animation-delay:.23s; }
+    .view.enter .card, .view.enter .trow, .view.enter .wrow, .view.enter .dcard { animation:rise 1s cubic-bezier(.25,.6,.2,1) backwards; }
+    .view.enter > :nth-child(1) .card:nth-child(1), .view.enter .card:nth-child(1), .view.enter .trow:nth-child(1), .view.enter .wrow:nth-child(1) { animation-delay:.25s; }
+    .view.enter .card:nth-child(2), .view.enter .trow:nth-child(2), .view.enter .wrow:nth-child(2) { animation-delay:.4s; }
+    .view.enter .card:nth-child(3), .view.enter .trow:nth-child(3), .view.enter .wrow:nth-child(3) { animation-delay:.55s; }
+    .view.enter .card:nth-child(4), .view.enter .trow:nth-child(4), .view.enter .wrow:nth-child(4) { animation-delay:.7s; }
+    .view.enter .card:nth-child(n+5), .view.enter .trow:nth-child(n+5), .view.enter .wrow:nth-child(n+5) { animation-delay:.85s; }
     @keyframes rise { from { opacity:0; transform:translateY(14px) scale(.985); } }
     .card.click, .stat.click { transition:border-color .25s, transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
     .card.click:hover { transform:translateY(-3px); box-shadow:0 14px 34px rgba(0,0,0,.35); }
@@ -839,7 +840,7 @@ function switchView(name, zoomed) {
   _view = name;
   document.querySelectorAll('.view').forEach(v => { v.classList.toggle('active', v.id === 'view-' + name); v.classList.remove('enter'); });
   if (!reduceMotion && leaving) { const nv = document.getElementById('view-' + name); if (nv && nv.animate) nv.animate([{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 1400, easing: 'cubic-bezier(.3,.6,.2,1)' }); }
-  else if (!reduceMotion && !(name === 'detail' && zoomed)) { const nv = document.getElementById('view-' + name); if (nv) { void nv.offsetWidth; nv.classList.add('enter'); clearTimeout(nv._enT); nv._enT = setTimeout(() => nv.classList.remove('enter'), 900); } }
+  else if (!reduceMotion && !(name === 'detail' && zoomed)) { const nv = document.getElementById('view-' + name); if (nv) { void nv.offsetWidth; nv.classList.add('enter'); clearTimeout(nv._enT); nv._enT = setTimeout(() => nv.classList.remove('enter'), 2600); } }
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === (name === 'detail' ? _prev : name)));
   setHead();
   if (name === 'statistik') renderStatsView();
