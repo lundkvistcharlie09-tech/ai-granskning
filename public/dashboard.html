@@ -424,6 +424,8 @@ applyPrefs();})();
     .chart:has(.col:hover) .col:not(:hover) .bar-g { opacity:.55; }
     .ctip { position:fixed; z-index:120; pointer-events:none; padding:8px 12px; border-radius:9px; border:1px solid var(--line2); background:#16120e; color:var(--text); font:400 13px var(--sans); white-space:nowrap; opacity:0; transform:translateY(4px); transition:opacity .15s, transform .15s; box-shadow:0 10px 24px rgba(0,0,0,.45); }
     .ctip.on { opacity:1; transform:none; } html[data-theme=light] .ctip { background:#fffdf9; }
+    .catb { display:grid; grid-template-columns:90px 1fr 44px; gap:14px; align-items:center; padding:9px 0; font-size:13.5px; text-transform:capitalize; } .catb b { text-align:right; font:400 15px var(--serif); text-transform:none; }
+    .catb-t { height:8px; border-radius:8px; background:rgba(216,185,138,.1); overflow:hidden; } .catb-t i { display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,#7c6244,#e6cb9f); transform-origin:left; animation:catg 1.1s cubic-bezier(.25,.6,.2,1) backwards .3s; } @keyframes catg { from { transform:scaleX(0); } }
     .bar-g { transform-box:fill-box; transform-origin:50% 100%; animation:grow .9s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:calc(var(--i) * 70ms + 200ms); }
     @keyframes grow { from { transform:scaleY(0); } }
 
@@ -1322,12 +1324,16 @@ function render() {
   const how = '<div class="how" aria-hidden="true"><span>Så mätte vi</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.5"/></svg></div>';
   const pct = Math.round(day / 7 * 100);
   const get = k => m.explain[k];
-  const insights = [];
-  if (get('noshow')) insights.push({ k: 'noshow', i: ICON.warn, t: `${fmt(m.B.noShows)} av ${fmt(m.B.total)} bokningar uteblev`, s: `${String(m.B.noShowRate).replace('.', ',')} % av de registrerade bokningarna` });
-  if (get('unanswered')) insights.push({ k: 'unanswered', i: ICON.warn, t: `${fmt(m.E.unanswered)} mejl väntar på svar`, s: `av ${fmt(m.E.total)} registrerade mejl` });
-  if (m.topCat) insights.push({ i: ICON.up, t: `Vanligaste mejlkategorin: ${m.topCat.name}`, s: `${fmt(m.topCat.count)} av ${fmt(m.E.total)} mejl` });
-  if (get('conversion')) insights.push({ k: 'conversion', i: ICON.ok, t: `${String(m.S.conversionRate).replace('.', ',')} % av besökarna bokade`, s: `${fmt(m.S.conversions)} av ${fmt(m.S.visitors)} besökare` });
-  insights.push({ i: ICON.ok, t: `Dag ${day} av 7 i granskningen`, s: left > 0 ? `${left} dagar kvar till slutrapporten` : 'Slutrapporten är klar' });
+  // Det som sticker ut: bara sådant som inte redan står på korten ovanför.
+  const insights = [], LONG = { 'Mån': 'måndag', 'Tis': 'tisdag', 'Ons': 'onsdag', 'Tor': 'torsdag', 'Fre': 'fredag', 'Lör': 'lördag', 'Sön': 'söndag' };
+  const dn = i => LONG[m.days[i].day] || m.days[i].day;
+  if (m.hasDays && m.B.total && w.some(v => v > 0)) {
+    const mx = Math.max(...w), mn = Math.min(...w), ix = w.indexOf(mx), in_ = w.indexOf(mn);
+    insights.push({ i: ICON.up, t: `Flest bokningar på ${dn(ix)}`, s: `${fmt(mx)} bokningar den dagen` });
+    if (in_ !== ix) insights.push({ i: ICON.trend, t: `Lugnast på ${dn(in_)}`, s: `${fmt(mn)} bokningar den dagen` });
+    insights.push({ i: ICON.ok, t: `I snitt ${fmt(w.reduce((a, v) => a + v, 0) / w.length)} bokningar per dag`, s: `Över de ${w.length} senaste dagarna` });
+  }
+  if (m.S.visitors) insights.push({ i: ICON.up, t: `${(m.S.pageviews / m.S.visitors).toFixed(1).replace('.', ',')} sidor per besökare`, s: 'Sidvisningar delat på unika besökare' });
   if (!m.events) insights.unshift({ i: ICON.warn, t: 'Inga händelser registrerade än', s: 'Siffror visas här så fort mätningen får in data' });
 
   const kpi = (key, label, icon, valueHtml, series, delta) => {
@@ -1341,10 +1347,10 @@ function render() {
   };
   const cu = (n, suf) => `<span class="count-up" data-target="${n}" data-suffix="${suf}">0${suf}</span>`;
   const rowIcon = { response: KI.clock, bookings: KI.cal, visitors: ICON.up };
-  const rows = m.facts.map(p => `<div class="leak click" data-explain="${p.key}" tabindex="0" role="button" aria-label="${esc(p.title)}: visa hur siffran mätts">
+  const rows = m.facts.filter(p => !['bookings', 'noshow', 'unanswered', 'visitors'].includes(p.key)).map(p => `<div class="leak click" data-explain="${p.key}" tabindex="0" role="button" aria-label="${esc(p.title)}: visa hur siffran mätts">
       ${p.pct != null ? ring(Math.min(100, Math.round(p.pct))) : `<span class="leak-ic">${rowIcon[p.key] || ICON.up}</span>`}
       <div><div class="leak-n">${esc(p.title)}</div><div class="leak-s">${esc(p.sub)}</div></div>
-      <div class="leak-a">${esc(p.value)}</div><div class="leak-p">${p.pct != null ? Math.round(p.pct) + '%' : ''}</div></div>`).join('');
+      <div class="leak-a">${esc(p.value)}</div><div class="leak-p">${p.pct != null && p.key !== 'conversion' ? Math.round(p.pct) + '%' : ''}</div></div>`).join('');
 
   document.getElementById('root').innerHTML = `
     ${kpi('bookings', 'Bokningar', KI.cal, cu(m.B.total || 0, ''), w, m.B.total ? `${m.days.length} dagar mätta` : '')}
@@ -1355,13 +1361,13 @@ function render() {
     <div class="card c8">
       <div class="card-h"><div class="card-t">Det vi har mätt</div></div>
       ${rows || '<div class="leak-s" style="padding:18px 0">Ingen data än. Siffrorna visas här så fort mätningen får in händelser.</div>'}
+      ${m.cats.length ? `<div class="sec-t" style="margin-top:22px">Mejl per kategori</div>${m.cats.map(c => `<div class="catb"><span>${esc(c.name)}</span><div class="catb-t"><i style="width:${Math.max(3, Math.round(c.count / m.cats[0].count * 100))}%"></i></div><b>${fmt(c.count)}</b></div>`).join('')}` : ''}
     </div>
 
     <div class="card c4">
       <div class="card-h"><div class="card-t">Granskningens framsteg</div></div>
       <div class="gauge">${gauge(pct, pct + '%', `Dag ${day} av 7`)}</div>
       <div class="g-rows">
-        <div class="g-row"><span>Dagar kvar</span><b>${left > 0 ? left : 'Klar'}</b></div>
         <div class="g-row"><span>Registrerade händelser</span><b>${fmt(m.events)}</b></div>
         <div class="g-row"><span>Slutrapport</span><b>Dag 7</b></div>
       </div>
@@ -1373,7 +1379,7 @@ function render() {
     </div>
 
     <div class="card c4">
-      <div class="card-h"><div class="card-t">Nyckelinsikter</div></div>
+      <div class="card-h"><div class="card-t">Det som sticker ut</div></div>
       ${insights.map(x => `<div class="ins${x.k ? ' click' : ''}"${x.k ? ` data-explain="${x.k}" tabindex="0" role="button"` : ''}><div class="ins-i">${x.i}</div><div><div class="ins-t">${esc(x.t)}</div><div class="ins-s">${esc(x.s)}</div></div></div>`).join('')}
     </div>
     ${goalsCard(m)}`;
