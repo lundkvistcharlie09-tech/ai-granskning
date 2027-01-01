@@ -61,6 +61,7 @@ applyPrefs();})();
       border-right:1px solid var(--line);
       background:linear-gradient(180deg, rgba(255,236,208,.035), rgba(255,236,208,0) 60%);
     }
+    .brand { cursor:pointer; border-radius:12px; transition:opacity .2s, transform .15s; } .brand:hover { opacity:.85; } .brand:active { transform:scale(.98); } .brand:focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
     .brand { display:flex; align-items:center; gap:12px; margin:0 6px 22px; }
     .brand-mark { width:38px; height:38px; flex-shrink:0; border-radius:11px; display:flex; align-items:center; justify-content:center;
       font-family:var(--serif); font-size:15px; font-weight:500; color:#1a140c;
@@ -630,7 +631,7 @@ applyPrefs();})();
 
   <!-- SIDEBAR -->
   <aside class="side">
-    <div class="brand">
+    <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Till startsidan">
       <div class="brand-mark" id="brandMark">AI</div>
       <div class="brand-txt"><div class="brand-name" id="brandName">AI-granskning</div><div class="brand-sub" id="brandSub">Din granskning</div></div>
     </div>
@@ -890,6 +891,12 @@ window.addEventListener('popstate', ev => {
   if (ev.state && ev.state.d) showDetail(ev.state.d);
   else if (_view === 'detail') switchView(_prev || 'dashboard');
 });
+(function () {
+  const b = document.getElementById('brandHome');
+  const go = () => { if (_view !== 'dashboard') switchView('dashboard'); else window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); };
+  b.addEventListener('click', go);
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+})();
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-explain]');
   if (el) { _zoomFrom = el.getBoundingClientRect(); openDetail(el.dataset.explain); }
