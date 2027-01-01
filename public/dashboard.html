@@ -628,7 +628,7 @@ applyPrefs();})();
 (function(){try{
   var d=location.pathname==='/demo'||location.pathname.indexOf('/demo/')===0;
   var t=d?'demo':location.pathname.split('/')[2];
-  var skip=window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.PREFS.motion==='reduced'||window.PREFS.intro===false||/[?&]nointro/.test(location.search)||(!d&&sessionStorage.getItem('intro:'+t));
+  var skip=window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.PREFS.motion==='reduced'||window.PREFS.intro===false||/[?&]nointro/.test(location.search)||(!d&&(localStorage.getItem('intro:'+t)||sessionStorage.getItem('intro:'+t)));
   if(!skip)document.documentElement.classList.add('intro-on');
 }catch(e){}})();
 </script>
@@ -941,8 +941,31 @@ document.querySelectorAll('#nav a').forEach(a => {
 
 // ── LADDA ──
 let _polling = false;
+// Återkommande kund: visa sidan direkt från senast sparade siffror och uppdatera i bakgrunden.
+// Laddnings- och analysskärmarna visas bara första gången, innan något finns sparat.
+const CACHE_KEY = () => 'dash:' + token;
+function readCache() {
+  if (IS_DEMO) return null;
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY()) || 'null'); return c && c.audit && c.audit.companyResearch && c.audit.companyResearch.found ? c : null; } catch (_) { return null; }
+}
+function writeCache(d) {
+  if (IS_DEMO || !(d && d.audit && d.audit.companyResearch && d.audit.companyResearch.found)) return;
+  try { localStorage.setItem(CACHE_KEY(), JSON.stringify(d)); } catch (_) {}
+}
 async function load() {
   if (!token) { showError('Åtkomst saknas', 'Öppna länken du fick från din konsult.'); return; }
+  const cached = readCache();
+  if (cached) {
+    _data = cached; applyBrand(_data.audit); endIntro(); render();
+    try {
+      const r = await fetch('/api/dashboard', { headers: { 'x-audit-token': token } });
+      if (r.status === 401 || r.status === 403 || r.status === 404) { try { localStorage.removeItem(CACHE_KEY()); } catch (_) {} location.reload(); return; }
+      if (!r.ok) return;
+      const fresh = await r.json();
+      if (JSON.stringify(fresh) !== JSON.stringify(_data)) { _data = fresh; writeCache(fresh); render(); }
+    } catch (_) { /* offline: vi visar det som sparats */ }
+    return;
+  }
   showSkeleton('ditt företag');
   try {
     const r = await fetch('/api/dashboard', { headers: { 'x-audit-token': token } });
@@ -956,6 +979,7 @@ async function load() {
       showAnalyzing(_data?.audit?.companyName || 'ditt företag');
       startPolling();
     } else {
+      writeCache(_data);
       render();
     }
   } catch (e) { endIntro(); showError('Ogiltig länk', 'Kontakta din konsult för en ny länk.'); }
@@ -990,7 +1014,7 @@ function playIntro(audit) {
     const root = document.documentElement;
     const ov = document.getElementById('intro');
     if (!root.classList.contains('intro-on') || !ov) { resolve(); return; }
-    if (!IS_DEMO) { try { sessionStorage.setItem('intro:' + token, '1'); } catch (e) {} }
+    if (!IS_DEMO) { try { localStorage.setItem('intro:' + token, '1'); } catch (e) {} }
     const nm = document.getElementById('introName'), hi = document.getElementById('introHi');
     nm.textContent = audit.companyName || 'Företag';
     fitInline(nm, innerWidth * 0.86, 0, 20);
@@ -1074,7 +1098,7 @@ function startPolling() {
       const d = await r.json();
       if (d?.audit?.companyResearch && d.audit.companyResearch.found !== undefined) {
         clearInterval(iv); clearInterval(window._anim); _polling = false;
-        _data = d; render();
+        _data = d; writeCache(d); render();
       }
     } catch (e) {}
   }, 4000);
