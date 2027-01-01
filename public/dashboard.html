@@ -420,6 +420,10 @@ applyPrefs();})();
     .g-row b.warn { color:#e39a86; }
 
     /* staplar växer upp */
+    .col { cursor:default; } .col .bar-g { transition:filter .2s, opacity .2s; } .col:hover .bar-g:nth-of-type(1) { filter:brightness(1.3) drop-shadow(0 0 8px rgba(216,185,138,.45)); }
+    .chart:has(.col:hover) .col:not(:hover) .bar-g { opacity:.55; }
+    .ctip { position:fixed; z-index:120; pointer-events:none; padding:8px 12px; border-radius:9px; border:1px solid var(--line2); background:#16120e; color:var(--text); font:400 13px var(--sans); white-space:nowrap; opacity:0; transform:translateY(4px); transition:opacity .15s, transform .15s; box-shadow:0 10px 24px rgba(0,0,0,.45); }
+    .ctip.on { opacity:1; transform:none; } html[data-theme=light] .ctip { background:#fffdf9; }
     .bar-g { transform-box:fill-box; transform-origin:50% 100%; animation:grow .9s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:calc(var(--i) * 70ms + 200ms); }
     @keyframes grow { from { transform:scaleY(0); } }
 
@@ -1092,6 +1096,19 @@ setInterval(async () => {
   refreshPeople();
 }, 30000);
 
+// Siffror när man håller musen över en stapel
+(function () {
+  const tip = document.createElement('div'); tip.className = 'ctip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  const place = e => { const w = tip.offsetWidth; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, e.clientX - w / 2)) + 'px'; tip.style.top = (e.clientY - 46) + 'px'; };
+  document.addEventListener('mousemove', e => {
+    const c = e.target.closest && e.target.closest('.col[data-tip]');
+    if (!c) { tip.classList.remove('on'); return; }
+    if (tip.textContent !== c.dataset.tip) tip.textContent = c.dataset.tip;
+    place(e); tip.classList.add('on');
+  });
+  document.addEventListener('scroll', () => tip.classList.remove('on'), true);
+})();
+
 // ── BEVAKNING: vad AI:n läser av just nu ──
 function agoText(iso) {
   if (!iso) return null;
@@ -1227,9 +1244,10 @@ function barChart(a, b, labels) {
   const bw = Math.min(40, g * .24);
   const bars = a.map((v, i) => {
     const cx = L + g * i + g / 2, h1 = Math.max(2, T + ih - y(v)), h2 = Math.max(2, T + ih - y(b[i]));
-    return `<rect class="bar-g" style="--i:${i}" x="${cx - bw - 3}" y="${T + ih - h1}" width="${bw}" height="${h1}" rx="4" fill="url(#bz)"/>
+    const tipTxt = `${labels[i]}: ${fmt(v)} ${v === 1 ? 'bokning' : 'bokningar'}` + (b[i] > 0 ? `, ${fmt(b[i])} uteblivna` : '');
+    return `<g class="col" data-tip="${esc(tipTxt)}"><rect class="hit" x="${L + g * i}" y="${T}" width="${g}" height="${ih + B}" fill="transparent"/><rect class="bar-g" style="--i:${i}" x="${cx - bw - 3}" y="${T + ih - h1}" width="${bw}" height="${h1}" rx="4" fill="url(#bz)"/>
             <rect class="bar-g" style="--i:${i}" x="${cx + 3}" y="${T + ih - h2}" width="${bw}" height="${h2}" rx="4" fill="#3b3731"/>
-            <text x="${cx}" y="${H - 9}" text-anchor="middle">${esc(labels[i])}</text>`; }).join('');
+            <text x="${cx}" y="${H - 9}" text-anchor="middle">${esc(labels[i])}</text></g>`; }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bokningar och uteblivna bokningar per dag">
     <defs><linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecd3a6"/><stop offset="1" stop-color="#7c6244"/></linearGradient></defs>${grid}${bars}</svg>`;
 }
