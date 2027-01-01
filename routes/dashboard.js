@@ -15,15 +15,23 @@ router.get('/', (req, res, next) => {
 
   try {
     // Läge: audit (dag 1–7), ongoing (löpande bevakning efter dag 7) eller ended (avslutad, siffrorna fryses)
-    const startMs = new Date(req.audit.start_date).getTime();
-    const rawDay = Math.floor((Date.now() - startMs) / 864e5) + 1;
+    const DAY = 864e5, startMs = new Date(req.audit.start_date).getTime();
+    const rawDay = Math.floor((Date.now() - startMs) / DAY) + 1;
     const mode = rawDay <= 7 ? 'audit' : (req.audit.monitoring_active ? 'ongoing' : 'ended');
-    const until = mode === 'ended' ? new Date(startMs + 7 * 864e5) : null;
-    const [pageviews, emails, bookings] = await Promise.all([
-      getPageviewData(auditId, until),
-      getEmailData(auditId, until),
-      getBookingData(auditId, until)
-    ]);
+    const auditEnd = new Date(startMs + 7 * DAY);
+    const until = mode === 'ended' ? auditEnd : null;
+    const raw = await fetchRaw(auditId);
+    const win = mode === 'ended' ? { until: auditEnd } : mode === 'ongoing' ? { from: new Date(Date.now() - 7 * DAY) } : null;
+    const [pageviews, emails, bookings] = await Promise.all([getPageviewData(auditId, win, raw), getEmailData(auditId, win, raw), getBookingData(auditId, win, raw)]);
+    // Löpande bevakning: jämför senaste 7 dagarna med granskningsveckan. Båda är rena mätningar.
+    let baseline = null, watchSrc = { pageviews, emails, bookings };
+    if (mode === 'ongoing') {
+      const b = { until: auditEnd };
+      const [bp, be, bb] = await Promise.all([getPageviewData(auditId, b, raw), getEmailData(auditId, b, raw), getBookingData(auditId, b, raw)]);
+      baseline = factsOf(bp, be, bb);
+      const [ap, ae, ab] = await Promise.all([getPageviewData(auditId, null, raw), getEmailData(auditId, null, raw), getBookingData(auditId, null, raw)]);
+      watchSrc = { pageviews: ap, emails: ae, bookings: ab };
+    }
 
     const funnel = calculateFunnel(pageviews.events);
 
@@ -58,16 +66,14 @@ router.get('/', (req, res, next) => {
         companyResearch: { found: !!(req.audit.company_research && req.audit.company_research.found) }
       },
       // Bara det som faktiskt registrerats. Saknas underlag är värdet null, aldrig en uppskattning.
-      facts: {
-        bookings: { total: bookings.total, noShows: bookings.noShows, noShowRate: bookings.total > 0 ? bookings.noShowRate : null, perDay: bookings.perDay },
-        emails: { total: emails.total, unanswered: emails.unansweredCount, avgResponseHours: emails.avgResponseMinutes > 0 ? Math.round(emails.avgResponseMinutes / 60 * 10) / 10 : null, categories: emails.categories },
-        site: { visitors: pageviews.uniqueVisitors, pageviews: pageviews.totalPageviews, conversions: pageviews.convertedSessions, conversionRate: pageviews.uniqueVisitors > 0 ? pageviews.conversionRate : null }
-      },
+      facts: factsOf(pageviews, emails, bookings),
+      baseline,
+      allTime: { events: raw.pv.length + raw.em.length + raw.bk.length },
       // Vad som bevakas: per källa antal registrerade händelser, när den senaste kom och hur många de senaste 24 timmarna.
       watch: [
-        watchOf('bookings', 'Bokningar', bookings.times),
-        watchOf('emails', 'Mejl', emails.times),
-        watchOf('site', 'Webbplats', pageviews.times)
+        watchOf('bookings', 'Bokningar', watchSrc.bookings.times),
+        watchOf('emails', 'Mejl', watchSrc.emails.times),
+        watchOf('site', 'Webbplats', watchSrc.pageviews.times)
       ],
       funnel,
       dropoffStep: findDropoffStep(funnel),
@@ -80,6 +86,14 @@ router.get('/', (req, res, next) => {
   }
 });
 
+function factsOf(pageviews, emails, bookings) {
+  return {
+    bookings: { total: bookings.total, noShows: bookings.noShows, noShowRate: bookings.total > 0 ? bookings.noShowRate : null, perDay: bookings.perDay },
+    emails: { total: emails.total, unanswered: emails.unansweredCount, avgResponseHours: emails.avgResponseMinutes > 0 ? Math.round(emails.avgResponseMinutes / 60 * 10) / 10 : null, categories: emails.categories },
+    site: { visitors: pageviews.uniqueVisitors, pageviews: pageviews.totalPageviews, conversions: pageviews.convertedSessions, conversionRate: pageviews.uniqueVisitors > 0 ? pageviews.conversionRate : null }
+  };
+}
+
 function watchOf(key, label, times) {
   const ts = (times || []).filter(Boolean).map(t => new Date(t).getTime()).filter(n => !isNaN(n));
   const day = Date.now() - 864e5;
@@ -87,10 +101,23 @@ function watchOf(key, label, times) {
 }
 
 // Efter granskningen räknas bara det som hände under de sju dagarna, om kunden inte har löpande bevakning.
-const cut = (rows, until) => until ? (rows || []).filter(r => !r.created_at || new Date(r.created_at) <= until) : (rows || []);
+const cut = (rows, win) => {
+  if (win instanceof Date) win = { until: win };
+  if (!win || (!win.until && !win.from)) return rows || [];
+  return (rows || []).filter(r => !r.created_at || ((!win.until || new Date(r.created_at) <= win.until) && (!win.from || new Date(r.created_at) >= win.from)));
+};
+// Hämtar allt en gång. Fönstren (granskningsveckan, senaste 7 dagarna) räknas sedan i minnet.
+async function fetchRaw(auditId) {
+  const [pv, em, bk] = await Promise.all([
+    supabase.from('pageview_events').select('session_id, url, event_type, created_at').eq('audit_id', auditId).order('created_at', { ascending: true }),
+    supabase.from('email_events').select('*').eq('audit_id', auditId),
+    supabase.from('booking_events').select('*').eq('audit_id', auditId)
+  ]);
+  return { pv: pv.data || [], em: em.data || [], bk: bk.data || [] };
+}
 
-async function getPageviewData(auditId, until) {
-  const { data: events } = await supabase
+async function getPageviewData(auditId, until, raw) {
+  const { data: events } = raw ? { data: raw.pv } : await supabase
     .from('pageview_events')
     .select('session_id, url, event_type, created_at')
     .eq('audit_id', auditId)
@@ -121,8 +148,8 @@ async function getPageviewData(auditId, until) {
   };
 }
 
-async function getEmailData(auditId, until) {
-  const { data: emails } = await supabase
+async function getEmailData(auditId, until, raw) {
+  const { data: emails } = raw ? { data: raw.em } : await supabase
     .from('email_events')
     .select('*')
     .eq('audit_id', auditId);
@@ -158,8 +185,8 @@ async function getEmailData(auditId, until) {
   };
 }
 
-async function getBookingData(auditId, until) {
-  const { data: bookings } = await supabase
+async function getBookingData(auditId, until, raw) {
+  const { data: bookings } = raw ? { data: raw.bk } : await supabase
     .from('booking_events')
     .select('*')
     .eq('audit_id', auditId);

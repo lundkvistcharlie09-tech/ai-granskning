@@ -82,6 +82,8 @@ applyPrefs();})();
     .nav a:hover { color:var(--text); }
     body.locked .nav a:not([data-view="dashboard"]) { opacity:.35; pointer-events:none; }
     body.locked .plan { display:none; }
+    body.ended .nav a:not([data-view="dashboard"]):not([data-view="dokument"]):not([data-view="chatt"]) { display:none; }
+    body.ended .bell, body.ended .notif-wrap { display:none; }
     .nav a.active {
       color:#1a140c; font-weight:500; border-color:rgba(216,185,138,.55);
       background:linear-gradient(180deg,#e6cb9f,#bd9868); box-shadow:0 8px 22px rgba(216,185,138,.16);
@@ -495,6 +497,13 @@ applyPrefs();})();
     .tdots:focus-visible, .tc:focus-visible, .tmenu button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
     .tnone { padding:26px 0; font-size:14px; color:var(--sub); line-height:1.6; }
     #gEdit[hidden] { display:none; }
+    .endpage { padding:38px 40px; max-width:820px; } .endpage h2 { font:400 34px var(--serif); margin:0 0 10px; } .endpage > p { color:var(--sub); line-height:1.6; max-width:56ch; margin:0 0 26px; }
+    .enddoc, .endcta { display:flex; align-items:center; gap:20px; padding:18px 0; border-top:1px solid var(--line); } .enddoc > div, .endcta > div { flex:1; } .enddoc b, .endcta b { display:block; font:400 18px var(--serif); } .enddoc small, .endcta small { display:block; color:var(--sub); font-size:13px; margin-top:4px; line-height:1.5; }
+    .endcta { margin-top:10px; border-top:1px solid var(--line2); padding-top:26px; }
+    @media (max-width:700px) { .enddoc, .endcta { flex-direction:column; align-items:flex-start; } .endpage { padding:26px 22px; } }
+    .progr { padding:8px 26px 20px; } .pr-h, .pr-r { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:14px; align-items:center; } .pr-h { padding:10px 0; color:var(--sub); font-size:12.5px; border-bottom:1px solid var(--line); }
+    .pr-r { padding:14px 0; border-bottom:1px solid var(--line); font-size:14px; } .pr-r:last-child { border:none; } .pr-r b { font:400 19px var(--serif); } .pr-r .d { font-size:13.5px; color:var(--gold); } .pr-r .d.z { color:var(--sub); }
+    @media (max-width:700px) { .pr-h { display:none; } .pr-r { grid-template-columns:1fr 1fr; } .pr-r > :first-child { grid-column:1/-1; } }
     .endban { display:flex; align-items:center; gap:24px; padding:22px 26px; border-color:rgba(216,185,138,.35); } .endban > div { flex:1; } .endban small { display:block; color:var(--sub); font-size:13.5px; line-height:1.55; margin-top:6px; max-width:62ch; }
     @media (max-width:700px) { .endban { flex-direction:column; align-items:flex-start; } }
     .wbox { padding:8px 26px 22px; max-width:860px; }
@@ -824,7 +833,7 @@ function setHead() {
   const name = _data?.audit?.companyName;
   if (_view === 'dashboard' && name) {
     const d = new Date().toLocaleDateString(PREFS.lang === 'en' ? 'en-GB' : 'sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
-    ti = t('Välkommen tillbaka, ') + name; sub = d.charAt(0).toUpperCase() + d.slice(1);
+    ti = t('Välkommen tillbaka, ') + name; sub = d.charAt(0).toUpperCase() + d.slice(1) + (auditMode() === 'ongoing' ? ' · Senaste 7 dagarna' : '');
   }
   if (_view === 'detail' && _data) {
     const e = model().explain[_detailKey];
@@ -835,6 +844,7 @@ function setHead() {
 }
 function switchView(name, zoomed) {
   if (document.body.classList.contains('locked') && name !== 'dashboard') return; // menyn är låst medan dashboarden byggs
+  if (document.body.classList.contains('ended') && !['dashboard', 'dokument', 'chatt'].includes(name)) return; // avslutad: bara PDF och chatt
   if (name !== 'detail' && location.hash) safeHist('replaceState', null, location.pathname + location.search);
   if (name !== 'detail') _pushed = false;
   if (name !== 'detail') _prev = name;
@@ -1137,6 +1147,18 @@ setInterval(async () => {
   document.addEventListener('scroll', () => tip.classList.remove('on'), true);
 })();
 
+// Avslutad granskning: hela dashboarden är stängd. Kvar finns PDF:erna och chatten.
+function renderEnded() {
+  document.body.classList.add('ended');
+  document.getElementById('root').innerHTML = `<div class="card c12 endpage">
+    <h2>Granskningen är klar</h2>
+    <p>De sju dagarna är över och dashboarden är stängd. Allt vi mätt finns samlat som PDF. Spara dem, de är era.</p>
+    <div class="enddocs">${DOC_DEFS.map(d => `<div class="enddoc"><div><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></div><button class="btn-p" type="button" data-dl="${d.key}">Ladda ner PDF</button></div>`).join('')}</div>
+    <div class="endcta"><div><b>Vill ni fortsätta?</b><small>Med löpande bevakning håller AI:n koll dygnet runt, och ni ser hur siffrorna utvecklas jämfört med granskningsveckan.</small></div><button class="btn-p" type="button" id="endGo">Prata med Charlie</button></div></div>`;
+  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => downloadDoc(b.dataset.dl, b));
+  document.getElementById('endGo').onclick = goTalkToCharlie;
+}
+
 // ── LÄGE: granskning (dag 1–7), löpande bevakning eller avslutad ──
 function auditMode() {
   if (IS_DEMO) { if (/[?&]lopande/.test(location.search)) return 'ongoing'; if (/[?&]avslutad/.test(location.search)) return 'ended'; return 'audit'; }
@@ -1392,7 +1414,7 @@ function render() {
         <div class="wtop" style="border:none;padding:6px 0 14px"><span class="wlive on"></span><div><div class="wt" style="font-size:19px">${live} av ${W.length} källor skickar data</div><small>${lastIso ? 'Senaste händelse ' + esc(agoText(lastIso)) : 'Väntar på första händelsen'}</small></div></div>
         <div class="g-rows">
           <div class="g-row"><span>Senaste dygnet</span><b>${fmt(d24)}</b></div>
-          <div class="g-row"><span>Registrerade händelser</span><b>${fmt(m.events)}</b></div>
+          <div class="g-row"><span>Registrerade händelser</span><b>${fmt((_data.allTime && _data.allTime.events) || m.events)}</b></div>
           <div class="g-row"><span>Bevakas sedan</span><b>${esc(svDate(sinceDate()))}</b></div>
         </div></div>`;
     }
@@ -1412,6 +1434,26 @@ function render() {
       </div></div>`;
   };
   const endedBanner = MODE === 'ended' ? `<div class="card c12 endban"><div><div class="wt">Siffrorna är inte längre live</div><small>Granskningen avslutades ${esc(svDate(untilDate()))}. Med löpande bevakning uppdateras allt dygnet runt och ni får veta direkt när något försämras.</small></div><button class="btn-p" type="button" id="endGo">Prata med Charlie</button></div>` : '';
+  const BASE = MODE === 'ongoing' && _data.baseline ? _data.baseline : null;
+  const nf = (n, dec) => n.toLocaleString('sv-SE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const diffOf = (cur, b, dec = 0) => (cur == null || b == null) ? null : Math.round((cur - b) * Math.pow(10, dec)) / Math.pow(10, dec);
+  const vs = (cur, b, w = ['fler', 'färre'], dec = 0, unit = '') => { const d = diffOf(cur, b, dec); if (d == null) return ''; return d === 0 ? 'Samma som granskningsveckan' : `${nf(Math.abs(d), dec)}${unit} ${d > 0 ? w[0] : w[1]} än granskningsveckan`; };
+  const signed = (cur, b, dec = 0, unit = '') => { const d = diffOf(cur, b, dec); return d == null ? '–' : d === 0 ? 'Oförändrat' : (d > 0 ? '+' : '−') + nf(Math.abs(d), dec) + unit; };
+  const progressCard = !BASE ? '' : (() => {
+    const B = BASE, rowsP = [
+      ['Bokningar', m.B.total, B.bookings.total, 0, ''],
+      ['Uteblivna bokningar', m.B.noShows, B.bookings.noShows, 0, ''],
+      ['Obesvarade mejl', m.E.unanswered, B.emails.unanswered, 0, ''],
+      ['Svarstid på mejl', m.E.avgResponseHours, B.emails.avgResponseHours, 1, ' h'],
+      ['Besökare', m.S.visitors, B.site.visitors, 0, ''],
+      ['Besökare som bokat', m.S.conversionRate, B.site.conversionRate, 1, ' %']
+    ];
+    const cell = (v, dec, unit) => v == null ? '–' : nf(v, dec) + unit;
+    return `<div class="card c12 progr"><div class="card-h"><div class="card-t">Utveckling sedan granskningen</div><span class="pill" style="font-size:12px">Uppmätt</span></div>
+      <div class="pr-h"><span></span><span>Granskningsveckan</span><span>Senaste 7 dagarna</span><span>Skillnad</span></div>
+      ${rowsP.map(([n, cur, b, dec, unit]) => { const d = signed(cur, b, dec, unit); return `<div class="pr-r"><span>${esc(n)}</span><b>${cell(b, dec, unit)}</b><b>${cell(cur, dec, unit)}</b><span class="d${d === 'Oförändrat' || d === '–' ? ' z' : ''}">${d}</span></div>`; }).join('')}
+      <div class="ins-s" style="margin-top:14px">Granskningsveckan är de första sju dagarna. Skillnaden är bara subtraktionen mellan två uppmätta veckor, ingen bedömning.</div></div>`;
+  })();
   const kpi = (key, label, icon, valueHtml, series, delta) => {
     const have = !!get(key);
     return `<div class="card stat c3${have ? ' click' : ''}"${have ? ` data-explain="${key}" tabindex="0" role="button" aria-label="${esc(label)}: visa hur siffran mätts" title="Så mätte vi"` : ''}>
@@ -1428,12 +1470,15 @@ function render() {
       <div><div class="leak-n">${esc(p.title)}</div><div class="leak-s">${esc(p.sub)}</div></div>
       <div class="leak-a">${esc(p.value)}</div><div class="leak-p">${p.pct != null && p.key !== 'conversion' ? Math.round(p.pct) + '%' : ''}</div></div>`).join('');
 
+  if (MODE === 'ended') { renderEnded(); return; }
+  document.body.classList.remove('ended');
   document.getElementById('root').innerHTML = `
     ${endedBanner}
-    ${kpi('bookings', 'Bokningar', KI.cal, cu(m.B.total || 0, ''), w, m.B.total ? `${m.days.length} dagar mätta` : '')}
-    ${kpi('noshow', 'Uteblivna bokningar', KI.userx, cu(m.B.noShows || 0, ' st'),null, m.B.total ? `${String(m.B.noShowRate).replace('.', ',')} % av bokningarna` : '')}
-    ${kpi('unanswered', 'Obesvarade mejl', KI.clock, cu(m.E.unanswered || 0, ''),null, m.E.total ? `av ${fmt(m.E.total)} mejl` : '')}
-    ${kpi('visitors', 'Besökare', ICON.up, cu(m.S.visitors || 0, ''),null, m.S.visitors ? `${fmt(m.S.pageviews)} sidvisningar` : '')}
+    ${kpi('bookings', 'Bokningar', KI.cal, cu(m.B.total || 0, ''), w, BASE ? vs(m.B.total, BASE.bookings.total) : m.B.total ? `${m.days.length} dagar mätta` : '')}
+    ${kpi('noshow', 'Uteblivna bokningar', KI.userx, cu(m.B.noShows || 0, ' st'),null, BASE ? vs(m.B.noShows, BASE.bookings.noShows) : m.B.total ? `${String(m.B.noShowRate).replace('.', ',')} % av bokningarna` : '')}
+    ${kpi('unanswered', 'Obesvarade mejl', KI.clock, cu(m.E.unanswered || 0, ''),null, BASE ? vs(m.E.unanswered, BASE.emails.unanswered) : m.E.total ? `av ${fmt(m.E.total)} mejl` : '')}
+    ${kpi('visitors', 'Besökare', ICON.up, cu(m.S.visitors || 0, ''),null, BASE ? vs(m.S.visitors, BASE.site.visitors) : m.S.visitors ? `${fmt(m.S.pageviews)} sidvisningar` : '')}
+    ${progressCard}
 
     <div class="card c8">
       <div class="card-h"><div class="card-t">Det vi har mätt</div></div>
