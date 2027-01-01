@@ -1077,8 +1077,8 @@ function showSkeleton(name) {
       <div class="sk-wait"><i class="mini-spin"></i><span id="skStep">${esc(steps[0])}</span></div>
       <div class="ins-s" style="margin-top:6px">Vi hämtar in statistiken för ${esc(name)}. Siffrorna läggs in här om en stund.</div>
     </div>
-    ${stat('Outnyttjad potential')}${stat('No-show-kostnad')}${stat('Bokningar per vecka')}${stat('Manuell tid')}
-    <div class="card c8 sk"><div class="card-h"><div class="card-t">Var går du miste om pengar?</div></div>${wait('Granskar dina siffror…', 180)}</div>
+    ${stat('Bokningar')}${stat('Uteblivna bokningar')}${stat('Obesvarade mejl')}${stat('Besökare')}
+    <div class="card c8 sk"><div class="card-h"><div class="card-t">Det vi har mätt</div></div>${wait('Granskar dina siffror…', 180)}</div>
     <div class="card c4 sk"><div class="card-h"><div class="card-t">Granskningens framsteg</div></div>${wait('Granskar dina siffror…', 180)}</div>`;
   let n = 0;
   clearInterval(window._anim);
