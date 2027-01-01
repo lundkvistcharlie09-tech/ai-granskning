@@ -199,6 +199,18 @@ router.get('/overview', adminAuth, async (req, res) => {
 });
 
 // POST /api/admin/finance – lägg till intäkt eller kostnad
+// Slå på eller av löpande bevakning för en kund (efter att de valt att gå vidare)
+router.post('/monitoring/:auditId', adminAuth, async (req, res) => {
+  const active = !!req.body?.active;
+  const { data: a } = await supabase.from('audits').select('id, monitoring_since').eq('id', req.params.auditId).single();
+  if (!a) return res.status(404).json({ error: 'Kunden hittades inte.' });
+  const patch = { monitoring_active: active };
+  if (active && !a.monitoring_since) patch.monitoring_since = new Date().toISOString();
+  const { error } = await supabase.from('audits').update(patch).eq('id', a.id);
+  if (error) return res.status(500).json({ error: 'Kunde inte spara. Har du kört migration_monitoring.sql?' });
+  res.json({ ok: true, active });
+});
+
 router.post('/finance', adminAuth, async (req, res) => {
   const { kind, amount, description, auditId, date } = req.body || {};
   const amt = Number(amount);

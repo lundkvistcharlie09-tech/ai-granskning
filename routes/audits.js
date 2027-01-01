@@ -10,7 +10,7 @@ function adminAuth(req, res, next) {
 
 // Audit token auth – check that request belongs to a valid audit
 const { ROLES, permsFor } = require('../lib/permissions');
-const AUDIT_COLS = 'id, company_name, industry, status, start_date, end_date, report_url, ai_modules, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis, welcome_website, welcome_goals, welcome_challenges, welcome_expectations, company_research, lost_revenue_data';
+const AUDIT_COLS = 'id, monitoring_active, monitoring_since, company_name, industry, status, start_date, end_date, report_url, ai_modules, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis, welcome_website, welcome_goals, welcome_challenges, welcome_expectations, company_research, lost_revenue_data';
 
 // Token i länken är antingen kundens egen (ägare) eller en medarbetares personliga länk (läsåtkomst)
 async function auditAuth(req, res, next) {
@@ -106,7 +106,7 @@ router.get('/me', auditAuth, async (req, res) => {
 router.get('/', adminAuth, async (req, res) => {
   const { data, error } = await supabase
     .from('audits')
-    .select('id, company_name, industry, status, start_date, end_date, created_at, access_token, ai_modules, ai_integrations, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis')
+    .select('id, monitoring_active, monitoring_since, company_name, industry, status, start_date, end_date, created_at, access_token, ai_modules, ai_integrations, ai_summary, setup_complete, welcome_complete, ai_welcome_analysis')
     .order('created_at', { ascending: false });
 
   if (error) return res.status(500).json({ error: error.message });

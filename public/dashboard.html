@@ -495,6 +495,8 @@ applyPrefs();})();
     .tdots:focus-visible, .tc:focus-visible, .tmenu button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
     .tnone { padding:26px 0; font-size:14px; color:var(--sub); line-height:1.6; }
     #gEdit[hidden] { display:none; }
+    .endban { display:flex; align-items:center; gap:24px; padding:22px 26px; border-color:rgba(216,185,138,.35); } .endban > div { flex:1; } .endban small { display:block; color:var(--sub); font-size:13.5px; line-height:1.55; margin-top:6px; max-width:62ch; }
+    @media (max-width:700px) { .endban { flex-direction:column; align-items:flex-start; } }
     .wbox { padding:8px 26px 22px; max-width:860px; }
     .wtop { display:flex; align-items:center; gap:14px; padding:22px 0 18px; border-bottom:1px solid var(--line); } .wt { font:400 22px var(--serif); } .wtop small, .wn small, .wv small, .ws small { display:block; color:var(--sub); font-size:12.5px; margin-top:3px; }
     .wlive { width:11px; height:11px; border-radius:50%; background:var(--line2); flex:none; } .wlive.on, .wrow.on .wdot { background:#9cc7a4; box-shadow:0 0 0 0 rgba(156,199,164,.5); animation:wpulse 2.4s infinite; }
@@ -1050,7 +1052,7 @@ function playIntro(audit) {
 
 function showAnalyzing(name) {
   document.body.classList.add('locked');
-  const steps = ['Söker information om ' + name, 'Analyserar omdömen och betyg', 'Beräknar intäktsförluster', 'Bygger din personliga dashboard'];
+  const steps = ['Söker information om ' + name, 'Analyserar omdömen och betyg', 'Räknar ihop bokningar och mejl', 'Bygger din personliga dashboard'];
   document.getElementById('root').innerHTML = `
     <div class="center">
       <div class="spin"></div>
@@ -1135,6 +1137,16 @@ setInterval(async () => {
   document.addEventListener('scroll', () => tip.classList.remove('on'), true);
 })();
 
+// ── LÄGE: granskning (dag 1–7), löpande bevakning eller avslutad ──
+function auditMode() {
+  if (IS_DEMO) { if (/[?&]lopande/.test(location.search)) return 'ongoing'; if (/[?&]avslutad/.test(location.search)) return 'ended'; return 'audit'; }
+  return (_data && _data.audit && _data.audit.mode) || 'audit';
+}
+const svDate = iso => new Date(iso).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' });
+function untilDate() { const a = (_data && _data.audit) || {}; return a.measuredUntil || (IS_DEMO ? new Date(Date.now() - 3 * 864e5).toISOString() : (a.endDate || a.startDate)); }
+function sinceDate() { const a = (_data && _data.audit) || {}; return a.monitoringSince || (IS_DEMO ? new Date(Date.now() - 14 * 864e5).toISOString() : a.startDate); }
+function goTalkToCharlie() { _chatPerson = 'charlie'; switchView('chatt'); }
+
 // ── BEVAKNING: vad AI:n läser av just nu ──
 function agoText(iso) {
   if (!iso) return null;
@@ -1152,16 +1164,16 @@ const WATCH_INFO = {
 function renderWatch() {
   const root = document.getElementById('watchRoot'); if (!root || !_data) return;
   const w = _data.watch || [];
-  const live = w.filter(x => x.total > 0).length;
+  const ended = auditMode() === 'ended', live = ended ? 0 : w.filter(x => x.total > 0).length;
   const rows = w.map(x => {
     const on = x.total > 0, info = WATCH_INFO[x.key] || [x.label, ''];
-    return `<div class="wrow${on ? ' on' : ''}"><span class="wdot" aria-hidden="true"></span>
+    return `<div class="wrow${on && !ended ? ' on' : ''}"><span class="wdot" aria-hidden="true"></span>
       <div class="wn"><b>${esc(info[0])}</b><small>${esc(info[1])}</small></div>
       <div class="wv">${on ? `<b>${x.last24h}</b><small>senaste dygnet</small>` : '<b>–</b><small>ingen data än</small>'}</div>
-      <div class="ws">${on ? `<span>Senast: ${esc(agoText(x.lastAt))}</span><small>${x.total} registrerade totalt</small>` : '<span>Väntar på koppling</span><small>Visas här när första händelsen registrerats</small>'}</div></div>`;
+      <div class="ws">${on ? `<span>${ended ? 'Senast registrerat: ' + esc(svDate(x.lastAt)) : 'Senast: ' + esc(agoText(x.lastAt))}</span><small>${x.total} registrerade totalt</small>` : '<span>Väntar på koppling</span><small>Visas här när första händelsen registrerats</small>'}</div></div>`;
   }).join('');
   root.innerHTML = `<div class="card wbox">
-      <div class="wtop"><span class="wlive${live ? ' on' : ''}"></span><div><div class="wt">${live ? 'Bevakningen pågår' : 'Väntar på första data'}</div><small>${live ? live + ' av ' + w.length + ' källor skickar data' : 'Ingen källa har skickat något ännu.'}</small></div></div>
+      <div class="wtop"><span class="wlive${live ? ' on' : ''}"></span><div><div class="wt">${ended ? 'Bevakningen är pausad' : live ? 'Bevakningen pågår' : 'Väntar på första data'}</div><small>${ended ? 'Ingen ny data läses in efter ' + esc(svDate(untilDate())) + '. Med löpande bevakning fortsätter den.' : live ? live + ' av ' + w.length + ' källor skickar data' : 'Ingen källa har skickat något ännu.'}</small></div></div>
       ${rows}
       <div class="wnote">AI:n bara läser och rapporterar. Den ändrar, skickar och raderar ingenting hos er. Alla siffror är uppmätta, aldrig uppskattade.</div></div>`;
 }
@@ -1318,25 +1330,36 @@ function render() {
   const { audit } = m;
   _lastJson = JSON.stringify(_data);
   const name = audit.companyName || 'Företag';
-  const day = audit.dayNumber || 1, left = audit.daysLeft || 0;
+  const day = audit.dayNumber || 1, left = audit.daysLeft || 0, MODE = auditMode();
   const first = !window._rendered; window._rendered = true;
 
   applyBrand(audit);
   setHead();
   const pill = document.getElementById('dayPill');
   pill.hidden = false;
-  pill.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dag ${day} av 7`;
+  pill.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${MODE === 'ongoing' ? t('Löpande bevakning') : MODE === 'ended' ? t('Uppmätt t.o.m.') + ' ' + svDate(untilDate()) : 'Dag ' + day + ' av 7'}`;
   const plan = document.getElementById('plan');
   plan.hidden = false;
+  if (MODE !== 'audit') {
+    const on = MODE === 'ongoing';
+    plan.innerHTML = `
+    <div class="plan-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>${on ? 'Bevakning aktiv' : 'Granskningen är klar'}</div>
+    <div class="plan-s">${on ? 'Bevakas sedan ' + esc(svDate(sinceDate())) : 'Siffrorna är frysta'}</div>
+    <button class="btn" id="planBtn">${on ? 'Se bevakning' : 'Fortsätt bevakningen'}</button>`;
+    document.getElementById('planBtn').onclick = on ? () => switchView('bevakning') : goTalkToCharlie;
+  } else {
   plan.innerHTML = `
     <div class="plan-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Granskning pågår</div>
     <div class="plan-s">${left > 0 ? `${left} ${left === 1 ? 'dag' : 'dagar'} kvar` : 'Slutrapporten är klar'}</div>
     <div class="bar"><i style="width:${Math.round(day / 7 * 100)}%"></i></div>
     <button class="btn" id="planBtn">Förhandsgranska rapport</button>`;
   document.getElementById('planBtn').onclick = openRapportModal;
+  }
 
   // notiser byggs av riktig status
-  const notes = [{ t: `Dag ${day} av 7 pågår`, s: left > 0 ? `${left} dagar kvar till slutrapporten` : 'Slutrapporten är redo' }];
+  const notes = MODE === 'ongoing' ? [{ t: 'Bevakningen pågår', s: 'AI:n läser av era bokningar, mejl och besök dygnet runt' }]
+    : MODE === 'ended' ? [{ t: 'Granskningen är avslutad', s: 'Siffrorna är uppmätta t.o.m. ' + svDate(untilDate()) }]
+    : [{ t: `Dag ${day} av 7 pågår`, s: left > 0 ? `${left} dagar kvar till slutrapporten` : 'Slutrapporten är redo' }];
   if (m.events > 0) notes.unshift({ t: 'Mätningen är igång', s: `${fmt(m.events)} händelser har registrerats` });
   document.getElementById('drop').innerHTML = `<div class="drop-h">Notiser<button id="readAll">Markera som lästa</button></div>` +
     notes.map(n => `<div class="drop-i">${esc(n.t)}<small>${esc(n.s)}</small></div>`).join('');
@@ -1360,6 +1383,35 @@ function render() {
   if (m.S.visitors) insights.push({ i: ICON.up, t: `${(m.S.pageviews / m.S.visitors).toFixed(1).replace('.', ',')} sidor per besökare`, s: 'Sidvisningar delat på unika besökare' });
   if (!m.events) insights.unshift({ i: ICON.warn, t: 'Inga händelser registrerade än', s: 'Siffror visas här så fort mätningen får in data' });
 
+  const sideCard = () => {
+    if (MODE === 'ongoing') {
+      const W = _data.watch || [], live = W.filter(x => x.total > 0).length, d24 = W.reduce((n, x) => n + (x.last24h || 0), 0);
+      const lastIso = W.map(x => x.lastAt).filter(Boolean).sort().pop();
+      return `<div class="card c4 click" data-go="bevakning" tabindex="0" role="button" aria-label="Öppna bevakningen">
+        <div class="card-h"><div class="card-t">Bevakning pågår</div></div>
+        <div class="wtop" style="border:none;padding:6px 0 14px"><span class="wlive on"></span><div><div class="wt" style="font-size:19px">${live} av ${W.length} källor skickar data</div><small>${lastIso ? 'Senaste händelse ' + esc(agoText(lastIso)) : 'Väntar på första händelsen'}</small></div></div>
+        <div class="g-rows">
+          <div class="g-row"><span>Senaste dygnet</span><b>${fmt(d24)}</b></div>
+          <div class="g-row"><span>Registrerade händelser</span><b>${fmt(m.events)}</b></div>
+          <div class="g-row"><span>Bevakas sedan</span><b>${esc(svDate(sinceDate()))}</b></div>
+        </div></div>`;
+    }
+    if (MODE === 'ended') return `<div class="card c4">
+        <div class="card-h"><div class="card-t">Granskningen är klar</div></div>
+        <div class="gauge">${gauge(100, 'Klar', 'Uppmätt 7 dagar')}</div>
+        <div class="g-rows">
+          <div class="g-row"><span>Registrerade händelser</span><b>${fmt(m.events)}</b></div>
+          <div class="g-row"><span>Uppmätt t.o.m.</span><b>${esc(svDate(untilDate()))}</b></div>
+        </div></div>`;
+    return `<div class="card c4">
+      <div class="card-h"><div class="card-t">Granskningens framsteg</div></div>
+      <div class="gauge">${gauge(pct, pct + '%', `Dag ${day} av 7`)}</div>
+      <div class="g-rows">
+        <div class="g-row"><span>Registrerade händelser</span><b>${fmt(m.events)}</b></div>
+        <div class="g-row"><span>Slutrapport</span><b>Dag 7</b></div>
+      </div></div>`;
+  };
+  const endedBanner = MODE === 'ended' ? `<div class="card c12 endban"><div><div class="wt">Siffrorna är inte längre live</div><small>Granskningen avslutades ${esc(svDate(untilDate()))}. Med löpande bevakning uppdateras allt dygnet runt och ni får veta direkt när något försämras.</small></div><button class="btn-p" type="button" id="endGo">Prata med Charlie</button></div>` : '';
   const kpi = (key, label, icon, valueHtml, series, delta) => {
     const have = !!get(key);
     return `<div class="card stat c3${have ? ' click' : ''}"${have ? ` data-explain="${key}" tabindex="0" role="button" aria-label="${esc(label)}: visa hur siffran mätts" title="Så mätte vi"` : ''}>
@@ -1377,6 +1429,7 @@ function render() {
       <div class="leak-a">${esc(p.value)}</div><div class="leak-p">${p.pct != null && p.key !== 'conversion' ? Math.round(p.pct) + '%' : ''}</div></div>`).join('');
 
   document.getElementById('root').innerHTML = `
+    ${endedBanner}
     ${kpi('bookings', 'Bokningar', KI.cal, cu(m.B.total || 0, ''), w, m.B.total ? `${m.days.length} dagar mätta` : '')}
     ${kpi('noshow', 'Uteblivna bokningar', KI.userx, cu(m.B.noShows || 0, ' st'),null, m.B.total ? `${String(m.B.noShowRate).replace('.', ',')} % av bokningarna` : '')}
     ${kpi('unanswered', 'Obesvarade mejl', KI.clock, cu(m.E.unanswered || 0, ''),null, m.E.total ? `av ${fmt(m.E.total)} mejl` : '')}
@@ -1388,14 +1441,7 @@ function render() {
       ${m.cats.length ? `<div class="sec-t" style="margin-top:22px">Mejl per kategori</div>${m.cats.map(c => `<div class="catb"><span>${esc(c.name)}</span><div class="catb-t"><i style="width:${Math.max(3, Math.round(c.count / m.cats[0].count * 100))}%"></i></div><b>${fmt(c.count)}</b></div>`).join('')}` : ''}
     </div>
 
-    <div class="card c4">
-      <div class="card-h"><div class="card-t">Granskningens framsteg</div></div>
-      <div class="gauge">${gauge(pct, pct + '%', `Dag ${day} av 7`)}</div>
-      <div class="g-rows">
-        <div class="g-row"><span>Registrerade händelser</span><b>${fmt(m.events)}</b></div>
-        <div class="g-row"><span>Slutrapport</span><b>Dag 7</b></div>
-      </div>
-    </div>
+    ${sideCard()}
 
     <div class="card c8">
       <div class="card-h"><div class="card-t">Bokningar per dag</div><span class="tag">Uppmätt</span></div>
@@ -1408,7 +1454,8 @@ function render() {
     </div>
     ${goalsCard(m)}`;
 
-  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => switchView(b.dataset.go));
+  document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => switchView(b.dataset.go); b.onkeydown = e => { if (e.key === 'Enter') switchView(b.dataset.go); }; });
+  const eg = document.getElementById('endGo'); if (eg) eg.onclick = goTalkToCharlie;
   if (first && !reduceMotion) document.querySelectorAll('#root .card').forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: i * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
   setTimeout(runCountUps, 80);
   if (_view === 'bevakning') renderWatch();

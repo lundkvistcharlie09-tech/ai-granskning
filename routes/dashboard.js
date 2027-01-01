@@ -14,10 +14,15 @@ router.get('/', (req, res, next) => {
   const auditId = req.audit.id;
 
   try {
+    // Läge: audit (dag 1–7), ongoing (löpande bevakning efter dag 7) eller ended (avslutad, siffrorna fryses)
+    const startMs = new Date(req.audit.start_date).getTime();
+    const rawDay = Math.floor((Date.now() - startMs) / 864e5) + 1;
+    const mode = rawDay <= 7 ? 'audit' : (req.audit.monitoring_active ? 'ongoing' : 'ended');
+    const until = mode === 'ended' ? new Date(startMs + 7 * 864e5) : null;
     const [pageviews, emails, bookings] = await Promise.all([
-      getPageviewData(auditId),
-      getEmailData(auditId),
-      getBookingData(auditId)
+      getPageviewData(auditId, until),
+      getEmailData(auditId, until),
+      getBookingData(auditId, until)
     ]);
 
     const funnel = calculateFunnel(pageviews.events);
@@ -34,6 +39,10 @@ router.get('/', (req, res, next) => {
         companyName: req.audit.company_name,
         industry: req.audit.industry || '',
         dayNumber,
+        mode,
+        runningDays: rawDay,
+        monitoringSince: req.audit.monitoring_since || null,
+        measuredUntil: until ? until.toISOString() : null,
         daysLeft: Math.max(0, 7 - dayNumber + 1),
         startDate: req.audit.start_date,
         endDate: req.audit.end_date,
@@ -77,14 +86,17 @@ function watchOf(key, label, times) {
   return { key, label, total: ts.length, last24h: ts.filter(n => n >= day).length, lastAt: ts.length ? new Date(Math.max(...ts)).toISOString() : null };
 }
 
-async function getPageviewData(auditId) {
+// Efter granskningen räknas bara det som hände under de sju dagarna, om kunden inte har löpande bevakning.
+const cut = (rows, until) => until ? (rows || []).filter(r => !r.created_at || new Date(r.created_at) <= until) : (rows || []);
+
+async function getPageviewData(auditId, until) {
   const { data: events } = await supabase
     .from('pageview_events')
     .select('session_id, url, event_type, created_at')
     .eq('audit_id', auditId)
     .order('created_at', { ascending: true });
 
-  const allEvents = events || [];
+  const allEvents = cut(events, until);
   const pageviews = allEvents.filter(e => e.event_type === 'pageview');
   const uniqueSessions = new Set(pageviews.map(e => e.session_id)).size;
 
@@ -109,13 +121,13 @@ async function getPageviewData(auditId) {
   };
 }
 
-async function getEmailData(auditId) {
+async function getEmailData(auditId, until) {
   const { data: emails } = await supabase
     .from('email_events')
     .select('*')
     .eq('audit_id', auditId);
 
-  const allEmails = emails || [];
+  const allEmails = cut(emails, until);
   const total = allEmails.length;
   const unansweredCount = allEmails.filter(e => !e.responded && e.requires_response).length;
   const unansweredPct = total > 0 ? Math.round((unansweredCount / total) * 100) : 0;
@@ -146,13 +158,13 @@ async function getEmailData(auditId) {
   };
 }
 
-async function getBookingData(auditId) {
+async function getBookingData(auditId, until) {
   const { data: bookings } = await supabase
     .from('booking_events')
     .select('*')
     .eq('audit_id', auditId);
 
-  const allBookings = bookings || [];
+  const allBookings = cut(bookings, until);
   const total = allBookings.length;
   const noShows = allBookings.filter(b => b.status === 'no_show').length;
   const noShowRate = total > 0 ? Math.round((noShows / total) * 1000) / 10 : 0;
