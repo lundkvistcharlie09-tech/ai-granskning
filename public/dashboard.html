@@ -82,7 +82,7 @@ applyPrefs();})();
     .nav a:hover { color:var(--text); }
     body.locked .nav a:not([data-view="dashboard"]) { opacity:.35; pointer-events:none; }
     body.locked .plan { display:none; }
-    body.ended .nav a:not([data-view="dashboard"]):not([data-view="dokument"]):not([data-view="chatt"]) { display:none; }
+    body.ended .nav a:not([data-view="dashboard"]):not([data-view="dokument"]) { display:none; }
     body.ended .bell, body.ended .notif-wrap { display:none; }
     .nav a.active {
       color:#1a140c; font-weight:500; border-color:rgba(216,185,138,.55);
@@ -497,6 +497,7 @@ applyPrefs();})();
     .tdots:focus-visible, .tc:focus-visible, .tmenu button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
     .tnone { padding:26px 0; font-size:14px; color:var(--sub); line-height:1.6; }
     #gEdit[hidden] { display:none; }
+    .contact-b { padding:22px 26px 28px; } .contact-b p { color:var(--sub); line-height:1.65; margin:0 0 20px; } .contact-b .ct-ok { font:400 20px var(--serif); color:var(--text); margin-bottom:10px; }
     .endpage { padding:38px 40px; max-width:820px; } .endpage h2 { font:400 34px var(--serif); margin:0 0 10px; } .endpage > p { color:var(--sub); line-height:1.6; max-width:56ch; margin:0 0 26px; }
     .enddoc, .endcta { display:flex; align-items:center; gap:20px; padding:18px 0; border-top:1px solid var(--line); } .enddoc > div, .endcta > div { flex:1; } .enddoc b, .endcta b { display:block; font:400 18px var(--serif); } .enddoc small, .endcta small { display:block; color:var(--sub); font-size:13px; margin-top:4px; line-height:1.5; }
     .endcta { margin-top:10px; border-top:1px solid var(--line2); padding-top:26px; }
@@ -844,7 +845,7 @@ function setHead() {
 }
 function switchView(name, zoomed) {
   if (document.body.classList.contains('locked') && name !== 'dashboard') return; // menyn är låst medan dashboarden byggs
-  if (document.body.classList.contains('ended') && !['dashboard', 'dokument', 'chatt'].includes(name)) return; // avslutad: bara PDF och chatt
+  if (document.body.classList.contains('ended') && !['dashboard', 'dokument'].includes(name)) return; // avslutad: bara PDF
   if (name !== 'detail' && location.hash) safeHist('replaceState', null, location.pathname + location.search);
   if (name !== 'detail') _pushed = false;
   if (name !== 'detail') _prev = name;
@@ -1154,7 +1155,7 @@ function renderEnded() {
     <h2>Granskningen är klar</h2>
     <p>De sju dagarna är över och dashboarden är stängd. Allt vi mätt finns samlat som PDF. Spara dem, de är era.</p>
     <div class="enddocs">${DOC_DEFS.map(d => `<div class="enddoc"><div><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></div><button class="btn-p" type="button" data-dl="${d.key}">Ladda ner PDF</button></div>`).join('')}</div>
-    <div class="endcta"><div><b>Vill ni fortsätta?</b><small>Med löpande bevakning håller AI:n koll dygnet runt, och ni ser hur siffrorna utvecklas jämfört med granskningsveckan.</small></div><button class="btn-p" type="button" id="endGo">Prata med Charlie</button></div></div>`;
+    <div class="endcta"><div><b>Vill ni fortsätta?</b><small>Med löpande bevakning håller AI:n koll dygnet runt, och ni ser hur siffrorna utvecklas jämfört med granskningsveckan.</small></div><button class="btn-p" type="button" id="endGo">Kontakta Charlie</button></div></div>`;
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => downloadDoc(b.dataset.dl, b));
   document.getElementById('endGo').onclick = goTalkToCharlie;
 }
@@ -1167,7 +1168,24 @@ function auditMode() {
 const svDate = iso => new Date(iso).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' });
 function untilDate() { const a = (_data && _data.audit) || {}; return a.measuredUntil || (IS_DEMO ? new Date(Date.now() - 3 * 864e5).toISOString() : (a.endDate || a.startDate)); }
 function sinceDate() { const a = (_data && _data.audit) || {}; return a.monitoringSince || (IS_DEMO ? new Date(Date.now() - 14 * 864e5).toISOString() : a.startDate); }
-function goTalkToCharlie() { _chatPerson = 'charlie'; switchView('chatt'); }
+// Kunden vill fortsätta: ruta som skickar en notis till Charlie (via chatten) och lovar ett möte.
+function goTalkToCharlie() {
+  let ov = document.getElementById('contactOv');
+  if (!ov) { ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'contactOv'; ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ctT"><div class="modal-h"><h3 id="ctT">Vill ni fortsätta?</h3><button class="x" type="button" id="ctX" aria-label="Stäng">×</button></div><div class="contact-b" id="ctB"></div></div>'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); }); document.getElementById('ctX').onclick = () => ov.classList.remove('open'); document.addEventListener('keydown', e => { if (e.key === 'Escape') ov.classList.remove('open'); }); }
+  const key = 'contacted:' + token, body = document.getElementById('ctB');
+  let sent = false; try { sent = !!localStorage.getItem(key); } catch (_) {}
+  const done = () => { body.innerHTML = '<p class="ct-ok">Tack, vi har fått er förfrågan.</p><p>Charlie kontaktar er snarast. Då bestämmer ni tillsammans ett möte om hur ni går vidare med löpande bevakning.</p><button class="btn-p" type="button" id="ctClose">Stäng</button>'; document.getElementById('ctClose').onclick = () => ov.classList.remove('open'); };
+  if (sent) done();
+  else {
+    body.innerHTML = '<p>Tryck på knappen så får Charlie en notis direkt. Han kontaktar er snarast, och ni bestämmer då ett möte om hur ni går vidare med löpande bevakning.</p><div class="cerr" id="ctErr" role="alert"></div><button class="btn-p" type="button" id="ctGo">Kontakta mig</button>';
+    document.getElementById('ctGo').onclick = async e => {
+      e.target.disabled = true; e.target.textContent = 'Skickar…';
+      try { await chatApi('POST', '/charlie/messages', { body: 'Vi vill gå vidare med löpande bevakning. Kontakta oss så bestämmer vi ett möte.' }); try { localStorage.setItem(key, '1'); } catch (_) {} done(); }
+      catch (x) { document.getElementById('ctErr').textContent = x.message; e.target.disabled = false; e.target.textContent = 'Kontakta mig'; }
+    };
+  }
+  ov.classList.add('open'); const f = body.querySelector('button'); if (f) f.focus();
+}
 
 // ── BEVAKNING: vad AI:n läser av just nu ──
 function agoText(iso) {
@@ -1433,7 +1451,7 @@ function render() {
         <div class="g-row"><span>Slutrapport</span><b>Dag 7</b></div>
       </div></div>`;
   };
-  const endedBanner = MODE === 'ended' ? `<div class="card c12 endban"><div><div class="wt">Siffrorna är inte längre live</div><small>Granskningen avslutades ${esc(svDate(untilDate()))}. Med löpande bevakning uppdateras allt dygnet runt och ni får veta direkt när något försämras.</small></div><button class="btn-p" type="button" id="endGo">Prata med Charlie</button></div>` : '';
+  const endedBanner = MODE === 'ended' ? `<div class="card c12 endban"><div><div class="wt">Siffrorna är inte längre live</div><small>Granskningen avslutades ${esc(svDate(untilDate()))}. Med löpande bevakning uppdateras allt dygnet runt och ni får veta direkt när något försämras.</small></div><button class="btn-p" type="button" id="endGo">Kontakta Charlie</button></div>` : '';
   const BASE = MODE === 'ongoing' && _data.baseline ? _data.baseline : null;
   const nf = (n, dec) => n.toLocaleString('sv-SE', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const diffOf = (cur, b, dec = 0) => (cur == null || b == null) ? null : Math.round((cur - b) * Math.pow(10, dec)) / Math.pow(10, dec);
