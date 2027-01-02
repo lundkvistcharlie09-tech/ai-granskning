@@ -497,6 +497,45 @@ applyPrefs();})();
     .tdots:focus-visible, .tc:focus-visible, .tmenu button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
     .tnone { padding:26px 0; font-size:14px; color:var(--sub); line-height:1.6; }
     #gEdit[hidden] { display:none; }
+    /* ── Kontaktrutan: exklusiv ── */
+    #contactOv { background:radial-gradient(ellipse at 50% 30%, rgba(60,44,22,.55), rgba(0,0,0,.86)); backdrop-filter:blur(9px); }
+    .cx { position:relative; width:100%; max-width:600px; max-height:92vh; overflow:auto; border-radius:22px; border:1px solid rgba(216,185,138,.38); background:linear-gradient(170deg,#1a140d 0%,#0e0b08 60%); box-shadow:0 40px 120px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,236,208,.08); }
+    .cx::before { content:''; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg,transparent,#e6cb9f 30%,#bd9868 70%,transparent); }
+    .cx-x { position:absolute; top:18px; right:18px; width:34px; height:34px; border-radius:50%; background:none; border:1px solid var(--line); color:var(--sub); cursor:pointer; font-size:15px; transition:all .2s; }
+    .cx-x:hover { color:var(--text); border-color:var(--line2); }
+    .cx-in { padding:46px 46px 38px; }
+    .cx-mark { width:54px; height:54px; border-radius:50%; border:1px solid rgba(216,185,138,.5); display:grid; place-items:center; font:italic 400 26px var(--serif); color:var(--gold); background:radial-gradient(circle at 35% 30%, rgba(216,185,138,.18), transparent 70%); margin-bottom:22px; }
+    .cx h3 { font:300 34px/1.15 var(--serif); letter-spacing:-.01em; margin-bottom:12px; }
+    .cx-lead { color:var(--sub); font-size:14.5px; line-height:1.7; max-width:46ch; margin-bottom:28px; }
+    .cx-who { display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:26px; }
+    .cx-av { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font:400 17px var(--serif); color:#1a140c; background:linear-gradient(180deg,#e6cb9f,#bd9868); flex:none; }
+    .cx-who b { display:block; font:500 14px var(--sans); } .cx-who small { color:var(--sub); font-size:12.5px; }
+    .cx-steps { list-style:none; display:grid; gap:16px; margin-bottom:28px; counter-reset:s; }
+    .cx-steps li { display:grid; grid-template-columns:30px 1fr; gap:14px; align-items:start; counter-increment:s; }
+    .cx-steps li::before { content:counter(s); width:28px; height:28px; border-radius:50%; border:1px solid var(--line2); display:grid; place-items:center; font:400 14px var(--serif); color:var(--gold); }
+    .cx-steps b { display:block; font:500 14px var(--sans); margin-bottom:2px; } .cx-steps span { color:var(--sub); font-size:13px; line-height:1.55; }
+    .cx-lbl { display:block; font-size:12.5px; color:var(--sub); margin-bottom:8px; }
+    .cx-ta { width:100%; min-height:84px; resize:vertical; border-radius:12px; border:1px solid var(--line); background:rgba(255,236,208,.03); color:var(--text); font:300 14px/1.6 var(--sans); padding:13px 15px; transition:border-color .2s, background .2s; }
+    .cx-ta:focus { outline:none; border-color:var(--line2); background:rgba(255,236,208,.05); }
+    .cx-act { display:flex; gap:12px; align-items:center; margin-top:22px; flex-wrap:wrap; }
+    .cx-go { position:relative; overflow:hidden; height:50px; padding:0 30px; border-radius:12px; cursor:pointer; font:500 14.5px var(--sans); color:#1a140c; border:1px solid rgba(230,203,159,.7); background:linear-gradient(180deg,#eed3a8,#b98f5c); box-shadow:0 10px 30px rgba(189,152,104,.25); transition:transform .2s, box-shadow .2s, filter .2s; }
+    .cx-go::after { content:''; position:absolute; top:0; bottom:0; width:60%; left:-80%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent); transform:skewX(-18deg); }
+    .cx-go:hover { transform:translateY(-1px); box-shadow:0 14px 36px rgba(189,152,104,.34); }
+    .cx-go:hover::after { left:130%; transition:left .8s ease; }
+    .cx-go:disabled { opacity:.7; cursor:default; transform:none; }
+    .cx-go:focus-visible, .cx-no:focus-visible, .cx-ta:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+    .cx-no { height:50px; padding:0 20px; background:none; border:none; color:var(--sub); cursor:pointer; font:400 14px var(--sans); } .cx-no:hover { color:var(--text); }
+    .cx-fine { margin-top:22px; font-size:12px; color:var(--faint); line-height:1.6; }
+    .cx-err { color:var(--neg); font-size:13px; margin-top:12px; min-height:0; }
+    .cx-done { text-align:center; padding:26px 0 6px; }
+    .cx-done svg { width:84px; height:84px; margin-bottom:20px; } .cx-done circle { fill:none; stroke:rgba(216,185,138,.4); stroke-width:1.2; } .cx-done path { fill:none; stroke:var(--gold); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:40; stroke-dashoffset:40; animation:cxdraw .8s .25s ease forwards; }
+    @keyframes cxdraw { to { stroke-dashoffset:0; } }
+    .cx-done h3 { font-size:30px; } .cx-done p { color:var(--sub); font-size:14.5px; line-height:1.7; max-width:42ch; margin:0 auto 26px; }
+    #contactOv.open .cx { animation:cxin .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes cxin { from { opacity:0; transform:translateY(18px) scale(.965); } to { opacity:1; transform:none; } }
+    @media (max-width:560px) { .cx-in { padding:38px 24px 28px; } .cx h3 { font-size:28px; } .cx-go, .cx-no { width:100%; } }
+    html[data-theme=light] .cx { background:linear-gradient(170deg,#fffdf9,#f6efe2); box-shadow:0 30px 90px rgba(60,40,10,.25); }
+    html[data-theme=light] #contactOv { background:rgba(40,28,12,.45); }
     .contact-b { padding:22px 26px 28px; } .contact-b p { color:var(--sub); line-height:1.65; margin:0 0 20px; } .contact-b .ct-ok { font:400 20px var(--serif); color:var(--text); margin-bottom:10px; }
     .endpage { padding:38px 40px; max-width:820px; } .endpage h2 { font:400 34px var(--serif); margin:0 0 10px; } .endpage > p { color:var(--sub); line-height:1.6; max-width:56ch; margin:0 0 26px; }
     .enddoc, .endcta { display:flex; align-items:center; gap:20px; padding:18px 0; border-top:1px solid var(--line); } .enddoc > div, .endcta > div { flex:1; } .enddoc b, .endcta b { display:block; font:400 18px var(--serif); } .enddoc small, .endcta small { display:block; color:var(--sub); font-size:13px; margin-top:4px; line-height:1.5; }
@@ -1165,20 +1204,48 @@ function sinceDate() { const a = (_data && _data.audit) || {}; return a.monitori
 // Kunden vill fortsätta: ruta som skickar en notis till Charlie (via chatten) och lovar ett möte.
 function goTalkToCharlie() {
   let ov = document.getElementById('contactOv');
-  if (!ov) { ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'contactOv'; ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ctT"><div class="modal-h"><h3 id="ctT">Vill ni fortsätta?</h3><button class="x" type="button" id="ctX" aria-label="Stäng">×</button></div><div class="contact-b" id="ctB"></div></div>'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); }); document.getElementById('ctX').onclick = () => ov.classList.remove('open'); document.addEventListener('keydown', e => { if (e.key === 'Escape') ov.classList.remove('open'); }); }
-  const key = 'contacted:' + token, body = document.getElementById('ctB');
+  if (!ov) {
+    ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'contactOv';
+    ov.innerHTML = '<div class="cx" role="dialog" aria-modal="true" aria-labelledby="ctT"><button class="cx-x" type="button" id="ctX" aria-label="Stäng">×</button><div class="cx-in" id="ctB"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+    document.getElementById('ctX').onclick = () => ov.classList.remove('open');
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') ov.classList.remove('open'); });
+  }
+  const key = 'contacted:' + token, body = document.getElementById('ctB'), close = () => ov.classList.remove('open');
   let sent = false; try { sent = !!localStorage.getItem(key); } catch (_) {}
-  const done = () => { body.innerHTML = '<p class="ct-ok">Tack, vi har fått er förfrågan.</p><p>Charlie kontaktar er snarast. Då bestämmer ni tillsammans ett möte om hur ni går vidare med löpande bevakning.</p><button class="btn-p" type="button" id="ctClose">Stäng</button>'; document.getElementById('ctClose').onclick = () => ov.classList.remove('open'); };
+  const done = () => {
+    body.innerHTML = '<div class="cx-done"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40"/><path d="M26 43l11 11 21-24"/></svg><h3 id="ctT">Tack, vi har fått er förfrågan</h3><p>Charlie kontaktar er snarast. Då bestämmer ni tillsammans ett möte om hur ni går vidare med löpande bevakning.</p><button class="cx-go" type="button" id="ctClose">Stäng</button></div>';
+    document.getElementById('ctClose').onclick = close;
+  };
   if (sent) done();
   else {
-    body.innerHTML = '<p>Tryck på knappen så får Charlie en notis direkt. Han kontaktar er snarast, och ni bestämmer då ett möte om hur ni går vidare med löpande bevakning.</p><div class="cerr" id="ctErr" role="alert"></div><button class="btn-p" type="button" id="ctGo">Kontakta mig</button>';
+    body.innerHTML = `<div class="cx-mark" aria-hidden="true">N</div>
+      <h3 id="ctT">Låt oss fortsätta tillsammans</h3>
+      <p class="cx-lead">Ni har sett vad sju dagars mätning ger. Med löpande bevakning fortsätter vi läsa era bokningar, mejl och hemsida, och ni ser hur siffrorna utvecklas.</p>
+      <div class="cx-who"><div class="cx-av" aria-hidden="true">C</div><div><b>Charlie Lundkvist</b><small>VD, Nestra</small></div></div>
+      <ol class="cx-steps">
+        <li><div><b>Ni skickar en förfrågan</b><span>Det tar en knapptryckning. Charlie får en notis direkt.</span></div></li>
+        <li><div><b>Charlie kontaktar er</b><span>Han hör av sig så snart han kan och föreslår en tid.</span></div></li>
+        <li><div><b>Ni bestämmer ett möte</b><span>Ni går igenom granskningen och hur löpande bevakning skulle se ut för er.</span></div></li>
+      </ol>
+      <label class="cx-lbl" for="ctMsg">Något ni vill att Charlie vet innan? (valfritt)</label>
+      <textarea class="cx-ta" id="ctMsg" maxlength="500" placeholder="Till exempel vad ni vill få ut av bevakningen."></textarea>
+      <div class="cx-err" id="ctErr" role="alert"></div>
+      <div class="cx-act"><button class="cx-go" type="button" id="ctGo">Kontakta mig</button><button class="cx-no" type="button" id="ctNo">Inte nu</button></div>
+      <p class="cx-fine">Ingen bindning. Bevakningen läser bara och ändrar inget i era system.</p>`;
+    document.getElementById('ctNo').onclick = close;
     document.getElementById('ctGo').onclick = async e => {
-      e.target.disabled = true; e.target.textContent = 'Skickar…';
-      try { await chatApi('POST', '/charlie/messages', { body: 'Vi vill gå vidare med löpande bevakning. Kontakta oss så bestämmer vi ett möte.' }); try { localStorage.setItem(key, '1'); } catch (_) {} done(); }
-      catch (x) { document.getElementById('ctErr').textContent = x.message; e.target.disabled = false; e.target.textContent = 'Kontakta mig'; }
+      const btn = e.currentTarget, note = document.getElementById('ctMsg').value.trim();
+      btn.disabled = true; btn.textContent = 'Skickar…';
+      try {
+        await chatApi('POST', '/charlie/messages', { body: 'Vi vill gå vidare med löpande bevakning. Kontakta oss så bestämmer vi ett möte.' + (note ? '\n\nMeddelande från kunden: ' + note : '') });
+        try { localStorage.setItem(key, '1'); } catch (_) {}
+        done();
+      } catch (x) { document.getElementById('ctErr').textContent = x.message || 'Det gick inte att skicka. Försök igen.'; btn.disabled = false; btn.textContent = 'Kontakta mig'; }
     };
   }
-  ov.classList.add('open'); const f = body.querySelector('button'); if (f) f.focus();
+  ov.classList.add('open'); const f = body.querySelector('.cx-ta') || body.querySelector('button'); if (f) f.focus();
 }
 
 // ── BEVAKNING: vad AI:n läser av just nu ──
