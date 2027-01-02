@@ -82,7 +82,7 @@ applyPrefs();})();
     .nav a:hover { color:var(--text); }
     body.locked .nav a:not([data-view="dashboard"]) { opacity:.35; pointer-events:none; }
     body.locked .plan { display:none; }
-    body.ended .nav a:not([data-view="dashboard"]):not([data-view="dokument"]) { display:none; }
+    body.ended .nav a:not([data-view="dashboard"]) { display:none; }
     body.ended .bell, body.ended .notif-wrap { display:none; }
     .nav a.active {
       color:#1a140c; font-weight:500; border-color:rgba(216,185,138,.55);
@@ -659,9 +659,6 @@ applyPrefs();})();
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span data-t>Dashboard</span></a>
       <a data-view="bevakning" tabindex="0" role="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8"/></svg><span data-t>Bevakning</span></a>
-      <div class="nav-g" data-t>Granskning</div>
-      <a data-view="dokument" tabindex="0" role="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-t>Dokument</span></a>
       <div class="nav-g" data-t>Kontakt</div>
       <a data-view="chatt" tabindex="0" role="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.5-4.7A8 8 0 1121 12z"/></svg><span data-t>Chatt</span><span class="nav-badge" id="chatBadge"></span></a>
@@ -700,8 +697,6 @@ applyPrefs();})();
     <div class="view" id="view-detail"><div class="grid" id="detailGrid"></div></div>
 
     <div class="view" id="view-bevakning"><div id="watchRoot"></div></div>
-
-    <div class="view" id="view-dokument"><div id="docList"></div></div>
 
     <div class="view" id="view-chatt"><div class="chat" id="chatRoot"></div></div>
 
@@ -783,7 +778,6 @@ const VIEW_TEXT = {
   statistik:    ['Vad vi har mätt.', 'Räknat direkt från registrerade händelser. Inga uppskattningar.'],
   rapport:      ['Slutrapporten.', 'Din fullständiga granskning genereras dag 7.'],
   bevakning:    ['Bevakas just nu.', 'Det AI:n läser av dygnet runt. Den ändrar ingenting hos er.'],
-  dokument:     ['Dokument.', 'Allt material från din granskning på ett ställe.'],
   chatt:        ['Chatta med oss.', 'Skriv till VD eller försäljningsansvarig, eller boka ett möte.'],
   team:         ['Team.', 'Dela åtkomsten med dem du arbetar med.'],
   installningar:['Inställningar.', 'Anpassa utseende, språk och hur dashboarden beter sig.']
@@ -845,7 +839,7 @@ function setHead() {
 }
 function switchView(name, zoomed) {
   if (document.body.classList.contains('locked') && name !== 'dashboard') return; // menyn är låst medan dashboarden byggs
-  if (document.body.classList.contains('ended') && !['dashboard', 'dokument'].includes(name)) return; // avslutad: bara PDF
+  if (document.body.classList.contains('ended') && name !== 'dashboard') return; // avslutad: bara PDF
   if (name !== 'detail' && location.hash) safeHist('replaceState', null, location.pathname + location.search);
   if (name !== 'detail') _pushed = false;
   if (name !== 'detail') _prev = name;
@@ -858,7 +852,6 @@ function switchView(name, zoomed) {
   setHead();
   if (name === 'statistik') renderStatsView();
   if (name === 'bevakning') renderWatch();
-  if (name === 'dokument') renderDocsView();
   if (name === 'team') renderTeam();
   if (name === 'installningar') renderSettings();
   clearInterval(_chatTimer);
@@ -1522,7 +1515,6 @@ function render() {
   if (first && !reduceMotion) document.querySelectorAll('#root .card').forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: i * 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
   setTimeout(runCountUps, 80);
   if (_view === 'bevakning') renderWatch();
-  if (_view === 'dokument') renderDocsView(_openDoc);
   refreshPeople();
   if (_view === 'detail') { const e = m.explain[_detailKey]; if (e) renderDetail(e); }
   if (!_booted) {
@@ -1720,26 +1712,6 @@ async function downloadDoc(key, btn) {
     btn.textContent = 'Nedladdad';
   } catch (e) { btn.textContent = e.message; }
   setTimeout(() => { if (btn.isConnected) { btn.textContent = label; btn.disabled = false; } }, 2200);
-}
-let _openDoc = null;
-function renderDocsView(openKey) {
-  _openDoc = openKey || null;
-  const root = document.getElementById('docList'); if (!_data) return;
-  const day = docDay(), PDF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
-  if (openKey) {
-    const doc = buildDoc(openKey);
-    root.innerHTML = `<div class="dbar"><button class="dback" type="button" id="dBack">← Alla dokument</button><button class="btn-p" type="button" id="dPdf">${PDF_ICON}Ladda ner PDF</button></div>
-      <article class="paper"><div class="pco">${esc(doc.company)}</div><h1>${esc(doc.title)}</h1><div class="psub">${esc(doc.subtitle)}</div><div class="pmeta">${esc(doc.meta)}</div>${blocksHtml(doc)}</article>`;
-    document.getElementById('dBack').onclick = () => { renderDocsView(); window.scrollTo({ top: 0 }); };
-    document.getElementById('dPdf').onclick = e => downloadDoc(openKey, e.currentTarget);
-    window.scrollTo({ top: 0 }); return;
-  }
-  root.innerHTML = DOC_DEFS.map(d => { const open = day >= d.from; return `<div class="doc${open ? '' : ' lock'}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>
-      <div><div class="doc-n">${esc(d.title)}</div><div class="doc-m">${esc(d.sub)}</div></div>
-      ${open ? `<div class="dact"><button type="button" class="dopen" data-o="${d.key}">Öppna</button><button type="button" class="dpdf" data-p="${d.key}">${PDF_ICON}PDF</button></div>` : `<span class="badge">Öppnas dag ${d.from}</span>`}</div>`; }).join('');
-  root.querySelectorAll('[data-o]').forEach(b => b.onclick = () => renderDocsView(b.dataset.o));
-  root.querySelectorAll('[data-p]').forEach(b => b.onclick = () => downloadDoc(b.dataset.p, b));
 }
 
 
