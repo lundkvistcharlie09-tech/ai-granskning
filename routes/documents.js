@@ -16,4 +16,15 @@ router.post('/pdf', demoOr, (req, res) => {
   try { render(doc, res); } catch (e) { console.error('pdf error', e); if (!res.headersSent) res.status(500).json({ error: 'Kunde inte skapa PDF.' }); else res.end(); }
 });
 
+// GET /api/documents/health: prövar att skapa en liten PDF och visar eventuellt fel. Inga kunduppgifter.
+router.get('/health', (req, res) => {
+  const { PassThrough } = require('stream');
+  const sink = new PassThrough(); let bytes = 0;
+  sink.on('data', c => { bytes += c.length; });
+  sink.on('end', () => res.json({ ok: bytes > 500, bytes, node: process.version }));
+  sink.on('error', e => res.status(500).json({ ok: false, error: String(e && e.message) }));
+  try { render({ title: 'Test', company: 'Test', blocks: [{ t: 'h', text: 'Test' }, { t: 'p', text: 'åäö ÅÄÖ' }] }, sink); }
+  catch (e) { res.status(500).json({ ok: false, error: String(e && e.message), where: String(e && e.stack || '').split('\n').slice(0, 3).join(' | ') }); }
+});
+
 module.exports = router;

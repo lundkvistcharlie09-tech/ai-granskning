@@ -1708,7 +1708,7 @@ async function downloadDoc(key, btn) {
   try {
     const doc = buildDoc(key);
     const r = await fetch('/api/documents/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-audit-token': token }, body: JSON.stringify({ doc }) });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Kunde inte skapa PDF.');
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || ('Kunde inte skapa PDF (' + r.status + ')'));
     const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
     a.href = url; a.download = `${doc.title} ${doc.company}.pdf`.replace(/[^\w åäöÅÄÖ.-]/g, '').replace(/ +/g, ' '); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     btn.textContent = 'Nedladdad';
