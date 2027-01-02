@@ -14,7 +14,7 @@
     "express": "^4.18.2",
     "express-rate-limit": "^7.1.5",
     "openai": "^4.104.0",
-    "pdfkit": "^0.21.0",
+    "pdfkit": "0.16.0",
     "resend": "^2.0.0"
   },
   "devDependencies": {
