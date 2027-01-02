@@ -736,7 +736,7 @@ const short = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.',',')
 
 // ── SPRÅK ──
 const EN = {
-  'Dashboard':'Dashboard','Bevakning':'Monitoring','Statistik':'Statistics','Rapport':'Report','Dokument':'Documents','Chatt':'Chat','Team':'Team','Inställningar':'Settings',
+  'Dashboard':'Dashboard','Slutresultat':'Final results','Bevakning':'Monitoring','Statistik':'Statistics','Rapport':'Report','Dokument':'Documents','Chatt':'Chat','Team':'Team','Inställningar':'Settings',
   'Översikt':'Overview','Granskning':'Audit','Kontakt':'Contact','Konto':'Account','Brådskande hjälp':'Urgent help','Sök sidor och förklaringar':'Search pages and explanations',
   'Kundkonto':'Customer account','Medarbetare':'Team member','Ägare':'Owner',
   'Din verksamhet i fokus.':'Your business in focus.','Följ prestationen, upptäck möjligheter och minimera förluster – i realtid.':'Follow performance, spot opportunities and minimise losses, in real time.',
@@ -1144,6 +1144,7 @@ setInterval(async () => {
 // Avslutad granskning: hela dashboarden är stängd. Kvar finns PDF:erna och chatten.
 function renderEnded() {
   document.body.classList.add('ended');
+  const nl = document.querySelector('.nav a[data-view="dashboard"] span'); if (nl) { nl.dataset.sv = 'Slutresultat'; nl.textContent = t('Slutresultat'); }
   document.getElementById('root').innerHTML = `<div class="card c12 endpage">
     <h2>Granskningen är klar</h2>
     <p>De sju dagarna är över och dashboarden är stängd. Allt vi mätt finns samlat som PDF. Spara dem, de är era.</p>
@@ -1483,6 +1484,7 @@ function render() {
 
   if (MODE === 'ended') { renderEnded(); return; }
   document.body.classList.remove('ended');
+  const nl2 = document.querySelector('.nav a[data-view="dashboard"] span'); if (nl2 && nl2.dataset.sv === 'Slutresultat') { nl2.dataset.sv = 'Dashboard'; nl2.textContent = t('Dashboard'); }
   document.getElementById('root').innerHTML = `
     ${endedBanner}
     ${kpi('bookings', 'Bokningar', KI.cal, cu(m.B.total || 0, ''), w, BASE ? vs(m.B.total, BASE.bookings.total) : m.B.total ? `${m.days.length} dagar mätta` : '')}
