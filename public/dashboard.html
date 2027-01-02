@@ -1600,9 +1600,10 @@ function renderStatsView() {
 // ── DOKUMENT-VY ──
 // ── DOKUMENT: byggs av granskningens egna data, kan öppnas här och laddas ner som PDF ──
 const DOC_DEFS = [
-  { key: 'start', title: 'Välkomstanalys', from: 1, sub: 'Era mål och planen för veckan.' },
+  { key: 'start', title: 'Välkomstrapport', from: 1, sub: 'Era mål och planen för veckan.' },
   { key: 'dag5', title: 'Delrapport dag 5', from: 5, sub: 'Vad som hänt hittills och vad vi mätt.' },
-  { key: 'slut', title: 'Slutrapport', from: 7, sub: 'Sammanfattning av hela veckan och det vi mätt.' }
+  { key: 'slut', title: 'Slutrapport', from: 7, sub: 'Hela veckan och det vi mätt.' },
+  { key: 'sammanfattning', title: 'Sammanfattning', from: 7, sub: 'Vad vi gjorde, vad vi tror passar er och varför, med statistik.' }
 ];
 const srcLabel = s => s === 'measured' ? 'Uppmätt' : s === 'research' ? 'Research' : 'Uppskattat';
 function docDay() {
@@ -1633,7 +1634,7 @@ function dayFacts(N) {
   return facts;
 }
 function timelineBlock(N) {
-  const items = [{ day: 'Dag 1', title: 'Granskningen startar', text: `${docDate(1)}. Välkomstanalys gjord utifrån era mål och er bransch. ${_data.audit.setupComplete ? 'Mätningen är kopplad med läsåtkomst.' : 'Mätningen väntar på koppling.'}` }];
+  const items = [{ day: 'Dag 1', title: 'Granskningen startar', text: `${docDate(1)}. Välkomstrapport gjord utifrån era mål och er bransch. ${_data.audit.setupComplete ? 'Mätningen är kopplad med läsåtkomst.' : 'Mätningen väntar på koppling.'}` }];
   const pe = planEntries(N).filter(e => e.day !== 'Dag 1' || true);
   if (pe.length) pe.forEach(e => { if (e.day === 'Dag 1') { items[0].text += ' ' + e.text; } else items.push(e); });
   else if (N > 1) items.push({ day: `Dag 2–${N}`, title: 'Insamling och analys', text: 'Vi har samlat in data och räknat på den.' });
@@ -1655,8 +1656,64 @@ function gapsList(M) {
 function buildDoc(key) {
   const a = _data.audit, M = model(), an = a.aiWelcomeAnalysis || {}, N = docDay(), name = a.companyName || 'Företaget';
   const def = DOC_DEFS.find(d => d.key === key), B = [];
-  const meta = `Skapad ${docDate(key === 'start' ? 1 : key === 'dag5' ? 5 : 7)}. Allt i dokumentet är uppmätt. Granskningen läser bara och ändrar inget i era system.`;
-  if (key === 'start') {
+  const meta = key === 'sammanfattning' ? `Skapad ${docDate(7)}. Siffror är uppmätta. Bedömningar är markerade som våra. Granskningen läser bara och ändrar inget i era system.` : `Skapad ${docDate(key === 'start' ? 1 : key === 'dag5' ? 5 : 7)}. Allt i dokumentet är uppmätt. Granskningen läser bara och ändrar inget i era system.`;
+  if (key === 'sammanfattning') {
+    const LONGD = { 'Mån': 'måndag', 'Tis': 'tisdag', 'Ons': 'onsdag', 'Tor': 'torsdag', 'Fre': 'fredag', 'Lör': 'lördag', 'Sön': 'söndag' };
+    const rt = n => String(n).replace('.', ','), pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+    B.push({ t: 'h', text: 'Kort sammanfattat' });
+    B.push({ t: 'callout', text: M.events
+      ? `Under sju dagar har vi mätt ${fmt(M.B.total || 0)} bokningar, ${fmt(M.E.total || 0)} mejl och ${fmt(M.S.visitors || 0)} besökare på hemsidan för ${name}. Siffrorna är uppmätta. Det som står under "Det vi tror passar er" är vår bedömning, byggd på just de siffrorna, inte en beräknad vinst.`
+      : `Ingen data registrerades under veckan för ${name}, så vi kan inte dra några slutsatser ur mätningen.` });
+    B.push({ t: 'h', text: 'Vad vi gjorde' });
+    B.push(timelineBlock(7));
+    B.push({ t: 'p', text: 'Vi läste bara det som redan fanns i era bokningar, mejl och på hemsidan. Vi ändrade, skickade och raderade ingenting i era system.' });
+    if (M.facts.length) { B.push({ t: 'h', text: 'Det vi mätte' }); B.push(factsTable(M)); }
+    // Statistik i detalj
+    const stat = [];
+    if (M.hasDays && M.B.total) {
+      const w = M.days.map(d => d.count || 0), mx = Math.max(...w), mn = Math.min(...w), sum = w.reduce((x, v) => x + v, 0);
+      const nm = i => LONGD[M.days[i].day] || M.days[i].day;
+      stat.push(['Flest bokningar på en dag', `${nm(w.indexOf(mx))}: ${fmt(mx)} st`]);
+      if (w.indexOf(mn) !== w.indexOf(mx)) stat.push(['Minst bokningar på en dag', `${nm(w.indexOf(mn))}: ${fmt(mn)} st`]);
+      stat.push(['Bokningar per dag i snitt', `${rt((sum / w.length).toFixed(1))} st över ${w.length} dagar`]);
+    }
+    if (M.S.visitors) stat.push(['Sidor per besökare', `${rt((M.S.pageviews / M.S.visitors).toFixed(1))} (${fmt(M.S.pageviews)} sidvisningar, ${fmt(M.S.visitors)} besökare)`]);
+    if (M.E.total) stat.push(['Andel mejl som saknar svar', `${pc(M.E.unanswered, M.E.total)} % (${fmt(M.E.unanswered)} av ${fmt(M.E.total)})`]);
+    if (stat.length) { B.push({ t: 'h', text: 'Statistik i detalj' }); B.push({ t: 'kv', rows: stat }); }
+    if (M.hasDays && M.B.total) B.push({ t: 'table', head: ['Dag', 'Datum', 'Bokningar'], rows: M.days.map(d => [LONGD[d.day] || d.day, d.date || '', fmt(d.count || 0)]) });
+    if (M.cats.length) { B.push({ t: 'p', text: 'Mejl per kategori:' }); B.push({ t: 'table', head: ['Kategori', 'Antal', 'Andel av mejlen'], rows: M.cats.map(c => [c.name, fmt(c.count), pc(c.count, M.E.total) + ' %']) }); }
+    // Bedömningar: varje rad utgår från en uppmätt siffra. Sorterade efter hur många händelser de gäller.
+    const recs = [];
+    if (M.E.unanswered > 0) recs.push({ n: M.E.unanswered, title: 'Ett automatiskt första svar och färdiga svar på vanliga frågor',
+      fact: `${fmt(M.E.unanswered)} av ${fmt(M.E.total)} mejl saknade svar.`,
+      why: 'Mejl som blir liggande är det enklaste att åtgärda, eftersom ett första svar och färdiga svar täcker in dem utan att någon behöver minnas dem.' + (M.topCat ? ` Vanligaste kategorin var ${M.topCat.name} (${fmt(M.topCat.count)} mejl), så börja med färdiga svar där.` : '') });
+    if (M.B.noShows > 0) recs.push({ n: M.B.noShows, title: 'Påminnelse före besöket och enkel avbokning',
+      fact: `${fmt(M.B.noShows)} av ${fmt(M.B.total)} bokningar uteblev (${rt(M.B.noShowRate)} %).`,
+      why: 'Uteblivna tider syns som tomma luckor i kalendern. En påminnelse före besöket och ett enkelt sätt att avboka gör att luckan kan fyllas i stället för att stå tom.' });
+    if (M.E.avgResponseHours > 4) recs.push({ n: M.E.total - M.E.unanswered, title: 'Ett mål för svarstid på mejl',
+      fact: `Genomsnittlig svarstid var ${rt(M.E.avgResponseHours)} timmar.`,
+      why: 'Med ett uttalat mål, till exempel samma arbetsdag, och en fast tid för att gå igenom inkorgen blir svarstiden något ni kan följa upp.' });
+    if (M.S.conversionRate != null && M.S.visitors > 0) recs.push({ n: M.S.visitors - (M.S.conversions || 0), title: 'Gör vägen från hemsidan till bokning kortare',
+      fact: `${fmt(M.S.conversions)} av ${fmt(M.S.visitors)} besökare (${rt(M.S.conversionRate)} %) nådde bokningsbekräftelsen.`,
+      why: 'Resten av besökarna nådde inte bokningsbekräftelsen. Tydligare bokningsknapp och färre steg är det som ligger närmast till hands att se över.' });
+    recs.sort((a, b) => b.n - a.n);
+    B.push({ t: 'h', text: 'Det vi tror passar er' });
+    if (recs.length) {
+      B.push({ t: 'p', text: 'Det här är vår bedömning, inte en uppmätt siffra. Varje förslag utgår från något vi faktiskt mätt, och vi har inte räknat ut hur mycket de skulle ge. Effekten går att mäta först när ni provat dem.' });
+      recs.forEach((r, i) => { B.push({ t: 'callout', text: `${i + 1}. ${r.title}` }); B.push({ t: 'p', text: `Det vi mätte: ${r.fact}` }); B.push({ t: 'p', text: `Varför vi tror det passar: ${r.why}` }); });
+      B.push({ t: 'h', text: 'Varför just de här' });
+      B.push({ t: 'ul', items: [
+        'De bygger bara på siffror vi faktiskt har mätt hos er, inga antaganden om er bransch i allmänhet.',
+        'De är sorterade efter hur många registrerade händelser de gäller: först det som rör flest bokningar eller mejl.',
+        'Inget av dem kräver att vi rör era system. Ni bestämmer själva vad ni vill införa.'] });
+    } else {
+      B.push({ t: 'p', text: 'Mätningen gav inget underlag som pekar ut ett tydligt förbättringsområde, så vi ger inga förslag i den här omgången.' });
+    }
+    const gaps = gapsList(M);
+    if (gaps.length) { B.push({ t: 'h', text: 'Det vi inte kan säga' }); B.push({ t: 'ul', items: gaps }); }
+    B.push({ t: 'h', text: 'Om ni vill gå vidare' });
+    B.push({ t: 'p', text: 'Med löpande bevakning fortsätter vi mäta på samma sätt, och då går det att se om siffrorna ändras efter att ni provat något. Det är det enda sättet att veta om ett förslag gjorde nytta.' });
+  } else if (key === 'start') {
     B.push({ t: 'h', text: 'Det här vill ni uppnå' });
     if (a.welcomeGoals) B.push({ t: 'p', text: a.welcomeGoals });
     if (a.welcomeChallenges) B.push({ t: 'kv', rows: [['Utmaningar ni upplever', a.welcomeChallenges]] });
